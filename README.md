@@ -26,6 +26,9 @@ use a GitHub Actions token from a repository with package read access.
   `GetMimeTypes()` to read a current snapshot of MIME types and their associated file extensions.
   An extension can belong to more than one MIME type.
 - Declare a required installed plugin with `[assembly: RequiredPlugin("plugin.id")]`.
+- AI providers can implement `IAiTextGenerationCapability` to expose configured agents or models
+  for plain-text tasks. Other plugins can implement `IAiTextGenerationConsumer` to choose a target
+  through the host and submit separate instructions and input.
 - The request, result and descriptor models exchanged across those contracts.
 
 The package contains no third-party or host implementation types. Rendering, parsing and persistence stay
