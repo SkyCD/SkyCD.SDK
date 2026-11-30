@@ -19,8 +19,10 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      - run: dotnet restore SkyCD.SDK.csproj --locked-mode
+      - run: dotnet restore tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --locked-mode
       - run: dotnet format SkyCD.SDK.csproj --verify-no-changes --no-restore --verbosity minimal
+      - run: dotnet format tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --verify-no-changes --no-restore --verbosity minimal
+      - run: dotnet test tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --configuration Release --no-restore
       - run: dotnet pack SkyCD.SDK.csproj --configuration Release --no-restore --output artifacts -warnaserror
       - name: Verify release tag
         if: github.ref_type == 'tag'
