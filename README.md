@@ -26,8 +26,6 @@ use a GitHub Actions token from a repository with package read access.
   `GetMimeTypes()` to read a current snapshot of MIME types and their associated file extensions.
   An extension can belong to more than one MIME type.
 - Declare a required installed plugin with `[assembly: RequiredPlugin("plugin.id")]`.
-  Translation plugins implement `ITextTranslationPluginCapability`. A dependent plugin can
-  implement `ITextTranslationConsumer` to receive the enabled provider from the host.
 - The request, result and descriptor models exchanged across those contracts.
 
 The package contains no third-party or host implementation types. Rendering, parsing and persistence stay
