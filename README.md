@@ -29,6 +29,9 @@ use a GitHub Actions token from a repository with package read access.
 - AI providers can implement `IAiTextGenerationCapability` to expose configured agents or models
   for plain-text tasks. Other plugins can implement `IAiTextGenerationConsumer` to choose a target
   through the host and submit separate instructions and input.
+- For multimodal requests, providers implement `IAiGenerationCapability` and consumers implement
+  `IAiGenerationConsumer`. Each target advertises its supported input and output MIME types.
+  Requests pass ordered text and binary parts, such as a question and an image, using `AiContent`.
 - The request, result and descriptor models exchanged across those contracts.
 
 The package contains no third-party or host implementation types. Rendering, parsing and persistence stay
