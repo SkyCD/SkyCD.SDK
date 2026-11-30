@@ -20,6 +20,7 @@
         <Description>The strict plugin-authoring contract surface for SkyCD: capability, lifecycle, host-service and request/result contracts. Contains no third-party helper types; SkiaSharp, XmpCore and other implementation dependencies stay behind host services.</Description>
     </PropertyGroup>
     <ItemGroup>
+        <Compile Remove="tests/**/*.cs" />
         <None Update="README.md;LICENSE" Pack="true" PackagePath="\" />
     </ItemGroup>
 </Project>
