@@ -19,4 +19,11 @@ public sealed record FileFormatDataLossEntry(
     string Kind,
     long Size,
     string? Status,
-    IReadOnlyDictionary<string, string?> Properties);
+    IReadOnlyDictionary<string, string?> Properties)
+{
+    /// <summary>
+    /// Gets the contents state, such as Known, NotScanned or Incomplete. Null means the host did not
+    /// provide a state; consumers should also tolerate values introduced by a newer host.
+    /// </summary>
+    public string? ContentsState { get; init; }
+}
