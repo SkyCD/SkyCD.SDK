@@ -46,6 +46,9 @@ public static class FileFormatDataLossFields
     /// <summary>Entry sizes in bytes.</summary>
     public const string Size = "size";
 
+    /// <summary>Whether the contents have been scanned completely.</summary>
+    public const string ContentsState = "contentsState";
+
     /// <summary>Assigned statuses.</summary>
     public const string Status = "status";
 
