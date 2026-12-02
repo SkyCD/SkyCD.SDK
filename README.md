@@ -38,6 +38,11 @@ The package contains no third-party or host implementation types. Rendering, par
 behind host services, so a plugin never takes a dependency on Avalonia, SkiaSharp, XmpCore or database
 libraries.
 
+Catalog writers may normally use their documented canonical order. When a host sets
+`FileFormatWriteRequest.PreserveInputOrder`, writers should serialize rows in the order supplied if the
+format supports it; this lets independently written catalog parts retain their source order. The option
+defaults to `false` for existing callers.
+
 ## Minimal plugin
 
 ```csharp

@@ -35,6 +35,12 @@ public sealed class FileFormatWriteRequest
     public IProgress<int>? Progress { get; init; }
 
     /// <summary>
+    /// Gets whether a catalog writer should preserve the supplied row order when the format supports it.
+    /// The default is false, allowing the writer's usual canonical ordering.
+    /// </summary>
+    public bool PreserveInputOrder { get; init; }
+
+    /// <summary>
     /// Gets catalog-wide data outside the entry payload. Formats that preserve catalog scope
     /// serialize these items alongside the payload.
     /// </summary>
