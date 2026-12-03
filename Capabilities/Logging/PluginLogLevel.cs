@@ -1,20 +1,20 @@
 namespace SkyCD.SDK.Capabilities.Logging;
 
-/// <summary>Severity of a plugin diagnostic or the minimum severity accepted by a host.</summary>
+/// <summary>Plugin logging verbosity. Numeric values match the SkyCD --log-level option.</summary>
 public enum PluginLogLevel
 {
-    /// <summary>Fine-grained diagnostic detail.</summary>
-    Trace,
-    /// <summary>Diagnostic detail for troubleshooting.</summary>
-    Debug,
-    /// <summary>Normal progress and outcomes.</summary>
-    Information,
-    /// <summary>Unexpected but recoverable conditions.</summary>
-    Warning,
-    /// <summary>Operation failures.</summary>
-    Error,
-    /// <summary>Failures that prevent continued operation.</summary>
-    Critical,
     /// <summary>Turns off logging when used as a minimum level.</summary>
-    None
+    None = 0,
+    /// <summary>Failures that prevent continued operation.</summary>
+    Critical = 1,
+    /// <summary>Operation failures.</summary>
+    Error = 2,
+    /// <summary>Unexpected but recoverable conditions.</summary>
+    Warning = 3,
+    /// <summary>Normal progress and outcomes.</summary>
+    Information = 4,
+    /// <summary>Diagnostic detail for troubleshooting.</summary>
+    Debug = 5,
+    /// <summary>Fine-grained diagnostic detail.</summary>
+    Trace = 6
 }
