@@ -1,0 +1,14 @@
+using System;
+
+namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
+
+/// <summary>The server rejected the protected data channel.</summary>
+/// <param name="target">The server that rejected protection.</param>
+/// <param name="innerException">The underlying transport failure, when one exists.</param>
+public sealed class RemoteTlsDataProtectionException(string target, Exception? innerException = null)
+    : RemoteTlsException(
+        target,
+        RemoteCatalogMessages.Format(RemoteCatalogMessageKeys.TlsDataProtectionRejected, target),
+        innerException)
+{
+}
