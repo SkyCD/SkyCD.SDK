@@ -61,6 +61,16 @@ public sealed class MyPlugin : IPluginConfigurationCapability
 Build the assembly and place it in its own folder under the host's `Plugins` directory. Plugin identity,
 version and capabilities come from assembly metadata — there is no manifest file.
 
+## Plugin diagnostics
+
+Implement `IPluginLoggerConsumer` to receive an `IPluginLogger` from the host.
+Numeric levels match `--log-level`: 0 None, 1 Critical, 2 Error, 3 Warning,
+4 Information, 5 Debug, and 6 Trace. Read `MinimumLevel` for the host's threshold, and call
+`IsEnabled(PluginLogLevel.Debug)` before building expensive diagnostic messages.
+Use `Log` to report progress and recoverable failures without exposing credentials,
+catalog contents, or sensitive paths. A plugin should continue working when no
+logger has been initialized, such as when it is exercised directly in a test.
+
 ## Compatibility
 
 Every plugin declares a minimum host version; an incompatible plugin is skipped instead of crashing the
