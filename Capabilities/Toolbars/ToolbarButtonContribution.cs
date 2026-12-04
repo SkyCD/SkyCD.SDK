@@ -5,4 +5,7 @@ public sealed record ToolbarButtonContribution(string CommandId, string IconKey)
 {
     /// <summary>Optional localized button label. Defaults to the entry command title.</summary>
     public string? Label { get; init; }
+
+    /// <summary>Optional localized status-bar description. Defaults to the entry command description.</summary>
+    public string? Description { get; init; }
 }
