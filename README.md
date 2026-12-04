@@ -35,6 +35,8 @@ use a GitHub Actions token from a repository with package read access.
   `SkyCD.SDK.Capabilities.Sources.RemoteCatalog`. The shared contract types (`RemoteLocation`,
   `RemoteCredentials`, `RemoteEntry`, sessions and exceptions) live alongside it, and the provider can
   install an `IRemoteCatalogMessageProvider` on `RemoteCatalogMessages.Provider` to localize messages.
+  The same namespace carries the SFTP host-key trust surface (`ISftpHostKeyProvider`,
+  `SftpHostKeyService`, `SftpHostKeyStore`) and the `FtpPath` normalization helper.
   Requests pass ordered text and binary parts, such as a question and an image, using `AiContent`.
 - The request, result and descriptor models exchanged across those contracts.
 
