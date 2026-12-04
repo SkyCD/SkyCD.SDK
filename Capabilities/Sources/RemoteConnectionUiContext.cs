@@ -6,4 +6,8 @@ namespace SkyCD.SDK.Capabilities.Sources;
 public sealed record RemoteConnectionUiContext(
     string Scheme,
     IRemoteConnectionTlsSettings TlsSettings,
-    Func<object?> CreateStandardAction);
+    Func<object?> CreateStandardAction)
+{
+    /// <summary>Endpoint currently entered in the form, when the host provides it.</summary>
+    public IRemoteConnectionEndpoint? Endpoint { get; init; }
+}
