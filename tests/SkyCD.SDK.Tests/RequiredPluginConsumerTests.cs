@@ -21,7 +21,7 @@ public sealed class RequiredPluginConsumerTests
         var service = new ProviderService();
         var consumer = new ConsumerCapability();
 
-        consumer.InitializeRequiredPlugin(new ProviderServices([service]));
+        consumer.InitializeRequiredPlugin(new ProviderContainer([service]));
 
         Assert.Same(service, consumer.Received);
     }
@@ -40,7 +40,7 @@ public sealed class RequiredPluginConsumerTests
 
     private sealed class ProviderService : IProviderContract;
 
-    private sealed class ProviderServices(IReadOnlyList<object> services) : IProviderServices
+    private sealed class ProviderContainer(IReadOnlyList<object> services) : IPluginServiceContainer
     {
         public TService? GetService<TService>()
             where TService : class =>
@@ -53,7 +53,7 @@ public sealed class RequiredPluginConsumerTests
 
         public IProviderContract? Received { get; private set; }
 
-        public void InitializeRequiredPlugin(IProviderServices? provider) =>
+        public void InitializeRequiredPlugin(IPluginServiceContainer? provider) =>
             Received = provider?.GetService<IProviderContract>();
     }
 }
