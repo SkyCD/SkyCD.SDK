@@ -28,9 +28,10 @@ use a GitHub Actions token from a repository with package read access.
   An extension can belong to more than one MIME type.
 - Declare a required installed plugin with `[assembly: RequiredPlugin("plugin.id")]`.
 - When one plugin builds on a capability published by another, implement
-  `IRequiredPluginCapabilityConsumer<TCapability>` under `SkyCD.SDK.Capabilities.Provisioning`. The
-  provider-owned contract stays in the providing plugin's package; the host selects an enabled provider
-  and injects it, and passes `null` when no enabled plugin publishes that capability.
+  `IRequiredPluginCapabilityConsumer` under `SkyCD.SDK.Capabilities.Provisioning` through the consumer
+  interface of the provider's contracts package. That contract answers `ProviderId` and
+  `CapabilityType`; the host injects exactly that provider and passes `null` when it is missing,
+  disabled or does not publish the capability.
 - AI providers can implement `IAiTextGenerationCapability` to expose configured agents or models
   for plain-text tasks. Other plugins can implement `IAiTextGenerationConsumer` to choose a target
   through the host and submit separate instructions and input.
