@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace SkyCD.SDK.Localization;
@@ -5,6 +6,24 @@ namespace SkyCD.SDK.Localization;
 /// <summary>Supplies flat YAML catalogs keyed by BCP-47 culture name.</summary>
 public interface ITranslationProvider
 {
+    /// <summary>Culture used when a requested catalog is missing. Always English.</summary>
+    const string FallbackCulture = "en";
+
     /// <summary>Returns culture names mapped to flat YAML key/value documents.</summary>
     IReadOnlyDictionary<string, string> GetTranslations();
+
+    /// <summary>Culture names this provider can supply. Defaults to the eager snapshot keys.</summary>
+    IReadOnlySet<string> GetSupportedCultures() =>
+        new HashSet<string>(GetTranslations().Keys, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Returns the flat YAML document for one BCP-47 culture, or null when unavailable.</summary>
+    /// <remarks>
+    /// The default implementation reads the eager snapshot. Providers with embedded per-language
+    /// resources override this to load only the requested document.
+    /// </remarks>
+    string? GetCatalog(string cultureName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(cultureName);
+        return GetTranslations().TryGetValue(cultureName, out var yaml) ? yaml : null;
+    }
 }
