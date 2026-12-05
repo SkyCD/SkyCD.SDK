@@ -11,14 +11,20 @@ namespace SkyCD.SDK.Capabilities.Media;
 /// </summary>
 public sealed record OnlineMetadataRequest(string? Query, string? Url, string Language)
 {
+    /// <summary>Optional source file for this lookup. Read its bytes only during the lookup.</summary>
+    public OnlineMetadataFile? File { get; init; }
+
     /// <summary>A request is usable when it has either a query or an explicit URL to resolve.</summary>
-    public bool HasLookup => !string.IsNullOrWhiteSpace(Query) || IsAbsoluteHttpUrl(Url);
+    public bool HasLookup => File is not null || !string.IsNullOrWhiteSpace(Query) || IsAbsoluteHttpUrl(Url);
 
     /// <summary>True only for an http(s) absolute URL, so a malformed value never reaches a source.</summary>
     public static bool IsAbsoluteHttpUrl(string? url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var parsed)
         && (parsed.Scheme == Uri.UriSchemeHttp || parsed.Scheme == Uri.UriSchemeHttps);
 }
+
+/// <summary>The resolved MIME type and bounded range-read access for a source file.</summary>
+public sealed record OnlineMetadataFile(string? ContentType, IMediaSource Source);
 
 /// <summary>
 /// The outcome of one source lookup. A failure is captured as data rather than thrown so one broken site
