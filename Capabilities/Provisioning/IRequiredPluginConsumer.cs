@@ -3,8 +3,8 @@ using SkyCD.SDK.Capabilities;
 namespace SkyCD.SDK.Capabilities.Provisioning;
 
 /// <summary>
-/// Opt-in hook for a capability that consumes what another plugin provides, such as one translation
-/// plugin serving another feature plugin. The host hands over the services of the plugin named by
+/// Opt-in hook for a capability that consumes another plugin, such as one translation plugin serving
+/// another feature plugin. The host hands over the service container of the plugin named by
 /// <see cref="ProviderId"/>; the plugin never resolves host or plugin services itself.
 /// </summary>
 /// <remarks>
@@ -18,8 +18,8 @@ public interface IRequiredPluginConsumer : IPluginCapability
     string ProviderId { get; }
 
     /// <summary>
-    /// Receives the services of the provider plugin. The value is <see langword="null"/> when the provider
-    /// is missing or disabled; implementations must tolerate that state.
+    /// Receives the service container of the provider plugin. The value is <see langword="null"/> when the
+    /// provider is missing or disabled; implementations must tolerate that state.
     /// </summary>
-    void InitializeRequiredPlugin(IProviderServices? provider);
+    void InitializeRequiredPlugin(IPluginServiceContainer? provider);
 }

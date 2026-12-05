@@ -29,9 +29,9 @@ use a GitHub Actions token from a repository with package read access.
 - Declare a required installed plugin with `[assembly: RequiredPlugin("plugin.id")]`.
 - When one plugin builds on another, implement `IRequiredPluginConsumer` under
   `SkyCD.SDK.Capabilities.Provisioning` through the consumer interface of the provider's contracts
-  package. That interface answers `ProviderId`, and `InitializeRequiredPlugin` receives the services of
-  exactly that provider as an `IProviderServices`; call `GetService<TService>()` for the contract it
-  needs. The host hands over `null` when the provider is missing or disabled.
+  package. That interface answers `ProviderId`, and `InitializeRequiredPlugin` receives the provider
+  plugin's service container as an `IPluginServiceContainer`; resolve the provider's contract from it. The
+  host hands over `null` when the provider is missing or disabled.
 - AI providers can implement `IAiTextGenerationCapability` to expose configured agents or models
   for plain-text tasks. Other plugins can implement `IAiTextGenerationConsumer` to choose a target
   through the host and submit separate instructions and input.
