@@ -1,4 +1,5 @@
-using System;
+using System.Collections.Generic;
+using System.Linq;
 using SkyCD.SDK.Capabilities;
 using SkyCD.SDK.Capabilities.Provisioning;
 using Xunit;
@@ -8,21 +9,20 @@ namespace SkyCD.SDK.Tests;
 public sealed class RequiredPluginCapabilityConsumerTests
 {
     [Fact]
-    public void Consumer_NamesItsProviderAndCapability()
+    public void Consumer_NamesItsProvider()
     {
         var consumer = new ConsumerCapability();
 
         Assert.Equal("test.provider", consumer.ProviderId);
-        Assert.Equal(typeof(IProviderCapability), consumer.CapabilityType);
     }
 
     [Fact]
-    public void Consumer_ReceivesTheProviderCapability()
+    public void Consumer_ResolvesTheProviderCapability()
     {
         var provider = new ProviderCapability();
         var consumer = new ConsumerCapability();
 
-        consumer.InitializeRequiredCapability(provider);
+        consumer.InitializeRequiredProvider(new CapabilityProvider([provider]));
 
         Assert.Same(provider, consumer.Received);
     }
@@ -32,7 +32,7 @@ public sealed class RequiredPluginCapabilityConsumerTests
     {
         var consumer = new ConsumerCapability();
 
-        consumer.InitializeRequiredCapability(null);
+        consumer.InitializeRequiredProvider(null);
 
         Assert.Null(consumer.Received);
     }
@@ -41,14 +41,24 @@ public sealed class RequiredPluginCapabilityConsumerTests
 
     private sealed class ProviderCapability : IProviderCapability;
 
+    private sealed class CapabilityProvider : IPluginCapabilityProvider
+    {
+        private readonly IReadOnlyList<IPluginCapability> capabilities;
+
+        public CapabilityProvider(IReadOnlyList<IPluginCapability> capabilities) => this.capabilities = capabilities;
+
+        public TCapability? GetCapability<TCapability>()
+            where TCapability : class, IPluginCapability =>
+            capabilities.OfType<TCapability>().FirstOrDefault();
+    }
+
     private sealed class ConsumerCapability : IRequiredPluginCapabilityConsumer
     {
         public string ProviderId => "test.provider";
 
-        public Type CapabilityType => typeof(IProviderCapability);
+        public IProviderCapability? Received { get; private set; }
 
-        public IPluginCapability? Received { get; private set; }
-
-        public void InitializeRequiredCapability(IPluginCapability? capability) => Received = capability;
+        public void InitializeRequiredProvider(IPluginCapabilityProvider? provider) =>
+            Received = provider?.GetCapability<IProviderCapability>();
     }
 }
