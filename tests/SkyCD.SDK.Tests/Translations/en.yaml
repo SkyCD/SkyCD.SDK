@@ -1,0 +1,5 @@
+ui.Title: Catalog title
+ui.Body: "First line\nSecond line"
+ui.Long: |-
+  line one
+  line two

@@ -7,7 +7,7 @@ namespace SkyCD.SDK.Tests;
 
 public sealed class EmbeddedTranslationCatalogTests
 {
-    private const string Prefix = "SkyCD.SDK.Tests.Localization.";
+    private const string Prefix = "SkyCD.SDK.Tests.Translations.";
 
     private static EmbeddedTranslationCatalog Catalogs() =>
         new(typeof(EmbeddedTranslationCatalogTests).Assembly, Prefix);
