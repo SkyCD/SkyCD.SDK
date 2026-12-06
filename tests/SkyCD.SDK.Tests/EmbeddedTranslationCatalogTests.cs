@@ -31,20 +31,35 @@ public sealed class EmbeddedTranslationCatalogTests
     }
 
     [Fact]
-    public void HostReadsTheInstanceThroughTheSourceContract()
+    public void HostReceivesTheCatalogThroughTheRegistryContract()
     {
-        var source = new StubSource();
+        var consumer = new StubConsumer();
+        var registry = new RecordingRegistry();
 
-        ITranslationProvider provider = source.TranslationCatalog;
+        consumer.InitializeTranslationRegistry(registry);
 
-        Assert.Equivalent(new[] { "en", "lt" }, provider.GetSupportedCultures());
-        Assert.Contains("Catalog title", provider.GetCatalog("en"));
+        var catalog = Assert.IsType<EmbeddedTranslationCatalog>(registry.Registered);
+        Assert.Equivalent(new[] { "en", "lt" }, catalog.GetSupportedCultures());
+        Assert.Contains("Catalog title", catalog.GetCatalog("en"));
+        Assert.Null(catalog.GetCatalog("fr"));
     }
 
-    private sealed class StubSource : IEmbeddedTranslationCatalogSource
+    private sealed class StubConsumer : ITranslationRegistryConsumer
     {
-        public EmbeddedTranslationCatalog TranslationCatalog { get; } =
-            new(typeof(StubSource).Assembly, Prefix);
+        private static readonly EmbeddedTranslationCatalog Catalogs =
+            new(typeof(StubConsumer).Assembly, Prefix);
+
+        public void InitializeTranslationRegistry(ITranslationRegistry registry) =>
+            registry.RegisterCatalog(Catalogs);
+
+        public IReadOnlyDictionary<string, string> GetTranslations() => Catalogs.GetTranslations();
+    }
+
+    private sealed class RecordingRegistry : ITranslationRegistry
+    {
+        public EmbeddedTranslationCatalog? Registered { get; private set; }
+
+        public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Registered = catalog;
     }
 
     [Fact]
