@@ -22,8 +22,12 @@ namespace SkyCD.SDK.Localization;
 /// The host still owns namespacing and YAML parsing: this loader only reads the plugin's own embedded
 /// documents, so nothing leaks into the global zone. The SDK package itself stays dependency-free.
 /// </para>
+/// <para>
+/// A plugin hands its instance to the host through <see cref="IEmbeddedTranslationCatalogSource"/> instead
+/// of forwarding each contract member, so the host always talks to this implementation directly.
+/// </para>
 /// </remarks>
-public sealed class EmbeddedTranslationCatalog
+public sealed class EmbeddedTranslationCatalog : ITranslationProvider
 {
     private readonly Assembly assembly;
     private readonly string resourcePrefix;

@@ -20,6 +20,34 @@ public sealed class EmbeddedTranslationCatalogTests
     }
 
     [Fact]
+    public void InterfaceDispatchUsesTheClassImplementation()
+    {
+        ITranslationProvider provider = Catalogs();
+
+        Assert.Equivalent(new[] { "en", "lt" }, provider.GetSupportedCultures());
+        Assert.Contains("Catalog title", provider.GetCatalog("en"));
+        Assert.Null(provider.GetCatalog("fr"));
+        Assert.Equal(2, provider.GetTranslations().Count);
+    }
+
+    [Fact]
+    public void HostReadsTheInstanceThroughTheSourceContract()
+    {
+        var source = new StubSource();
+
+        ITranslationProvider provider = source.TranslationCatalog;
+
+        Assert.Equivalent(new[] { "en", "lt" }, provider.GetSupportedCultures());
+        Assert.Contains("Catalog title", provider.GetCatalog("en"));
+    }
+
+    private sealed class StubSource : IEmbeddedTranslationCatalogSource
+    {
+        public EmbeddedTranslationCatalog TranslationCatalog { get; } =
+            new(typeof(StubSource).Assembly, Prefix);
+    }
+
+    [Fact]
     public void SupportedCulturesAreEnglishAndLithuanian()
     {
         Assert.Equivalent(new[] { "en", "lt" }, Catalogs().GetSupportedCultures());
