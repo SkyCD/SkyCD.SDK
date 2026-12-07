@@ -89,13 +89,22 @@ version and capabilities come from assembly metadata — there is no manifest fi
 
 ## Plugin diagnostics
 
-Implement `IPluginLoggerConsumer` to receive an `IPluginLogger` from the host.
+Declare a public capability constructor that takes `SkyCD.SDK.Capabilities.Logging.ILogger`.
+SkyCD supplies a logger scoped to the discovered plugin ID and can supply other supported
+services through the same constructor. Use a type alias such as
+`using PluginLogger = SkyCD.SDK.Capabilities.Logging.ILogger;` if the project also uses
+`Microsoft.Extensions.Logging.ILogger`.
+
+To migrate from `InitializeLogger`, remove the `IPluginLoggerConsumer` implementation
+and store the constructor argument in a readonly field. Supply a test logger when
+constructing the capability directly. Set the plugin's minimum host version to the
+first host release that supplies this constructor service. The legacy callback and
+its original parameter type remain available for previously compiled plugins.
 Numeric levels match `--log-level`: 0 None, 1 Critical, 2 Error, 3 Warning,
 4 Information, 5 Debug, and 6 Trace. Read `MinimumLevel` for the host's threshold, and call
 `IsEnabled(PluginLogLevel.Debug)` before building expensive diagnostic messages.
 Use `Log` to report progress and recoverable failures without exposing credentials,
-catalog contents, or sensitive paths. A plugin should continue working when no
-logger has been initialized, such as when it is exercised directly in a test.
+catalog contents, or sensitive paths.
 
 ## Compatibility
 
