@@ -1,18 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using SkyCD.SDK.Capabilities;
 using SkyCD.SDK.Capabilities.Storage;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;
 
-public sealed class PluginAppStorageContractTests
+public sealed class SettingsStorageContractTests
 {
     [Fact]
     public void AppStorageRoundTripsDocumentsThroughTheContract()
     {
-        var storage = new InMemoryAppStorage();
-        var hosts = storage.OpenCollection("trusted-hosts");
+        var capability = new SettingsCapability(new InMemorySettingsStorage());
+        var hosts = capability.TrustedHosts;
 
         hosts.Upsert("example.com:22", new Dictionary<string, object?>
         {
@@ -32,37 +33,18 @@ public sealed class PluginAppStorageContractTests
     }
 
     [Fact]
-    public void ConsumerReceivesApplicationScopedApiForProcessLifetime()
-    {
-        var capability = new StorageConsumer();
-        var storage = new InMemoryAppStorage();
-
-        capability.InitializeAppStorage(storage);
-        capability.InitializeStorage(storage);
-
-        Assert.Same(storage, capability.Application);
-        Assert.Same(storage, capability.Catalog);
-    }
-
-    [Fact]
     public void CatalogAndApplicationStorageAreDistinctContractTypes()
     {
-        Assert.False(typeof(IPluginAppStorageApi).IsAssignableFrom(typeof(IPluginStorageApi)));
-        Assert.False(typeof(IPluginStorageApi).IsAssignableFrom(typeof(IPluginAppStorageApi)));
+        Assert.False(typeof(IPluginSettingsStorage).IsAssignableFrom(typeof(IPluginStorageApi)));
+        Assert.False(typeof(IPluginStorageApi).IsAssignableFrom(typeof(IPluginSettingsStorage)));
     }
 
-    private sealed class StorageConsumer : IPluginAppStorageConsumer, IPluginStorageConsumer
+    private sealed class SettingsCapability(IPluginSettingsStorage storage) : IPluginCapability
     {
-        public IPluginAppStorageApi? Application { get; private set; }
-
-        public IPluginStorageApi? Catalog { get; private set; }
-
-        public void InitializeAppStorage(IPluginAppStorageApi storage) => Application = storage;
-
-        public void InitializeStorage(IPluginStorageApi storage) => Catalog = storage;
+        public IPluginCollection TrustedHosts { get; } = storage.OpenCollection("trusted-hosts");
     }
 
-    private sealed class InMemoryAppStorage : IPluginAppStorageApi, IPluginStorageApi
+    private sealed class InMemorySettingsStorage : IPluginSettingsStorage
     {
         private readonly Dictionary<string, InMemoryCollection> collections = new(StringComparer.Ordinal);
 
