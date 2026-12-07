@@ -33,6 +33,7 @@ public sealed class EmbeddedTranslationCatalog : ITranslationProvider
     private readonly Assembly assembly;
     private readonly string resourcePrefix;
 
+    /// <summary>Creates a catalog that reads translation resources with the given prefix from an assembly.</summary>
     public EmbeddedTranslationCatalog(Assembly assembly, string resourcePrefix)
     {
         ArgumentNullException.ThrowIfNull(assembly);
