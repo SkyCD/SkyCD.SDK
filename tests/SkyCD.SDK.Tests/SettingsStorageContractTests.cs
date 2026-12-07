@@ -35,16 +35,16 @@ public sealed class SettingsStorageContractTests
     [Fact]
     public void CatalogAndApplicationStorageAreDistinctContractTypes()
     {
-        Assert.False(typeof(ISettingsStorage).IsAssignableFrom(typeof(IPluginStorageApi)));
-        Assert.False(typeof(IPluginStorageApi).IsAssignableFrom(typeof(ISettingsStorage)));
+        Assert.False(typeof(IPluginSettingsStorage).IsAssignableFrom(typeof(IPluginStorageApi)));
+        Assert.False(typeof(IPluginStorageApi).IsAssignableFrom(typeof(IPluginSettingsStorage)));
     }
 
-    private sealed class SettingsCapability(ISettingsStorage storage) : IPluginCapability
+    private sealed class SettingsCapability(IPluginSettingsStorage storage) : IPluginCapability
     {
         public IPluginCollection TrustedHosts { get; } = storage.OpenCollection("trusted-hosts");
     }
 
-    private sealed class InMemorySettingsStorage : ISettingsStorage
+    private sealed class InMemorySettingsStorage : IPluginSettingsStorage
     {
         private readonly Dictionary<string, InMemoryCollection> collections = new(StringComparer.Ordinal);
 
