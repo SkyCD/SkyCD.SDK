@@ -22,7 +22,8 @@ use a GitHub Actions token from a repository with package read access.
 - **Host services** a plugin calls back into — `ICatalogApi`, `IHostCommandApi`, `IHostDialogService`,
   `IPluginStorageApi` (catalog-scoped) and `ISettingsStorage` (application-scoped, usable with no catalog
   open), `IOAuthService`, `ILocationApi`, `IDescriptionEntryFactsApi` and their
-  `*Consumer` initialization hooks. Implement `IPluginStorageConsumer` and/or `IPluginAppStorageConsumer`.
+  `*Consumer` initialization hooks. Accept `ISettingsStorage` in a public capability constructor.
+  Use `IPluginStorageConsumer` to receive catalog storage.
 - Implement `IMimeTypeRegistryConsumer` to receive `IMimeTypeRegistry` from the host. Call
   `GetMimeTypes()` to read a current snapshot of MIME types and their associated file extensions.
   An extension can belong to more than one MIME type.
@@ -59,10 +60,10 @@ defaults to `false` for existing callers.
 ## Migrating application settings storage to alpha.31
 
 Replace `IPluginAppStorageApi` with `ISettingsStorage` from
-`SkyCD.SDK.Capabilities.Storage`. For hosts that supply storage through the initialization hook,
-update `IPluginAppStorageConsumer.InitializeAppStorage(ISettingsStorage storage)` and wait for
-that callback before opening a collection. Rebuild the plugin against the updated SDK and use
-a host that supports that version.
+`SkyCD.SDK.Capabilities.Storage`. Remove the `IPluginAppStorageConsumer` implementation and
+its `InitializeAppStorage` method. Accept `ISettingsStorage` in the public capability
+constructor and retain it or open a collection there. Rebuild the plugin against the updated
+SDK and use a host that supports settings storage injection.
 
 Keep the same plugin ID and collection names to read existing records. The rename needs no
 data conversion. Settings storage remains available with no catalog open. Continue to use
