@@ -69,6 +69,24 @@ Keep the same plugin ID and collection names to read existing records. The renam
 data conversion. Settings storage remains available with no catalog open. Continue to use
 `IPluginStorageApi` for records that belong to a single catalog.
 
+## Source setup and records in alpha.33
+
+Source factories may implement `ISourceFactorySetupCapability` to replace capture fields and frame
+preview with an embedded `PluginConfigurationPage`. The host supplies the catalog and parent in
+`SourceSetupContext`, accepts the page before saving, and passes its nonsecret settings through
+`SourceDraft.Settings`. Dispose cancels pending setup and preview work. Existing capture providers
+continue to use the original flow and constructors.
+
+A source host may also implement `ISourceRecordHostApi`. Submit stable record IDs, relative folder
+segments, optional physical files, and nonsecret metadata through `SourceRecordImport`. Its expected
+catalog path prevents importing into a different catalog after a switch. Hosts validate every path,
+reject destination escapes, and deduplicate records without replacing manual corrections.
+
+Implement `IPluginSecretStoreConsumer` for a plugin-scoped `IPluginSecretStore`. Store only its opaque
+references and masked displays in catalog data. Retrieve values only for their intended operation or
+an explicit reveal/copy action. Protected storage is machine/user bound; a moved catalog may require
+reconnection. An unavailable platform store must fail closed, never fall back to plaintext.
+
 ## Minimal plugin
 
 ```csharp
