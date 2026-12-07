@@ -1,9 +1,9 @@
 namespace SkyCD.SDK.Capabilities.Ui;
 
-/// <summary>The action selected in a question dialog. Closing the window returns Cancel.</summary>
+/// <summary>The action selected in a modal dialog.</summary>
 public enum QuestionResult
 {
-    /// <summary>The question was canceled or dismissed.</summary>
+    /// <summary>The dialog was canceled or dismissed.</summary>
     Cancel,
     /// <summary>The user acknowledged the question.</summary>
     Ok,
