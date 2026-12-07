@@ -24,12 +24,7 @@ public interface IRemoteCatalogConnector
     /// <summary>
     /// The image the host renders next to this scheme.
     /// </summary>
-    /// <remarks>
-    /// Desktop hosts treat this as an Avalonia <c>IImage</c> and bind it directly to an image
-    /// control on the UI thread. The contract stays <see cref="object"/> so the SDK need not take
-    /// a UI-framework dependency, mirroring <c>IRemoteConnectionUiCapability.CreateConnectionFields</c>.
-    /// </remarks>
-    object Icon { get; }
+    IconReference Icon { get; }
 
     /// <summary>Normalizes an address path to the connector's canonical form.</summary>
     /// <param name="path">Raw path from the address, or null.</param>
