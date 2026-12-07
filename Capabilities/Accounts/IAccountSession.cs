@@ -17,6 +17,12 @@ namespace SkyCD.SDK.Capabilities.Accounts;
 /// </remarks>
 public interface IAccountSession : IAccountConnector, IOwnershipProvider
 {
+    /// <summary>Gets the image for this account type in the internet source picker.</summary>
+    /// <remarks>
+    /// Avalonia hosts expect a non-null <c>IImage</c>. Account types can share an image.
+    /// </remarks>
+    object Icon { get; }
+
     /// <summary>Returns the current connection state and the owned products from the last snapshot.</summary>
     Task<AccountSessionStatus> GetStatusAsync(CancellationToken cancellationToken = default);
 
