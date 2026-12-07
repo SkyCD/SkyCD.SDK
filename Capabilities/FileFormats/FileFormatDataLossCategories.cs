@@ -46,6 +46,21 @@ public static class FileFormatDataLossFields
     /// <summary>Entry sizes in bytes.</summary>
     public const string Size = "size";
 
+    /// <summary>Names changed by Windows-1252 encoding.</summary>
+    public const string Windows1252Names = "Entry names changed by Windows-1252 encoding";
+
+    /// <summary>Network entry kinds that cannot be reliably retained.</summary>
+    public const string LegacyNetworkKinds = "Network entry kinds cannot be reliably retained";
+
+    /// <summary>Entry sizes that cannot be stored at their original precision.</summary>
+    public const string SizePrecision = "Size precision";
+
+    /// <summary>Stored folder sizes that cannot be retained.</summary>
+    public const string LegacyDirectorySizes = "Stored folder sizes";
+
+    /// <summary>Names changed by legacy path syntax.</summary>
+    public const string LegacyReservedPathSyntax = "Entry names changed by legacy path syntax";
+
     /// <summary>Whether the contents have been scanned completely.</summary>
     public const string ContentsState = "contentsState";
 
