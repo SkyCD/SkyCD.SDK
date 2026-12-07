@@ -11,12 +11,57 @@ public sealed class SourceContractTests
     [Fact]
     public void HostServicesAreConstructorDependenciesRatherThanCapabilities()
     {
-        Assert.Equal(typeof(IPluginIconResolver).Namespace, typeof(IPluginSecretStore).Namespace);
         Assert.Equal(typeof(IPluginIconResolver).Namespace, typeof(ISourceRecordImporter).Namespace);
-        Assert.False(typeof(IPluginCapability).IsAssignableFrom(typeof(IPluginSecretStore)));
         Assert.False(typeof(IPluginCapability).IsAssignableFrom(typeof(ISourceRecordImporter)));
-        Assert.Null(typeof(IPluginSecretStore).Assembly.GetType("SkyCD.SDK.Capabilities.Storage.IPluginSecretStoreConsumer"));
         Assert.Null(typeof(ISourceRecordImporter).Assembly.GetType("SkyCD.SDK.Capabilities.Sources.ISourceRecordHostApi"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("parent")]
+    public void FolderStatePreservesIdentityAndCustomProperties(string? parentId)
+    {
+        IReadOnlyDictionary<string, string> properties = new Dictionary<string, string> { ["filter"] = "documents" };
+        var folder = new SourceFolderState("source", parentId, "Inbox", properties);
+        var (sourceId, catalogParentId, name, state) = folder;
+
+        Assert.Equal("source", sourceId);
+        Assert.Equal(parentId, catalogParentId);
+        Assert.Equal("Inbox", name);
+        Assert.Same(properties, state);
+        Assert.Equal(folder, new SourceFolderState("source", parentId, "Inbox", properties));
+
+        var cleared = folder with { Properties = new Dictionary<string, string>() };
+        Assert.Empty(cleared.Properties);
+        Assert.Equal(folder.SourceId, cleared.SourceId);
+        Assert.Equal(folder.CatalogParentId, cleared.CatalogParentId);
+        Assert.Equal(folder.Name, cleared.Name);
+        Assert.Equal("documents", folder.Properties["filter"]);
+    }
+
+    [Fact]
+    public void FolderOperationsExposeTypedAsyncContractsWithOptionalCancellation()
+    {
+        var read = typeof(ISourceRecordImporter).GetMethod(nameof(ISourceRecordImporter.ReadFoldersAsync));
+        Assert.NotNull(read);
+        Assert.Equal(typeof(Task<IReadOnlyList<SourceFolderState>>), read.ReturnType);
+        var readParameters = read.GetParameters();
+        Assert.Equal(2, readParameters.Length);
+        Assert.Equal(typeof(string), readParameters[0].ParameterType);
+        Assert.Equal(typeof(CancellationToken), readParameters[1].ParameterType);
+        Assert.True(readParameters[1].HasDefaultValue);
+        Assert.Null(readParameters[1].DefaultValue);
+
+        var save = typeof(ISourceRecordImporter).GetMethod(nameof(ISourceRecordImporter.SaveFolderAsync));
+        Assert.NotNull(save);
+        Assert.Equal(typeof(Task), save.ReturnType);
+        var saveParameters = save.GetParameters();
+        Assert.Equal(3, saveParameters.Length);
+        Assert.Equal(typeof(string), saveParameters[0].ParameterType);
+        Assert.Equal(typeof(SourceFolderState), saveParameters[1].ParameterType);
+        Assert.Equal(typeof(CancellationToken), saveParameters[2].ParameterType);
+        Assert.True(saveParameters[2].HasDefaultValue);
+        Assert.Null(saveParameters[2].DefaultValue);
     }
 
     [Fact]

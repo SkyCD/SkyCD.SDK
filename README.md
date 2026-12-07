@@ -69,7 +69,7 @@ Keep the same plugin ID and collection names to read existing records. The renam
 data conversion. Settings storage remains available with no catalog open. Continue to use
 `IPluginStorageApi` for records that belong to a single catalog.
 
-## Source setup and records in alpha.33
+## Source setup, records and folder state in alpha.35
 
 Source factories may implement `ISourceFactorySetupCapability` to replace capture fields and frame
 preview with an embedded `PluginConfigurationPage`. The host supplies the catalog and parent in
@@ -84,11 +84,19 @@ importing into a different catalog after a switch. Hosts validate every path, re
 escapes, and deduplicate records without replacing manual corrections. `CatalogPath` is null when
 no writable catalog is available.
 
-Accept `IPluginSecretStore` from `SkyCD.SDK.Services` in the same constructor for plugin-scoped
-protected storage. No consumer callback or source-host cast is needed. Store only opaque references
-and masked displays in catalog data. Retrieve values only for their intended operation or
-an explicit reveal/copy action. Protected storage is machine/user bound; a moved catalog may require
-reconnection. An unavailable platform store must fail closed, never fall back to plaintext.
+Use `ISourceRecordImporter.ReadFoldersAsync(catalogPath, cancellationToken)` to read only host-owned
+source state folders, not ordinary folders. `SourceFolderState` (in `SkyCD.SDK.Capabilities.Sources`)
+contains `SourceId`, nullable `CatalogParentId`, `Name` and `IReadOnlyDictionary<string, string> Properties`.
+Call `SaveFolderAsync(catalogPath, folder, cancellationToken)` to create or update this state as ordinary
+entry properties. Saving replaces the supplied folder's complete custom-property state while retaining
+host source identity; empty `Properties` clears configuration without deleting imported content.
+Both operations validate the expected catalog path to guard against catalog switches.
+
+Declare secret property names through the existing `IHasSecretProperties` contract. The host handles
+protection transparently using protected catalog properties; no separate secret API or SDK encryption
+is needed. Locked encrypted fields must fail closed: reads fail rather than returning ciphertext,
+empty values or partial configuration. Writes requiring unavailable protection must also fail, never
+fall back to plaintext. Keep credentials out of `SourceDraft.Settings`, logs and display labels.
 
 ## Minimal plugin
 
