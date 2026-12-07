@@ -11,5 +11,5 @@ public interface IPluginAppStorageConsumer : IPluginCapability
     /// Receives the plugin-scoped, application-lifetime storage API. It remains valid for the whole host process,
     /// across catalog open and close.
     /// </summary>
-    void InitializeAppStorage(IPluginAppStorageApi storage);
+    void InitializeAppStorage(ISettingsStorage storage);
 }

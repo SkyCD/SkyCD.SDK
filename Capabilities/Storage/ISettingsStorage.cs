@@ -12,7 +12,7 @@ namespace SkyCD.SDK.Capabilities.Storage;
 /// <see cref="IPluginStorageApi"/> instead when records must travel with, and be removed alongside, a single
 /// catalog file.
 /// </remarks>
-public interface IPluginAppStorageApi
+public interface ISettingsStorage
 {
     /// <summary>Opens an application-scoped collection owned by this plugin, creating it on first use.</summary>
     /// <param name="name">The collection name as seen by the owning plugin, without host namespacing.</param>

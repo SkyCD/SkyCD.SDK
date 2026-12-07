@@ -20,7 +20,7 @@ use a GitHub Actions token from a repository with package read access.
   online metadata sources, catalog features and imports, menus, modals, configuration pages, CLI commands
   and capture source factories.
 - **Host services** a plugin calls back into — `ICatalogApi`, `IHostCommandApi`, `IHostDialogService`,
-  `IPluginStorageApi` (catalog-scoped) and `IPluginAppStorageApi` (application-scoped, usable with no catalog
+  `IPluginStorageApi` (catalog-scoped) and `ISettingsStorage` (application-scoped, usable with no catalog
   open), `IOAuthService`, `ILocationApi`, `IDescriptionEntryFactsApi` and their
   `*Consumer` initialization hooks. Implement `IPluginStorageConsumer` and/or `IPluginAppStorageConsumer`.
 - Implement `IMimeTypeRegistryConsumer` to receive `IMimeTypeRegistry` from the host. Call
@@ -55,6 +55,18 @@ Catalog writers may normally use their documented canonical order. When a host s
 `FileFormatWriteRequest.PreserveInputOrder`, writers should serialize rows in the order supplied if the
 format supports it; this lets independently written catalog parts retain their source order. The option
 defaults to `false` for existing callers.
+
+## Migrating application settings storage to alpha.31
+
+Replace `IPluginAppStorageApi` with `ISettingsStorage` from
+`SkyCD.SDK.Capabilities.Storage`. For hosts that supply storage through the initialization hook,
+update `IPluginAppStorageConsumer.InitializeAppStorage(ISettingsStorage storage)` and wait for
+that callback before opening a collection. Rebuild the plugin against the updated SDK and use
+a host that supports that version.
+
+Keep the same plugin ID and collection names to read existing records. The rename needs no
+data conversion. Settings storage remains available with no catalog open. Continue to use
+`IPluginStorageApi` for records that belong to a single catalog.
 
 ## Minimal plugin
 

@@ -47,22 +47,22 @@ public sealed class PluginAppStorageContractTests
     [Fact]
     public void CatalogAndApplicationStorageAreDistinctContractTypes()
     {
-        Assert.False(typeof(IPluginAppStorageApi).IsAssignableFrom(typeof(IPluginStorageApi)));
-        Assert.False(typeof(IPluginStorageApi).IsAssignableFrom(typeof(IPluginAppStorageApi)));
+        Assert.False(typeof(ISettingsStorage).IsAssignableFrom(typeof(IPluginStorageApi)));
+        Assert.False(typeof(IPluginStorageApi).IsAssignableFrom(typeof(ISettingsStorage)));
     }
 
     private sealed class StorageConsumer : IPluginAppStorageConsumer, IPluginStorageConsumer
     {
-        public IPluginAppStorageApi? Application { get; private set; }
+        public ISettingsStorage? Application { get; private set; }
 
         public IPluginStorageApi? Catalog { get; private set; }
 
-        public void InitializeAppStorage(IPluginAppStorageApi storage) => Application = storage;
+        public void InitializeAppStorage(ISettingsStorage storage) => Application = storage;
 
         public void InitializeStorage(IPluginStorageApi storage) => Catalog = storage;
     }
 
-    private sealed class InMemoryAppStorage : IPluginAppStorageApi, IPluginStorageApi
+    private sealed class InMemoryAppStorage : ISettingsStorage, IPluginStorageApi
     {
         private readonly Dictionary<string, InMemoryCollection> collections = new(StringComparer.Ordinal);
 
