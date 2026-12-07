@@ -14,8 +14,11 @@ public sealed record HostWindowRequest(
     int Height,
     Func<object> CreateContent);
 
-/// <summary>Host-provided surface for showing plugin UI in a host-managed window.</summary>
-public interface IHostDialogApi
+/// <summary>
+/// Shows plugin UI in a host-managed window. A public capability constructor can request this service
+/// as its sole parameter. Headless hosts supply a service that declines to open windows.
+/// </summary>
+public interface IHostDialogService
 {
     /// <summary>Shows the plugin content modally in a host window and completes when the window closes.</summary>
     Task ShowAsync(HostWindowRequest request);
