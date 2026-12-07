@@ -1,0 +1,77 @@
+using System.Net;
+using System.Net.Http;
+using SkyCD.SDK.Capabilities.Networking;
+using Xunit;
+
+namespace SkyCD.SDK.Tests;
+
+public sealed class PluginHttpClientTests
+{
+    private static readonly Uri Url = new("https://example.org/file");
+
+    [Fact]
+    public async Task HeadUsesTheDispatcherAndReturnsStatusAndHeaders()
+    {
+        IHttpClient client = new TestClient((request, interval, _) =>
+        {
+            Assert.Equal(HttpMethod.Head, request.Method);
+            Assert.Equal(Url, request.RequestUri);
+            Assert.Null(request.Content);
+            Assert.Equal(TimeSpan.FromSeconds(1), interval);
+            var response = new HttpResponseMessage(HttpStatusCode.NotFound);
+            response.Headers.TryAddWithoutValidation("ETag", "\"example\"");
+            return Task.FromResult(response);
+        });
+
+        using var response = await client.HeadAsync(Url, CancellationToken.None, TimeSpan.FromSeconds(1));
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("\"example\"", response.Headers.ETag?.Tag);
+    }
+
+    [Theory]
+    [InlineData(true, "application/octet-stream")]
+    [InlineData(false, "image/png")]
+    public async Task UploadStreamsFileWithTheRequestedMethod(bool post, string contentType)
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            byte[] expected = [0, 1, 255];
+            await File.WriteAllBytesAsync(path, expected);
+            using var cancellation = new CancellationTokenSource();
+            var token = cancellation.Token;
+            var interval = TimeSpan.FromSeconds(2);
+            IHttpClient client = new TestClient(async (request, spacing, requestToken) =>
+            {
+                Assert.Equal(post ? HttpMethod.Post : HttpMethod.Put, request.Method);
+                Assert.Equal(Url, request.RequestUri);
+                Assert.Equal(interval, spacing);
+                Assert.Equal(token, requestToken);
+                var content = Assert.IsType<StreamContent>(request.Content);
+                Assert.Equal(contentType, content.Headers.ContentType?.MediaType);
+                Assert.Equal(expected, await content.ReadAsByteArrayAsync(requestToken));
+                return new HttpResponseMessage(HttpStatusCode.Created);
+            });
+
+            using var response = post
+                ? await client.PostFileAsync(Url, path, token, minimumRequestInterval: interval)
+                : await client.PutFileAsync(Url, path, token, contentType, interval);
+
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            using var releasedFile = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+
+    private sealed class TestClient(
+        Func<HttpRequestMessage, TimeSpan, CancellationToken, Task<HttpResponseMessage>> send) : IHttpClient
+    {
+        public Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken,
+            TimeSpan minimumRequestInterval = default) => send(request, minimumRequestInterval, cancellationToken);
+    }
+}
