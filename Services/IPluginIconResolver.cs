@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Hosting;
+namespace SkyCD.SDK.Services;
 
 /// <summary>
 /// Desktop icon service, available through a public plugin capability constructor accepting
