@@ -1,9 +1,9 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SkyCD.SDK.Capabilities.Storage;
+namespace SkyCD.SDK.Services;
 
-/// <summary>OS-protected, device-local secrets scoped to the receiving plugin. Only opaque references may enter catalogs or exports; never secret values.</summary>
+/// <summary>Constructor-injected, plugin-scoped protected storage; only opaque references may enter catalogs or exports.</summary>
 public interface IPluginSecretStore
 {
     /// <summary>Stores a secret and returns an opaque random reference. Values must not appear in paths or logs.</summary>

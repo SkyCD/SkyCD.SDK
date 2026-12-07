@@ -77,13 +77,16 @@ preview with an embedded `PluginConfigurationPage`. The host supplies the catalo
 `SourceDraft.Settings`. Dispose cancels pending setup and preview work. Existing capture providers
 continue to use the original flow and constructors.
 
-A source host may also implement `ISourceRecordHostApi`. Submit stable record IDs, relative folder
-segments, optional physical files, and nonsecret metadata through `SourceRecordImport`. Its expected
-catalog path prevents importing into a different catalog after a switch. Hosts validate every path,
-reject destination escapes, and deduplicate records without replacing manual corrections.
+Accept `ISourceRecordImporter` from `SkyCD.SDK.Services` in the plugin's public constructor, like
+`IPluginIconResolver`. Call `ImportAsync` with stable record IDs, relative folder segments, optional
+physical files, and nonsecret metadata in `SourceRecordImport`. Its expected catalog path prevents
+importing into a different catalog after a switch. Hosts validate every path, reject destination
+escapes, and deduplicate records without replacing manual corrections. `CatalogPath` is null when
+no writable catalog is available.
 
-Implement `IPluginSecretStoreConsumer` for a plugin-scoped `IPluginSecretStore`. Store only its opaque
-references and masked displays in catalog data. Retrieve values only for their intended operation or
+Accept `IPluginSecretStore` from `SkyCD.SDK.Services` in the same constructor for plugin-scoped
+protected storage. No consumer callback or source-host cast is needed. Store only opaque references
+and masked displays in catalog data. Retrieve values only for their intended operation or
 an explicit reveal/copy action. Protected storage is machine/user bound; a moved catalog may require
 reconnection. An unavailable platform store must fail closed, never fall back to plaintext.
 

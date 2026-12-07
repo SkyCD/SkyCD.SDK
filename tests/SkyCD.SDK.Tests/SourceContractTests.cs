@@ -1,11 +1,24 @@
 using System.Collections.Generic;
+using SkyCD.SDK.Capabilities;
 using SkyCD.SDK.Capabilities.Sources;
+using SkyCD.SDK.Services;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;
 
 public sealed class SourceContractTests
 {
+    [Fact]
+    public void HostServicesAreConstructorDependenciesRatherThanCapabilities()
+    {
+        Assert.Equal(typeof(IPluginIconResolver).Namespace, typeof(IPluginSecretStore).Namespace);
+        Assert.Equal(typeof(IPluginIconResolver).Namespace, typeof(ISourceRecordImporter).Namespace);
+        Assert.False(typeof(IPluginCapability).IsAssignableFrom(typeof(IPluginSecretStore)));
+        Assert.False(typeof(IPluginCapability).IsAssignableFrom(typeof(ISourceRecordImporter)));
+        Assert.Null(typeof(IPluginSecretStore).Assembly.GetType("SkyCD.SDK.Capabilities.Storage.IPluginSecretStoreConsumer"));
+        Assert.Null(typeof(ISourceRecordImporter).Assembly.GetType("SkyCD.SDK.Capabilities.Sources.ISourceRecordHostApi"));
+    }
+
     [Fact]
     public void ExistingDraftConstructorAndDeconstructionRemainUsable()
     {
