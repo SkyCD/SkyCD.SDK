@@ -3,9 +3,17 @@ using System.Collections.Generic;
 
 namespace SkyCD.SDK.Localization;
 
-/// <summary>Supplies flat YAML catalogs keyed by BCP-47 culture name.</summary>
+/// <summary>Supplies translation catalogs or resolves keys when injected by the host.</summary>
 public interface ITranslationProvider
 {
+    /// <summary>Resolves a short key in the plugin's namespace using the active host language.</summary>
+    /// <remarks>Returns the key when no translation is available. Catalog-only providers return the key.</remarks>
+    string Get(string key) => key;
+
+    /// <summary>Resolves and formats a short key using the active host language.</summary>
+    /// <remarks>Catalog-only providers return the key.</remarks>
+    string Format(string key, params object[] arguments) => Get(key);
+
     /// <summary>Culture used when a requested catalog is missing. Always English.</summary>
     const string FallbackCulture = "en";
 
