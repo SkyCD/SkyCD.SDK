@@ -19,7 +19,7 @@ use a GitHub Actions token from a repository with package read access.
 - **Capabilities** under `SkyCD.SDK.Capabilities.*` — file formats, media sources, previews and metadata,
   online metadata sources, catalog features and imports, menus, modals, configuration pages, CLI commands
   and capture source factories.
-- **Host services** a plugin calls back into — `ICatalogApi`, `IHostCommandApi`, `IHostDialogApi`,
+- **Host services** a plugin calls back into — `ICatalogApi`, `IHostCommandApi`, `IHostDialogService`,
   `IPluginStorageApi` (catalog-scoped) and `IPluginAppStorageApi` (application-scoped, usable with no catalog
   open), `IOAuthService`, `ILocationApi`, `IDescriptionEntryFactsApi` and their
   `*Consumer` initialization hooks. Implement `IPluginStorageConsumer` and/or `IPluginAppStorageConsumer`.
