@@ -45,7 +45,12 @@ public sealed record SourceDraft(
     string Location,
     string DestinationFolder,
     string CatalogFolder,
-    string Label);
+    string Label)
+{
+    /// <summary>Nonsecret settings accepted from the plugin-owned source setup page.</summary>
+    public IReadOnlyDictionary<string, string?> Settings { get; init; } =
+        new System.Collections.ObjectModel.ReadOnlyDictionary<string, string?>(new Dictionary<string, string?>());
+}
 
 /// <summary>Result of validating or probing one source configuration.</summary>
 /// <param name="IsAvailable">True when the source can be opened.</param>
