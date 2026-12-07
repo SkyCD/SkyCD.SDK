@@ -2,7 +2,7 @@ namespace SkyCD.SDK.Services;
 
 /// <summary>
 /// Desktop icon service, available through a public plugin capability constructor accepting
-/// <see cref="IPluginIconResolver"/>. A headless host supplies <see langword="null"/> instead.
+/// <see cref="IPluginIconResolver"/>. A headless host supplies <see cref="UnavailablePluginIconResolver.Instance"/>.
 /// </summary>
 /// <remarks>Each method returns an Avalonia <c>IImage</c> without an SDK dependency on Avalonia.</remarks>
 public interface IPluginIconResolver
