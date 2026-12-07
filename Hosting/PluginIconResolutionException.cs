@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Capabilities.Ui;
+namespace SkyCD.SDK.Hosting;
 
 /// <summary>The desktop host could not resolve the requested plugin icon.</summary>
 public sealed class PluginIconResolutionException(string icon)
