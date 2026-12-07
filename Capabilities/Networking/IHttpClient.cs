@@ -53,20 +53,45 @@ public interface IHttpClient
         string contentType = "application/octet-stream", TimeSpan minimumRequestInterval = default) =>
         SendFileAsync(HttpMethod.Put, url, filePath, contentType, cancellationToken, minimumRequestInterval);
 
+    /// <summary>
+    /// Sends a readable stream as the raw POST body and disposes it when the send completes.
+    /// The caller disposes the response. The content type defaults to application/octet-stream.
+    /// </summary>
+    Task<HttpResponseMessage> PostFileAsync(Uri url, Stream stream, CancellationToken cancellationToken,
+        string contentType = "application/octet-stream", TimeSpan minimumRequestInterval = default) =>
+        SendFileAsync(HttpMethod.Post, url, stream, contentType, cancellationToken, minimumRequestInterval);
+
+    /// <summary>
+    /// Sends a readable stream as the raw PUT body and disposes it when the send completes.
+    /// The caller disposes the response. The content type defaults to application/octet-stream.
+    /// </summary>
+    Task<HttpResponseMessage> PutFileAsync(Uri url, Stream stream, CancellationToken cancellationToken,
+        string contentType = "application/octet-stream", TimeSpan minimumRequestInterval = default) =>
+        SendFileAsync(HttpMethod.Put, url, stream, contentType, cancellationToken, minimumRequestInterval);
+
     private async Task<HttpResponseMessage> SendFileAsync(HttpMethod method, Uri url, string filePath,
         string contentType, CancellationToken cancellationToken, TimeSpan minimumRequestInterval)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var mediaType = MediaTypeHeaderValue.Parse(contentType);
-        using var request = new HttpRequestMessage(method, url);
-        request.Content = new StreamContent(new FileStream(filePath, new FileStreamOptions
+        var stream = new FileStream(filePath, new FileStreamOptions
         {
             Mode = FileMode.Open,
             Access = FileAccess.Read,
             Share = FileShare.Read,
             Options = FileOptions.Asynchronous | FileOptions.SequentialScan
-        }));
-        request.Content.Headers.ContentType = mediaType;
+        });
+        return await SendFileAsync(method, url, stream, contentType, cancellationToken, minimumRequestInterval)
+            .ConfigureAwait(false);
+    }
+
+    private async Task<HttpResponseMessage> SendFileAsync(HttpMethod method, Uri url, Stream stream,
+        string contentType, CancellationToken cancellationToken, TimeSpan minimumRequestInterval)
+    {
+        using var request = new HttpRequestMessage { Content = new StreamContent(stream) };
+        cancellationToken.ThrowIfCancellationRequested();
+        request.Method = method;
+        request.RequestUri = url;
+        request.Content.Headers.ContentType = MediaTypeHeaderValue.Parse(contentType);
         return await SendAsync(request, cancellationToken, minimumRequestInterval).ConfigureAwait(false);
     }
 }

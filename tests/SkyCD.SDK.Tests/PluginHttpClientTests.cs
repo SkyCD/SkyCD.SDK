@@ -68,6 +68,29 @@ public sealed class PluginHttpClientTests
     }
 
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task UploadAcceptsAMemoryStream(bool post)
+    {
+        byte[] expected = [0, 1, 255];
+        var stream = new MemoryStream(expected);
+        IHttpClient client = new TestClient(async (request, _, token) =>
+        {
+            Assert.Equal(post ? HttpMethod.Post : HttpMethod.Put, request.Method);
+            var content = Assert.IsType<StreamContent>(request.Content);
+            Assert.Equal(expected, await content.ReadAsByteArrayAsync(token));
+            return new HttpResponseMessage(HttpStatusCode.Created);
+        });
+
+        using var response = post
+            ? await client.PostFileAsync(Url, stream, CancellationToken.None)
+            : await client.PutFileAsync(Url, stream, CancellationToken.None);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.False(stream.CanRead);
+    }
+
     private sealed class TestClient(
         Func<HttpRequestMessage, TimeSpan, CancellationToken, Task<HttpResponseMessage>> send) : IHttpClient
     {
