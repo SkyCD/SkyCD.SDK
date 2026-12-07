@@ -1,6 +1,7 @@
 namespace SkyCD.SDK.Capabilities.Logging;
 
 /// <summary>Host-provided diagnostics for a single plugin capability.</summary>
+/// <remarks>Legacy callback contract. New capabilities should request <see cref="ILogger"/> in their constructor.</remarks>
 public interface IPluginLogger
 {
     /// <summary>The minimum severity selected by the host for application logging.</summary>
