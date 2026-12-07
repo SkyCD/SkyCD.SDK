@@ -9,5 +9,5 @@ public interface INetworkAvailability
     bool IsOnline { get; }
 
     /// <summary>Raised when the host goes online or offline. Read <see cref="IsOnline"/> for the current state.</summary>
-    event Action? ChangedState;
+    event EventHandler? ChangedState;
 }
