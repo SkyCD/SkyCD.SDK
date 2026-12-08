@@ -8,5 +8,5 @@ public interface IPluginTemporaryFileService
     /// releases any open handles before disposing the lease.
     /// </summary>
     /// <param name="fileName">A single file name, including any extension required by the library.</param>
-    IPluginTemporaryFile Create(string fileName);
+    IPluginTemporaryFileLease Create(string fileName);
 }
