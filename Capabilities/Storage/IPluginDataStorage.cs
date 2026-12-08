@@ -1,7 +1,7 @@
 namespace SkyCD.SDK.Capabilities.Storage;
 
 /// <summary>
-/// Host-provided plugin data storage scoped to the application rather than the currently open catalog. Collections
+/// Host-provided plugin data storage scoped to the application rather than the currently open catalog. Persistent collections
 /// live in the host's working database, survive SkyCD restarts, and stay available when no catalog is open,
 /// so a plugin can keep application-wide data (for example trusted remote host keys) independent of any
 /// catalog. The host namespaces collection names by the plugin id exactly like <see cref="IPluginStorageApi"/>,
