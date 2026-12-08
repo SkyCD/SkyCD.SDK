@@ -1,3 +1,5 @@
+using System;
+
 namespace SkyCD.SDK.Capabilities.FileFormats;
 
 /// <summary>
@@ -6,6 +8,12 @@ namespace SkyCD.SDK.Capabilities.FileFormats;
 /// </summary>
 public interface IEncryptedPropertyService
 {
+    /// <summary>
+    /// Gets the protected-property scope for records in application-scoped plugin storage.
+    /// This scope uses the local installation and does not depend on the current catalog password.
+    /// </summary>
+    IEncryptedPropertyService ApplicationData => throw new NotSupportedException();
+
     /// <summary>
     /// Decrypts a protected value using the current read operation's password. Returns
     /// the original value when it is plaintext or when it remains locked.
