@@ -13,5 +13,8 @@ public enum MetadataGatheringScope
     File = 2,
 
     /// <summary>Metadata capture while a media root is scanned.</summary>
-    Target = 4
+    Target = 4,
+
+    /// <summary>Contribution of extra sources for indexing.</summary>
+    Index = 8
 }
