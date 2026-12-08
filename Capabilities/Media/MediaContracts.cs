@@ -11,11 +11,9 @@ public sealed record MediaMetadataSchema(string Id, int Version, IReadOnlyList<M
 /// Supported extensions/MIME types, output schema and descending selection priority. The <c>*</c> entry
 /// matches any source. Opt-in providers are listed among an item's providers but are never executed by an
 /// implicit extraction pass, so expensive whole-source work only runs on an explicit request.
-/// <paramref name="IndexTimePreview"/> marks a preview the indexing pass also produces and stores with the
-/// captured metadata, for artwork the catalog itself presents. Other previews wait for an explicit request.
 /// </summary>
 public sealed record MediaDescriptor(IReadOnlyList<string> Extensions, IReadOnlyList<string> ContentTypes,
-    MediaMetadataSchema Schema, int Priority = 0, bool IsOptIn = false, bool IndexTimePreview = false);
+    MediaMetadataSchema Schema, int Priority = 0, bool IsOptIn = false);
 /// <summary>Operation completion fraction, from zero to one.</summary>
 public sealed record MediaProgress(double Fraction);
 /// <summary>A data artifact described by MIME type, independent of UI and persistence.</summary>
