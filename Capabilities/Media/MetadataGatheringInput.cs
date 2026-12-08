@@ -30,9 +30,6 @@ public class MetadataGatheringInput
     /// <summary>The file extension, empty for an extensionless file and null for a non-file invocation.</summary>
     public string? FileExtension { get; init; }
 
-    /// <summary>The file length in bytes, if known.</summary>
-    public long? FileLength { get; init; }
-
     /// <summary>An opaque, hashed source group identifier for per-group limits. Never persist or display it.</summary>
     public string? GroupKey { get; init; }
 

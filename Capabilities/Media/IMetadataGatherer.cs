@@ -31,7 +31,8 @@ public interface IMetadataGatherer : IPluginCapability
     /// <summary>Quickly checks whether the gatherer accepts the target and the supplied input facts.</summary>
     /// <remarks>
     /// Read facts already available on the target, input, or <paramref name="properties"/> without modifying them.
-    /// The host supplies the file MIME type in the <c>ContentType</c> property. Perform I/O during gathering.
+    /// The host supplies the file MIME type as <c>ContentType</c> and the known byte length as a <see cref="long"/>
+    /// in <c>Length</c>. Perform I/O during gathering.
     /// </remarks>
     bool IsSupported(MetadataTarget target, MetadataGatheringInput input, IDictionary<string, object> properties) =>
         input.MediaRoot is not null ? SupportsTarget(target) :
