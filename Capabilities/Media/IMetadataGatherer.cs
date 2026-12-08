@@ -28,17 +28,32 @@ public interface IMetadataGatherer : IPluginCapability
     /// <summary>Whether this gatherer supports the supplied media root.</summary>
     bool SupportsTarget(MetadataTarget target) => TargetDescriptor is not null;
 
-    /// <summary>Whether this gatherer can handle the current target and host-provided inputs.</summary>
-    bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
+    /// <summary>Quickly checks whether the gatherer accepts the target and the supplied input facts.</summary>
+    /// <remarks>
+    /// Read facts already available on the target, input, or <paramref name="properties"/> without modifying them.
+    /// The host supplies the file MIME type as <c>ContentType</c> and the known byte length as a <see cref="long"/>
+    /// in <c>Length</c>. Perform I/O during gathering.
+    /// </remarks>
+    bool IsSupported(MetadataTarget target, MetadataGatheringInput input, IDictionary<string, object> properties) =>
         input.MediaRoot is not null ? SupportsTarget(target) :
-        input.File is null || target.Kind == MetadataTargetKind.FilePath;
+        input.FileName is null || target.Kind == MetadataTargetKind.FilePath;
 
-    /// <summary>Gathers facts and may edit the input properties for later gatherers.</summary>
-    Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, string> properties,
+    /// <summary>Publishes metadata in the supplied properties for this item and for later gatherers.</summary>
+    /// <remarks>
+    /// For declared schema fields, use the field key. The host infers the type from the value:
+    /// string, long, double, bool, DateTimeOffset, or MediaPreviewArtifact. Use
+    /// <see cref="MetadataPropertyNames"/> for fields with defined catalog behavior.
+    /// </remarks>
+    Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
         CancellationToken cancellationToken);
 
     /// <summary>Gathers metadata with the host-provided inputs for a scan or indexing operation.</summary>
-    Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, string> properties,
+    /// <remarks>
+    /// Write all applicable fields, including images, to <paramref name="properties"/>.
+    /// Check file signatures or other source data here when needed. Return
+    /// <see cref="MetadataGatheringResult.Skip"/> if the source format does not match.
+    /// </remarks>
+    Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
         MetadataGatheringInput input, CancellationToken cancellationToken) =>
         GatherAsync(target, properties, cancellationToken);
 }

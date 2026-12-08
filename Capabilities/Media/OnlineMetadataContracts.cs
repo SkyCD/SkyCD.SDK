@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -29,7 +30,7 @@ public sealed record OnlineMetadataRequest(string? Query, string? Url, string La
 }
 
 /// <summary>The resolved MIME type and bounded range-read access for a source file.</summary>
-public sealed record OnlineMetadataFile(string? ContentType, IMediaSource Source);
+public sealed record OnlineMetadataFile(string? ContentType, Stream Source);
 
 /// <summary>
 /// The outcome of one source lookup. A failure is captured as data rather than thrown so one broken site

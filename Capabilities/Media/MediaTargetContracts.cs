@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace SkyCD.SDK.Capabilities.Media;
 
@@ -9,7 +7,7 @@ namespace SkyCD.SDK.Capabilities.Media;
 /// The kind of catalog medium a capture reads. Media in SkyCD are catalog roots, so a target is not
 /// necessarily a mounted drive: it can be a folder, a single file, a network location, an optical disc or a
 /// folder filled by a plugin source. A capability reports the kinds it reads through
-/// <see cref="IMediaTargetMetadataCapability.Supports"/>.
+/// <see cref="IMetadataGatherer.IsSupported"/>.
 /// </summary>
 public enum MediaTargetKind
 {
@@ -39,8 +37,7 @@ public enum MediaTargetKind
 }
 
 /// <summary>
-/// One media root handed to a capture. Unlike <see cref="MediaItem"/> and <see cref="IMediaSource"/>, which
-/// deliberately expose no filesystem paths, this contract carries the root because OS identity APIs, disc
+/// One media root handed to a capture. This contract carries the root location because OS identity APIs, disc
 /// readers and remote clients are addressed through it. Locations in this target must never be persisted or
 /// shown by a plugin.
 /// <paramref name="Location"/> is the address the root is opened through: a filesystem or device path, a UNC
@@ -62,36 +59,12 @@ public sealed record MediaTarget(MediaTargetKind Kind, string? Location = null, 
 /// </summary>
 public sealed record MediaTargetDescriptor(int Priority = 0, string? PrimaryExtension = null);
 
-/// <summary>One numbered child of a medium, such as an audio track, with its own values and optional cover.</summary>
-public sealed record MediaTargetPart(int Number, IReadOnlyList<MediaMetadataValue> Values,
-    MediaPreviewArtifact? Cover = null);
+/// <summary>One numbered child of a medium, such as an audio track, with its own properties.</summary>
+public sealed record MediaTargetPart(int Number, IReadOnlyDictionary<string, object> Properties);
 
 /// <summary>
-/// Metadata captured from one medium. <paramref name="Schema"/> and <paramref name="Values"/> describe the
-/// medium itself; <paramref name="PartSchema"/> and <paramref name="Parts"/> describe its numbered children,
-/// which are empty for media that have none. A capability that cannot identify the medium returns
-/// <see langword="null"/> instead of an empty capture, which is what keeps unmatched and offline media silent.
+/// Describes the schema for a medium and its optional numbered children. The gatherer writes the medium's
+/// properties to the dictionary supplied to the gathering call. Each child carries its own dictionary.
 /// </summary>
-public sealed record MediaTargetCapture(MediaMetadataSchema Schema, IReadOnlyList<MediaMetadataValue> Values,
-    MediaMetadataSchema? PartSchema = null, IReadOnlyList<MediaTargetPart>? Parts = null,
-    MediaPreviewArtifact? Cover = null);
-
-/// <summary>
-/// Assembly-discovered metadata collection addressed by a media root. Implementations report which media
-/// kinds they handle through <see cref="Supports"/> and honour their own persisted settings. They must return
-/// <see langword="null"/> for unsupported platforms, unreadable media and unmatched media, and must never throw
-/// for a network failure.
-/// </summary>
-public interface IMediaTargetMetadataCapability : IPluginCapability
-{
-    /// <summary>Descending selection priority among competing capabilities.</summary>
-    MediaTargetDescriptor Descriptor { get; }
-
-    /// <summary>Reports whether this capability reads the given medium.</summary>
-    bool Supports(MediaTarget target);
-
-    /// <summary>Identifies the medium and returns its metadata, or null when it could not be identified.</summary>
-    Task<MediaTargetCapture?> CaptureAsync(MediaTarget target, IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken);
-}
-
+public sealed record MediaTargetCapture(MediaMetadataSchema Schema, MediaMetadataSchema? PartSchema = null,
+    IReadOnlyList<MediaTargetPart>? Parts = null);
