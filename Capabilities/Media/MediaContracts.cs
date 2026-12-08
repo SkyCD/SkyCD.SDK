@@ -3,23 +3,6 @@ using System.Collections.Generic;
 
 namespace SkyCD.SDK.Capabilities.Media;
 
-/// <summary>Stable primitive types for versioned media metadata.</summary>
-public enum MediaMetadataType
-{
-    /// <summary>Unicode text.</summary>
-    Text,
-    /// <summary>Signed 64-bit integer.</summary>
-    Integer,
-    /// <summary>Finite floating-point number.</summary>
-    Number,
-    /// <summary>True or false.</summary>
-    Boolean,
-    /// <summary>An instant with an explicit UTC offset.</summary>
-    Timestamp,
-    /// <summary>An encoded image with a media type.</summary>
-    Image
-}
-
 /// <summary>
 /// Optional meaning beyond display. <see cref="PreferredName"/> lets the host show the value instead of the
 /// catalogued file name, and <see cref="Tags"/> lets it turn the value into catalog tags. A provider only
@@ -39,7 +22,7 @@ public enum MediaMetadataFieldRole
 }
 
 /// <summary>Keys are stable within a provider and schema version; units use stable symbols such as s or px.</summary>
-public sealed record MediaMetadataField(string Key, MediaMetadataType Type, string? Unit = null,
+public sealed record MediaMetadataField(string Key, string? Unit = null,
     MediaMetadataFieldRole Role = MediaMetadataFieldRole.None);
 /// <summary>A stable provider-local schema identity and positive version.</summary>
 public sealed record MediaMetadataSchema(string Id, int Version, IReadOnlyList<MediaMetadataField> Fields);
