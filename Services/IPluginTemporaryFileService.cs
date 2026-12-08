@@ -1,3 +1,7 @@
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+
 namespace SkyCD.SDK.Services;
 
 /// <summary>Provides operation-scoped paths for plugins that use file-based libraries.</summary>
@@ -9,4 +13,11 @@ public interface IPluginTemporaryFileService
     /// </summary>
     /// <param name="fileName">A single file name, including any extension required by the library.</param>
     IPluginTemporaryFileLease Create(string fileName);
+
+    /// <summary>Copies the remaining stream contents to a temporary file and returns its lease.</summary>
+    /// <param name="source">The readable stream. The caller retains ownership.</param>
+    /// <param name="fileName">A single file name, including any extension required by the library.</param>
+    /// <param name="cancellationToken">Cancels the copy and removes the partial file.</param>
+    Task<IPluginTemporaryFileLease> CopyFromAsync(
+        Stream source, string fileName, CancellationToken cancellationToken = default);
 }
