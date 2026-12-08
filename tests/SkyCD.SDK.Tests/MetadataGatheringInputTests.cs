@@ -5,6 +5,18 @@ namespace SkyCD.SDK.Tests;
 
 public sealed class MetadataGatheringInputTests
 {
+    [Theory]
+    [InlineData("image.PNG", "png")]
+    [InlineData("archive.tar.gz", "gz")]
+    [InlineData("README", "")]
+    [InlineData(null, null)]
+    public void FileExtensionIsDerivedFromTheName(string? fileName, string? expected)
+    {
+        var input = new MetadataGatheringInput { FileName = fileName };
+
+        Assert.Equal(expected, input.FileExtension);
+    }
+
     [Fact]
     public void StreamConstructorUsesTheSuppliedInstanceAndPosition()
     {

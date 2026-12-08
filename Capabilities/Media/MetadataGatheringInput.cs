@@ -27,8 +27,14 @@ public class MetadataGatheringInput
     /// <exception cref="MetadataInputStreamUnavailableException">The input supplies no file stream.</exception>
     protected virtual Stream OpenStream() => throw new MetadataInputStreamUnavailableException();
 
-    /// <summary>The file extension, empty for an extensionless file and null for a non-file invocation.</summary>
-    public string? FileExtension { get; init; }
+    /// <summary>The file name supplied by the host, or null for a non-file invocation.</summary>
+    public string? FileName { get; init; }
+
+    /// <summary>Gets the lowercase extension without its leading dot, derived from the supplied file name.</summary>
+    /// <remarks>An extensionless file returns an empty string. A non-file invocation returns null.</remarks>
+    public string? FileExtension => FileName is { } name
+        ? Path.GetExtension(name).TrimStart('.').ToLowerInvariant()
+        : null;
 
     /// <summary>An opaque, hashed source group identifier for per-group limits. Never persist or display it.</summary>
     public string? GroupKey { get; init; }
