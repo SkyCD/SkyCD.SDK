@@ -2,8 +2,9 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.SDK.Capabilities.Media;
 
-namespace SkyCD.SDK.Capabilities.Media;
+namespace SkyCD.SDK.Internal.IO;
 
 internal sealed class MetadataInputStream(IMediaSource source, long offset, long length) : Stream
 {

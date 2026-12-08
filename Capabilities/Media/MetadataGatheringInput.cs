@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using SkyCD.SDK.Capabilities.Indexing;
+using SkyCD.SDK.Internal.IO;
 
 namespace SkyCD.SDK.Capabilities.Media;
 
