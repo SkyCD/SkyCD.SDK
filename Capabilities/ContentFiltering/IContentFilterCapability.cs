@@ -11,7 +11,15 @@ namespace SkyCD.SDK.Capabilities.ContentFiltering;
 public interface IContentFilterCapability : IPluginCapability
 {
     /// <summary>Returns true to exclude the file, or false to let it proceed.</summary>
+    /// <param name="fileName">File name as it appears in the source.</param>
+    /// <param name="fullPath">Readable local path when available, otherwise null.</param>
+    /// <param name="size">File size in bytes.</param>
+    /// <param name="mimeType">MIME type, or application/octet-stream when unknown.</param>
+    /// <param name="cancellationToken">Token for canceling the operation.</param>
     Task<bool> ShouldExcludeAsync(
-        ContentFilterQuery query,
+        string fileName,
+        string? fullPath,
+        long size,
+        string mimeType,
         CancellationToken cancellationToken = default);
 }
