@@ -40,6 +40,7 @@ public interface IMetadataGatherer : IPluginCapability
 
     /// <summary>Gathers metadata with the host-provided inputs for a scan or indexing operation.</summary>
     /// <remarks>
+    /// Gather all applicable fields, including preview images declared by the file schema.
     /// Check file signatures or other source data here when needed. Return
     /// <see cref="MetadataGatheringResult.Skip"/> if the source format does not match.
     /// </remarks>

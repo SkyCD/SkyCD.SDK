@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using SkyCD.SDK.Capabilities.Indexing;
 using SkyCD.SDK.Internal.IO;
@@ -55,12 +54,6 @@ public sealed class MetadataGatheringInput
 
         return new FileRangeStream(source, 0, length);
     }
-
-    /// <summary>
-    /// Optional file schema fields requested by the host, such as a preview image requested on demand.
-    /// A null value leaves field selection to the normal gathering policy.
-    /// </summary>
-    public IReadOnlySet<string>? RequestedFields { get; init; }
 
     /// <summary>The original media root and its typed source facts.</summary>
     public MediaTarget? MediaRoot { get; init; }
