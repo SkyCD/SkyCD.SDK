@@ -15,12 +15,12 @@ public sealed record OnlineMetadataRequest(string? Query, string? Url, string La
     /// <summary>Optional source file for this lookup. Read its bytes only during the lookup.</summary>
     public OnlineMetadataFile? File { get; init; }
 
-    /// <summary>Optional identifiers keyed by metadata source ID, such as <c>imdb</c>.</summary>
-    public IReadOnlyDictionary<string, string>? SourceIdentifiers { get; init; }
+    /// <summary>Optional lookup properties, such as the cataloged <c>ImdbId</c>.</summary>
+    public IReadOnlyDictionary<string, string>? Properties { get; init; }
 
-    /// <summary>Whether the request supplies a file, search query, HTTP(S) URL, or source identifier.</summary>
+    /// <summary>Whether the request supplies a file, search query, HTTP(S) URL, or lookup properties.</summary>
     public bool HasLookup => File is not null || !string.IsNullOrWhiteSpace(Query) || IsAbsoluteHttpUrl(Url)
-        || SourceIdentifiers is { Count: > 0 };
+        || Properties is { Count: > 0 };
 
     /// <summary>True only for an http(s) absolute URL, so a malformed value never reaches a source.</summary>
     public static bool IsAbsoluteHttpUrl(string? url) => TryParseHttpUrl(url, out _);

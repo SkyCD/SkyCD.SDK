@@ -7,13 +7,13 @@ namespace SkyCD.SDK.Tests;
 public sealed class OnlineMetadataRequestTests
 {
     [Fact]
-    public void SourceIdentifierCanBeTheOnlyLookupInput()
+    public void PropertiesCanBeTheOnlyLookupInput()
     {
         var request = new OnlineMetadataRequest(null, null, "en");
         Assert.False(request.HasLookup);
         Assert.True((request with
         {
-            SourceIdentifiers = new Dictionary<string, string> { ["imdb"] = "tt0133093" }
+            Properties = new Dictionary<string, string> { ["ImdbId"] = "tt0133093" }
         }).HasLookup);
     }
 
