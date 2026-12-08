@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -19,36 +18,11 @@ public sealed record OnlineMetadataRequest(string? Query, string? Url, string La
     public bool HasLookup => File is not null || !string.IsNullOrWhiteSpace(Query) || IsAbsoluteHttpUrl(Url)
         || Properties.Count > 0;
 
-    /// <summary>True only for an http(s) absolute URL, so a malformed value never reaches a source.</summary>
-    public static bool IsAbsoluteHttpUrl(string? url) => TryParseHttpUrl(url, out _);
+    /// <summary>True for an absolute HTTP(S) URL.</summary>
+    public static bool IsAbsoluteHttpUrl(string? url) => MetadataRequest.IsAbsoluteHttpUrl(url);
 
-    /// <summary>
-    /// True when an absolute HTTP(S) URL has a host equal to or a subdomain of one of the supplied domains.
-    /// Domain comparisons ignore case.
-    /// </summary>
-    public static bool MatchesHost(string? url, params string[] domains)
-    {
-        if (!TryParseHttpUrl(url, out var parsed))
-        {
-            return false;
-        }
-
-        foreach (var domain in domains)
-        {
-            if (parsed.Host.Equals(domain, StringComparison.OrdinalIgnoreCase)
-                || parsed.Host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool TryParseHttpUrl(string? url,
-        [NotNullWhen(true)] out Uri? parsed) =>
-        Uri.TryCreate(url, UriKind.Absolute, out parsed)
-        && (parsed.Scheme == Uri.UriSchemeHttp || parsed.Scheme == Uri.UriSchemeHttps);
+    /// <summary>True when the URL belongs to one of the specified domains or their subdomains.</summary>
+    public static bool MatchesHost(string? url, params string[] domains) => MetadataRequest.MatchesHost(url, domains);
 }
 
 /// <summary>The resolved MIME type and bounded range-read access for a source file.</summary>
