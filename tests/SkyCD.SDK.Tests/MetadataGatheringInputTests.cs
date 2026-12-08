@@ -63,7 +63,7 @@ public sealed class MetadataGatheringInputTests
         Assert.Equal(3, range.ReadByte());
         Assert.Equal(-1, range.ReadByte());
         Assert.Equal(4, source.ReadByte());
-        Assert.Throws<NotSupportedException>(() => input.OpenFileStream(1, 1));
+        Assert.Throws<ForwardOnlyFileRangeException>(() => input.OpenFileStream(1, 1));
     }
 
     [Fact]

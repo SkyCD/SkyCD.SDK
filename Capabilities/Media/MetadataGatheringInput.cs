@@ -40,6 +40,7 @@ public sealed class MetadataGatheringInput
     /// stream's position. On a forward-only source, offset zero reads from the current position and
     /// advances it. Use the shared stream and its ranges sequentially within the callback.
     /// </remarks>
+    /// <exception cref="ForwardOnlyFileRangeException">The source is forward-only and the offset is nonzero.</exception>
     public Stream OpenFileStream(long offset, long length)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
@@ -50,7 +51,7 @@ public sealed class MetadataGatheringInput
             return new FileRangeStream(source, offset, Math.Min(length, Math.Max(0, source.Length - offset)));
 
         if (offset != 0)
-            throw new NotSupportedException("A forward-only file stream supports ranges starting at its current position.");
+            throw new ForwardOnlyFileRangeException();
 
         return new FileRangeStream(source, 0, length);
     }
