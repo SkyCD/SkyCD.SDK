@@ -14,15 +14,18 @@ public sealed record OnlineMetadataRequest(string? Query, string? Url, string La
     /// <summary>Optional source file for this lookup. Read its bytes only during the lookup.</summary>
     public OnlineMetadataFile? File { get; init; }
 
+    /// <summary>Optional local path for the host to adapt a file lookup to a metadata target.</summary>
+    public string? FilePath { get; init; }
+
     /// <summary>Whether the request supplies a file, search query, HTTP(S) URL, or lookup properties.</summary>
-    public bool HasLookup => File is not null || !string.IsNullOrWhiteSpace(Query) || IsAbsoluteHttpUrl(Url)
+    public bool HasLookup => File is not null || !string.IsNullOrWhiteSpace(FilePath) || !string.IsNullOrWhiteSpace(Query) || IsAbsoluteHttpUrl(Url)
         || Properties.Count > 0;
 
     /// <summary>True for an absolute HTTP(S) URL.</summary>
-    public static bool IsAbsoluteHttpUrl(string? url) => MetadataRequest.IsAbsoluteHttpUrl(url);
+    public static bool IsAbsoluteHttpUrl(string? url) => MetadataTarget.IsAbsoluteHttpUrl(url);
 
     /// <summary>True when the URL belongs to one of the specified domains or their subdomains.</summary>
-    public static bool MatchesHost(string? url, params string[] domains) => MetadataRequest.MatchesHost(url, domains);
+    public static bool MatchesHost(string? url, params string[] domains) => MetadataTarget.MatchesHost(url, domains);
 }
 
 /// <summary>The resolved MIME type and bounded range-read access for a source file.</summary>

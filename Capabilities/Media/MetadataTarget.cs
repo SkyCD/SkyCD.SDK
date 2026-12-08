@@ -3,23 +3,17 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace SkyCD.SDK.Capabilities.Media;
 
-/// <summary>Input for gathering metadata about an entry from the available file and properties.</summary>
-public sealed record MetadataRequest(string? Query, string? Url, string Language) : MetadataContext
+/// <summary>A read-only value identifying the item a gatherer should inspect.</summary>
+public sealed record MetadataTarget(MetadataTargetKind Kind, string Value)
 {
-    /// <summary>Optional file available for the duration of this call.</summary>
-    public MetadataFile? File { get; init; }
+    /// <summary>Creates a text target, such as a title or a catalog label.</summary>
+    public static MetadataTarget Text(string value) => new(MetadataTargetKind.Text, value);
 
-    /// <summary>Descriptor of the cataloged file, when this is a file scan.</summary>
-    public MediaItem? Item { get; init; }
+    /// <summary>Creates a filesystem target, such as a file, folder, or mounted volume path.</summary>
+    public static MetadataTarget FilePath(string value) => new(MetadataTargetKind.FilePath, value);
 
-    /// <summary>Validated path for gatherers that require local OS metadata access.</summary>
-    public string? LocalPath { get; init; }
-
-    /// <summary>Root of a volume, folder, or other cataloged medium, when available.</summary>
-    public MediaTarget? Target { get; init; }
-
-    /// <summary>Optional progress reporter for the active gatherer.</summary>
-    public IProgress<MediaProgress>? Progress { get; init; }
+    /// <summary>Creates a URL target.</summary>
+    public static MetadataTarget Url(string value) => new(MetadataTargetKind.Url, value);
 
     /// <summary>True only for an http(s) absolute URL, so a malformed value never reaches a source.</summary>
     public static bool IsAbsoluteHttpUrl(string? url) => TryParseHttpUrl(url, out _);
@@ -52,6 +46,3 @@ public sealed record MetadataRequest(string? Query, string? Url, string Language
         Uri.TryCreate(url, UriKind.Absolute, out parsed)
         && (parsed.Scheme == Uri.UriSchemeHttp || parsed.Scheme == Uri.UriSchemeHttps);
 }
-
-/// <summary>The file type and bounded range-read access for a metadata request.</summary>
-public sealed record MetadataFile(string? ContentType, IMediaSource Source);
