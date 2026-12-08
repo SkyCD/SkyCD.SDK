@@ -41,7 +41,8 @@ public interface IMetadataGatherer : IPluginCapability
     /// <summary>Publishes metadata in the supplied properties for this item and for later gatherers.</summary>
     /// <remarks>
     /// For declared schema fields, use the field key. The host infers the type from the value:
-    /// string, long, double, bool, DateTimeOffset, or MediaPreviewArtifact.
+    /// string, long, double, bool, DateTimeOffset, or MediaPreviewArtifact. Use
+    /// <see cref="MetadataPropertyNames"/> for fields with defined catalog behavior.
     /// </remarks>
     Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
         CancellationToken cancellationToken);

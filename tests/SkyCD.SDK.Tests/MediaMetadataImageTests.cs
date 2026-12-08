@@ -19,7 +19,7 @@ public sealed class MediaMetadataImageTests
 
         Assert.True(result.Succeeded);
         Assert.Equal(1920L, Assert.IsType<long>(properties["width"]));
-        Assert.Equal("image/png", Assert.IsType<MediaPreviewArtifact>(properties["preview"]).ContentType);
+        Assert.Equal("image/png", Assert.IsType<MediaPreviewArtifact>(properties[MetadataPropertyNames.Preview]).ContentType);
     }
 
     private sealed class ImageGatherer : IMetadataGatherer
@@ -36,7 +36,7 @@ public sealed class MediaMetadataImageTests
             CancellationToken cancellationToken)
         {
             properties["width"] = 1920L;
-            properties["preview"] = new MediaPreviewArtifact("image/png", new byte[] { 137, 80, 78, 71 });
+            properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact("image/png", new byte[] { 137, 80, 78, 71 });
             return Task.FromResult(MetadataGatheringResult.Success(SourceId));
         }
     }

@@ -3,27 +3,8 @@ using System.Collections.Generic;
 
 namespace SkyCD.SDK.Capabilities.Media;
 
-/// <summary>
-/// Optional meaning beyond display. <see cref="PreferredName"/> lets the host show the value instead of the
-/// catalogued file name, and <see cref="Tags"/> lets it turn the value into catalog tags. A provider only
-/// publishes values for these roles while the matching user option is enabled; the host applies nothing
-/// that was not published.
-/// </summary>
-public enum MediaMetadataFieldRole
-{
-    /// <summary>Display only; the host applies no catalog effect.</summary>
-    None,
-    /// <summary>A user-facing name that may replace the file name in the catalog browser.</summary>
-    PreferredName,
-    /// <summary>One or more tag names separated by semicolons or commas.</summary>
-    Tags,
-    /// <summary>An image field the host can use as a preview.</summary>
-    Preview
-}
-
 /// <summary>Keys are stable within a provider and schema version; units use stable symbols such as s or px.</summary>
-public sealed record MediaMetadataField(string Key, string? Unit = null,
-    MediaMetadataFieldRole Role = MediaMetadataFieldRole.None);
+public sealed record MediaMetadataField(string Key, string? Unit = null);
 /// <summary>A stable provider-local schema identity and positive version.</summary>
 public sealed record MediaMetadataSchema(string Id, int Version, IReadOnlyList<MediaMetadataField> Fields);
 /// <summary>
