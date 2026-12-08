@@ -19,12 +19,9 @@ public interface IOnlineMetadataSuggestionCapability : IMetadataGatherer
 }
 
 /// <summary>Catalog information available before a provider ID is known.</summary>
-/// <param name="Title">Title of the catalog entry.</param>
-/// <param name="Year">Known release year, if available.</param>
-/// <param name="MediaType">Known work type (for example movie or series), if available.</param>
-/// <param name="IsAnime">Positive or negative classification, or null when unknown.</param>
-public sealed record OnlineMetadataSuggestionRequest(string Title, int? Year = null, string? MediaType = null,
-    bool? IsAnime = null);
+/// <param name="FileName">Cataloged file name.</param>
+/// <param name="Properties">Available entry and captured metadata, keyed by catalog property name.</param>
+public sealed record OnlineMetadataSuggestionRequest(string FileName, IReadOnlyDictionary<string, string> Properties);
 
 /// <summary>One possible provider record.</summary>
 /// <param name="ProviderId">Stable ID in the format expected by the provider's direct lookup.</param>
