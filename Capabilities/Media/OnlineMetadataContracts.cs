@@ -17,7 +17,7 @@ public sealed record OnlineMetadataRequest(string? Query, string? Url, string La
 
     /// <summary>Whether the request supplies a file, search query, HTTP(S) URL, or lookup properties.</summary>
     public bool HasLookup => File is not null || !string.IsNullOrWhiteSpace(Query) || IsAbsoluteHttpUrl(Url)
-        || Properties is { Count: > 0 };
+        || Properties.Count > 0;
 
     /// <summary>True only for an http(s) absolute URL, so a malformed value never reaches a source.</summary>
     public static bool IsAbsoluteHttpUrl(string? url) => TryParseHttpUrl(url, out _);
@@ -131,7 +131,11 @@ public interface IOnlineMetadataSourceCapability : IPluginCapability
 
 /// <summary>The merged facts plus the per-source outcomes of one online lookup pass.</summary>
 public sealed record OnlineMetadataRun(IReadOnlyDictionary<string, string> Facts,
-    IReadOnlyList<OnlineMetadataResult> Results);
+    IReadOnlyList<OnlineMetadataResult> Results)
+{
+    /// <summary>The properties available after this pass, including successful gatherer edits.</summary>
+    public IReadOnlyDictionary<string, string>? CollectedProperties { get; init; }
+}
 
 /// <summary>
 /// Host-provided access to the enabled online metadata sources, aggregated like the media extension
