@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
 
@@ -19,4 +20,8 @@ public sealed record RemoteEntry(
     long Size,
     string? Permission,
     DateTime? ModifiedUtc,
-    string? VisitedIdentity = null);
+    string? VisitedIdentity = null)
+{
+    /// <summary>Additional public catalog properties supplied by the source for this entry.</summary>
+    public IReadOnlyDictionary<string, object?>? Properties { get; init; }
+}
