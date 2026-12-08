@@ -35,18 +35,20 @@ public sealed class SettingsStorageContractTests
     [Fact]
     public void CatalogAndApplicationStorageAreDistinctContractTypes()
     {
-        Assert.False(typeof(IPluginSettingsStorage).IsAssignableFrom(typeof(IPluginStorageApi)));
-        Assert.False(typeof(IPluginStorageApi).IsAssignableFrom(typeof(IPluginSettingsStorage)));
+        Assert.False(typeof(IPluginDataStorage).IsAssignableFrom(typeof(IPluginStorageApi)));
+        Assert.False(typeof(IPluginStorageApi).IsAssignableFrom(typeof(IPluginDataStorage)));
     }
 
-    private sealed class SettingsCapability(IPluginSettingsStorage storage) : IPluginCapability
+    private sealed class SettingsCapability(IPluginDataStorage storage) : IPluginCapability
     {
         public IPluginCollection TrustedHosts { get; } = storage.OpenCollection("trusted-hosts");
     }
 
-    private sealed class InMemorySettingsStorage : IPluginSettingsStorage
+    private sealed class InMemorySettingsStorage : IPluginDataStorage
     {
         private readonly Dictionary<string, InMemoryCollection> collections = new(StringComparer.Ordinal);
+
+        public IPluginTemporaryCollection CreateTemporaryCollection(string name) => new InMemoryCollection(name);
 
         public IPluginCollection OpenCollection(string name) =>
             collections.TryGetValue(name, out var existing)
@@ -54,7 +56,7 @@ public sealed class SettingsStorageContractTests
                 : collections[name] = new InMemoryCollection(name);
     }
 
-    private sealed class InMemoryCollection : IPluginCollection
+    private sealed class InMemoryCollection : IPluginTemporaryCollection
     {
         private readonly Dictionary<string, IReadOnlyDictionary<string, object?>> documents =
             new(StringComparer.Ordinal);
@@ -72,5 +74,7 @@ public sealed class SettingsStorageContractTests
         public void Upsert(string id, IReadOnlyDictionary<string, object?> fields) => documents[id] = fields;
 
         public void Delete(string id) => documents.Remove(id);
+
+        public void Dispose() => documents.Clear();
     }
 }
