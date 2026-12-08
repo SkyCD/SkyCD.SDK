@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using SkyCD.SDK.Capabilities.Indexing;
 using SkyCD.SDK.Internal.IO;
 
@@ -8,16 +9,21 @@ namespace SkyCD.SDK.Capabilities.Media;
 /// <summary>Host-provided input for the current gatherer invocation.</summary>
 public sealed class MetadataGatheringInput
 {
+    private MetadataInputStream? stream;
+
     /// <summary>Source metadata for a file scan.</summary>
     public MediaItem? File { get; init; }
 
     /// <summary>Bounded file data, available only during the callback.</summary>
     public IMediaSource? FileSource { get; init; }
 
-    /// <summary>Opens a read-only stream over the file for the duration of this callback, if available.</summary>
-    /// <remarks>Reads share the callback's source budget. Seeking may be limited by the underlying source.</remarks>
-    public Stream? OpenFileStream() => FileSource is { } source
-        ? new MetadataInputStream(source, 0, Math.Max(0, source.Length > 0 ? source.Length : File?.Length ?? 0))
+    /// <summary>Gets the shared read-only file stream for this callback, if file data is available.</summary>
+    /// <remarks>
+    /// Repeated access returns the same stream at its current position. Leave it open for the duration
+    /// of the callback. Reads share the callback's source budget, and the underlying source can limit seeking.
+    /// </remarks>
+    public Stream? Stream => FileSource is { } source
+        ? LazyInitializer.EnsureInitialized(ref stream, () => new MetadataInputStream(source, 0, GetFileLength(source)))
         : null;
 
     /// <summary>Opens a read-only stream over a file range with its own position, if file data is available.</summary>
@@ -29,9 +35,11 @@ public sealed class MetadataGatheringInput
         if (FileSource is not { } source)
             return null;
 
-        var fileLength = Math.Max(0, source.Length > 0 ? source.Length : File?.Length ?? 0);
+        var fileLength = GetFileLength(source);
         return new MetadataInputStream(source, offset, Math.Min(length, Math.Max(0, fileLength - offset)));
     }
+
+    private long GetFileLength(IMediaSource source) => Math.Max(0, source.Length > 0 ? source.Length : File?.Length ?? 0);
 
     /// <summary>The original media root and its typed source facts.</summary>
     public MediaTarget? MediaRoot { get; init; }

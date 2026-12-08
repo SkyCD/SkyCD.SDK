@@ -10,7 +10,7 @@ public sealed class MetadataGatheringInputTests
     {
         var source = new TestSource([1, 2, 3, 4, 5]);
         var input = new MetadataGatheringInput { FileSource = source };
-        using var whole = Assert.IsAssignableFrom<Stream>(input.OpenFileStream());
+        var whole = Assert.IsAssignableFrom<Stream>(input.Stream);
         using var range = Assert.IsAssignableFrom<Stream>(input.OpenFileStream(2, 10));
 
         Assert.Equal(5, whole.Length);
@@ -27,11 +27,25 @@ public sealed class MetadataGatheringInputTests
     }
 
     [Fact]
+    public void StreamGetterReusesTheInstanceAndItsPosition()
+    {
+        var input = new MetadataGatheringInput { FileSource = new TestSource([1, 2]) };
+
+        var first = Assert.IsAssignableFrom<Stream>(input.Stream);
+        Assert.Equal(1, first.ReadByte());
+
+        var second = Assert.IsAssignableFrom<Stream>(input.Stream);
+        Assert.Same(first, second);
+        Assert.Equal(1, second.Position);
+        Assert.Equal(2, second.ReadByte());
+    }
+
+    [Fact]
     public void InputWithoutFileDataHasNoStream()
     {
         var input = new MetadataGatheringInput();
 
-        Assert.Null(input.OpenFileStream());
+        Assert.Null(input.Stream);
         Assert.Null(input.OpenFileStream(0, 1024));
     }
 
