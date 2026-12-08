@@ -14,11 +14,9 @@ public interface IPluginTemporaryFileService
     /// <param name="fileName">A single file name, including any extension required by the library.</param>
     IPluginTemporaryFileLease Create(string fileName);
 
-    /// <summary>Reserves a temporary file inside a private subdirectory of an existing parent directory.</summary>
-    IPluginTemporaryFileLease CreateInDirectory(string fileName, string parentDirectory);
-
     /// <summary>Creates a disposable workspace for operations that produce multiple files.</summary>
-    IPluginTemporaryDirectoryLease CreateDirectory();
+    /// <param name="parentDirectory">An existing parent directory, or null to use the system temporary directory.</param>
+    IPluginTemporaryDirectoryLease CreateDirectory(string? parentDirectory = null);
 
     /// <summary>Copies the remaining stream contents to a temporary file and returns its lease.</summary>
     /// <param name="source">The readable stream. The caller retains ownership.</param>
