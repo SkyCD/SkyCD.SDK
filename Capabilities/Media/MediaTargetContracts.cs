@@ -60,16 +60,12 @@ public sealed record MediaTarget(MediaTargetKind Kind, string? Location = null, 
 /// </summary>
 public sealed record MediaTargetDescriptor(int Priority = 0, string? PrimaryExtension = null);
 
-/// <summary>One numbered child of a medium, such as an audio track, with its own values and optional cover.</summary>
-public sealed record MediaTargetPart(int Number, IReadOnlyList<MediaMetadataValue> Values,
-    MediaPreviewArtifact? Cover = null);
+/// <summary>One numbered child of a medium, such as an audio track, with its own properties.</summary>
+public sealed record MediaTargetPart(int Number, IReadOnlyDictionary<string, object> Properties);
 
 /// <summary>
-/// Metadata captured from one medium. <paramref name="Schema"/> and <paramref name="Values"/> describe the
-/// medium itself; <paramref name="PartSchema"/> and <paramref name="Parts"/> describe its numbered children,
-/// which are empty for media that have none. A capability that cannot identify the medium returns
-/// <see langword="null"/> instead of an empty capture, which is what keeps unmatched and offline media silent.
+/// Describes the schema for a medium and its optional numbered children. The gatherer writes the medium's
+/// properties to the dictionary supplied to the gathering call. Each child carries its own dictionary.
 /// </summary>
-public sealed record MediaTargetCapture(MediaMetadataSchema Schema, IReadOnlyList<MediaMetadataValue> Values,
-    MediaMetadataSchema? PartSchema = null, IReadOnlyList<MediaTargetPart>? Parts = null,
-    MediaPreviewArtifact? Cover = null);
+public sealed record MediaTargetCapture(MediaMetadataSchema Schema, MediaMetadataSchema? PartSchema = null,
+    IReadOnlyList<MediaTargetPart>? Parts = null);

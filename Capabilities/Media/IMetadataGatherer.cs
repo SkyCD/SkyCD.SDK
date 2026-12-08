@@ -34,17 +34,21 @@ public interface IMetadataGatherer : IPluginCapability
         input.MediaRoot is not null ? SupportsTarget(target) :
         input.File is null || target.Kind == MetadataTargetKind.FilePath;
 
-    /// <summary>Gathers facts and may edit the input properties for later gatherers.</summary>
-    Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, string> properties,
+    /// <summary>Publishes metadata in the supplied properties for this item and for later gatherers.</summary>
+    /// <remarks>
+    /// For declared schema fields, use the field key and the corresponding value type:
+    /// string, long, double, bool, DateTimeOffset, or MediaPreviewArtifact.
+    /// </remarks>
+    Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
         CancellationToken cancellationToken);
 
     /// <summary>Gathers metadata with the host-provided inputs for a scan or indexing operation.</summary>
     /// <remarks>
-    /// Gather all applicable fields, including preview images declared by the file schema.
+    /// Write all applicable fields, including images, to <paramref name="properties"/>.
     /// Check file signatures or other source data here when needed. Return
     /// <see cref="MetadataGatheringResult.Skip"/> if the source format does not match.
     /// </remarks>
-    Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, string> properties,
+    Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
         MetadataGatheringInput input, CancellationToken cancellationToken) =>
         GatherAsync(target, properties, cancellationToken);
 }

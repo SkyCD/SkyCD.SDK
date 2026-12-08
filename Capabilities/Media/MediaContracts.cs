@@ -61,10 +61,5 @@ public sealed record MediaItem(string Extension, string? ContentType, long Lengt
 
 /// <summary>Operation completion fraction, from zero to one.</summary>
 public sealed record MediaProgress(double Fraction);
-/// <summary>A schema field value; exactly one payload must match the declared type.</summary>
-public sealed record MediaMetadataValue(string Key, MediaMetadataType Type, string? Text = null,
-    long? Integer = null, double? Number = null, bool? Boolean = null, DateTimeOffset? Timestamp = null, MediaPreviewArtifact? Image = null);
-/// <summary>Provider-local metadata; duplicate keys are rejected.</summary>
-public sealed record MediaExtractionResult(IReadOnlyList<MediaMetadataValue> Values);
 /// <summary>A data artifact described by MIME type, independent of UI and persistence.</summary>
 public sealed record MediaPreviewArtifact(string ContentType, ReadOnlyMemory<byte> Data);

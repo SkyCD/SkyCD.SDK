@@ -6,15 +6,30 @@ namespace SkyCD.SDK.Tests;
 public sealed class MediaMetadataImageTests
 {
     [Fact]
-    public void GathererCanReturnAPreviewAsAnImageField()
+    public async Task GathererWritesNumbersAndPreviewImagesToTheSameProperties()
     {
-        const string key = "preview";
-        var field = new MediaMetadataField(key, MediaMetadataType.Image, Role: MediaMetadataFieldRole.Preview);
-        var image = new MediaPreviewArtifact("image/png", new byte[] { 137, 80, 78, 71 });
-        var result = new MediaExtractionResult([new MediaMetadataValue(key, field.Type, Image: image)]);
+        IMetadataGatherer gatherer = new ImageGatherer();
+        var properties = new Dictionary<string, object>();
 
-        var value = Assert.Single(result.Values);
-        Assert.Equal(MediaMetadataType.Image, value.Type);
-        Assert.Same(image, value.Image);
+        var result = await gatherer.GatherAsync(MetadataTarget.Text("example.png"), properties,
+            new MetadataGatheringInput(), CancellationToken.None);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(1920L, Assert.IsType<long>(properties["width"]));
+        Assert.Equal("image/png", Assert.IsType<MediaPreviewArtifact>(properties["preview"]).ContentType);
+    }
+
+    private sealed class ImageGatherer : IMetadataGatherer
+    {
+        public string SourceId => "image";
+        public string DisplayName => "Image";
+
+        public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
+            CancellationToken cancellationToken)
+        {
+            properties["width"] = 1920L;
+            properties["preview"] = new MediaPreviewArtifact("image/png", new byte[] { 137, 80, 78, 71 });
+            return Task.FromResult(MetadataGatheringResult.Success(SourceId));
+        }
     }
 }
