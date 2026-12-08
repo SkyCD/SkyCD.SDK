@@ -9,6 +9,18 @@ public sealed record MetadataRequest(string? Query, string? Url, string Language
     /// <summary>Optional file available for the duration of this call.</summary>
     public MetadataFile? File { get; init; }
 
+    /// <summary>Descriptor of the cataloged file, when this is a file scan.</summary>
+    public MediaItem? Item { get; init; }
+
+    /// <summary>Validated path for gatherers that require local OS metadata access.</summary>
+    public string? LocalPath { get; init; }
+
+    /// <summary>Root of a volume, folder, or other cataloged medium, when available.</summary>
+    public MediaTarget? Target { get; init; }
+
+    /// <summary>Optional progress reporter for the active gatherer.</summary>
+    public IProgress<MediaProgress>? Progress { get; init; }
+
     /// <summary>True only for an http(s) absolute URL, so a malformed value never reaches a source.</summary>
     public static bool IsAbsoluteHttpUrl(string? url) => TryParseHttpUrl(url, out _);
 
