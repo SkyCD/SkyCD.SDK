@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
 
@@ -52,6 +53,24 @@ public interface IRemoteCatalogConnector
     /// <param name="detail">Optional sanitized detail appended to the message.</param>
     /// <returns>A connector-specific connection exception.</returns>
     RemoteConnectionException ConnectionFailed(RemoteLocation location, Exception? cause = null, string? detail = null);
+
+    /// <summary>Whether this connector requests and stores its own credentials.</summary>
+    bool ManagesCredentials => false;
+
+    /// <summary>
+    /// Lets a connector that manages credentials request sign-in in its own UI. It completes after
+    /// successful sign-in, throws <see cref="RemoteAuthenticationException"/> on failure, and throws
+    /// <see cref="OperationCanceledException"/> when sign-in is canceled.
+    /// </summary>
+    Task RequestCredentialsAsync(RemoteLocation location, CancellationToken cancellationToken) =>
+        Task.FromException(new RemoteAuthenticationException(Scheme));
+
+    /// <summary>
+    /// Opens a session using credentials owned by the connector. Throws
+    /// <see cref="RemoteAuthenticationException"/> when sign-in is required.
+    /// </summary>
+    IRemoteCatalogSession Connect(RemoteLocation location, CancellationToken cancellationToken) =>
+        throw new RemoteAuthenticationException(Scheme);
 
     /// <summary>Opens a session for one remote location.</summary>
     /// <param name="location">Parsed remote address.</param>
