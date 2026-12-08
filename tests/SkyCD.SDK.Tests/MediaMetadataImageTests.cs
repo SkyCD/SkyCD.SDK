@@ -11,7 +11,7 @@ public sealed class MediaMetadataImageTests
         IMetadataGatherer gatherer = new ImageGatherer();
         var properties = new Dictionary<string, object> { ["ContentType"] = "image/png" };
         var target = MetadataTarget.Text("example.png");
-        var input = new MetadataGatheringInput { File = new MediaItem("png", 4) };
+        var input = new MetadataGatheringInput { FileExtension = "png", FileLength = 4 };
 
         Assert.True(gatherer.IsSupported(target, input, properties));
 

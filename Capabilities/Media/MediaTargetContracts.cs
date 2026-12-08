@@ -37,8 +37,7 @@ public enum MediaTargetKind
 }
 
 /// <summary>
-/// One media root handed to a capture. Unlike <see cref="MediaItem"/> and the file stream, which
-/// deliberately expose no filesystem paths, this contract carries the root because OS identity APIs, disc
+/// One media root handed to a capture. This contract carries the root location because OS identity APIs, disc
 /// readers and remote clients are addressed through it. Locations in this target must never be persisted or
 /// shown by a plugin.
 /// <paramref name="Location"/> is the address the root is opened through: a filesystem or device path, a UNC

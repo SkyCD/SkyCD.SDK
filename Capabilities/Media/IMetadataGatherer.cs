@@ -35,7 +35,7 @@ public interface IMetadataGatherer : IPluginCapability
     /// </remarks>
     bool IsSupported(MetadataTarget target, MetadataGatheringInput input, IDictionary<string, object> properties) =>
         input.MediaRoot is not null ? SupportsTarget(target) :
-        input.File is null || target.Kind == MetadataTargetKind.FilePath;
+        input.FileExtension is null || target.Kind == MetadataTargetKind.FilePath;
 
     /// <summary>Publishes metadata in the supplied properties for this item and for later gatherers.</summary>
     /// <remarks>
