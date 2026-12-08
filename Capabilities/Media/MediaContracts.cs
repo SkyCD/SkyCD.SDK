@@ -57,7 +57,7 @@ public sealed record MediaDescriptor(IReadOnlyList<string> Extensions, IReadOnly
 /// opaque, already-hashed token for the group the source belongs to, such as its containing folder, and is
 /// only used by providers that enforce a per-group limit; plugins must never persist or display it.
 /// </summary>
-public sealed record MediaItem(string Extension, string? ContentType, long Length, string? GroupKey = null) : MetadataContext;
+public sealed record MediaItem(string Extension, long Length, string? GroupKey = null) : MetadataContext;
 
 /// <summary>Operation completion fraction, from zero to one.</summary>
 public sealed record MediaProgress(double Fraction);

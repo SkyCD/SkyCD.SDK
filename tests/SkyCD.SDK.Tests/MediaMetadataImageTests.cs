@@ -9,10 +9,13 @@ public sealed class MediaMetadataImageTests
     public async Task GathererWritesNumbersAndPreviewImagesToTheSameProperties()
     {
         IMetadataGatherer gatherer = new ImageGatherer();
-        var properties = new Dictionary<string, object>();
+        var properties = new Dictionary<string, object> { ["ContentType"] = "image/png" };
+        var target = MetadataTarget.Text("example.png");
+        var input = new MetadataGatheringInput { File = new MediaItem("png", 4) };
 
-        var result = await gatherer.GatherAsync(MetadataTarget.Text("example.png"), properties,
-            new MetadataGatheringInput(), CancellationToken.None);
+        Assert.True(gatherer.IsSupported(target, input, properties));
+
+        var result = await gatherer.GatherAsync(target, properties, input, CancellationToken.None);
 
         Assert.True(result.Succeeded);
         Assert.Equal(1920L, Assert.IsType<long>(properties["width"]));
@@ -23,6 +26,10 @@ public sealed class MediaMetadataImageTests
     {
         public string SourceId => "image";
         public string DisplayName => "Image";
+
+        public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+            IDictionary<string, object> properties) =>
+            properties.TryGetValue("ContentType", out var contentType) && contentType is "image/png";
 
         public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
             CancellationToken cancellationToken)
