@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -11,11 +10,7 @@ namespace SkyCD.SDK.Capabilities.Media;
 /// which <see cref="MediaItem"/> and <see cref="IMediaSource"/> deliberately do not expose. The path is
 /// supplied only while the source is available locally and must never be persisted or shown to the user.
 /// </summary>
-public sealed record LocalMediaContext(string Path, string Extension, string? ContentType, long Length)
-{
-    /// <summary>Facts available before this provider runs, including facts from earlier providers.</summary>
-    public IReadOnlyDictionary<string, string>? Properties { get; init; }
-}
+public sealed record LocalMediaContext(string Path, string Extension, string? ContentType, long Length) : MetadataContext;
 
 /// <summary>
 /// Assembly-discovered metadata extraction addressed by a local path, for metadata the user or another

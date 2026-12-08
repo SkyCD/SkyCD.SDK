@@ -10,13 +10,10 @@ namespace SkyCD.SDK.Capabilities.Media;
 /// What an online metadata source is asked to look up: a search query derived from the entry, an optional
 /// explicit source URL the user attached, and the language the metadata should be produced in.
 /// </summary>
-public sealed record OnlineMetadataRequest(string? Query, string? Url, string Language)
+public sealed record OnlineMetadataRequest(string? Query, string? Url, string Language) : MetadataContext
 {
     /// <summary>Optional source file for this lookup. Read its bytes only during the lookup.</summary>
     public OnlineMetadataFile? File { get; init; }
-
-    /// <summary>Optional lookup properties, such as the cataloged <c>ImdbId</c>.</summary>
-    public IReadOnlyDictionary<string, string>? Properties { get; init; }
 
     /// <summary>Whether the request supplies a file, search query, HTTP(S) URL, or lookup properties.</summary>
     public bool HasLookup => File is not null || !string.IsNullOrWhiteSpace(Query) || IsAbsoluteHttpUrl(Url)
