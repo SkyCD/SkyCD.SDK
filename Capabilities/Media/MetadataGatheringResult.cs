@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SkyCD.SDK.Capabilities.Indexing;
 
 namespace SkyCD.SDK.Capabilities.Media;
 
@@ -11,6 +12,9 @@ public sealed record MetadataGatheringResult(string SourceId, string? SourceUrl,
 
     /// <summary>Typed fields and optional parts captured from a media root.</summary>
     public MediaTargetCapture? TargetCapture { get; init; }
+
+    /// <summary>Extra sources to index. The host disposes the set after processing them.</summary>
+    public IndexWorkItemSet? IndexWorkItems { get; init; }
 
     /// <summary>Creates a successful result.</summary>
     public static MetadataGatheringResult Success(string sourceId, string? sourceUrl,
