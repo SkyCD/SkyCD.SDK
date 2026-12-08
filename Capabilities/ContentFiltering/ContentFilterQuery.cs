@@ -1,13 +1,11 @@
 namespace SkyCD.SDK.Capabilities.ContentFiltering;
 
 /// <summary>
-/// One file evaluated against the filter prompt. <see cref="FullPath"/> is the local
+/// Metadata for a file being added or scanned. <see cref="FullPath"/> is the local
 /// filesystem path when the file is directly readable and null for remote entries.
 /// </summary>
-public sealed record AiContentFilterQuery(
+public sealed record ContentFilterQuery(
     string FileName,
     string? FullPath,
     long Size,
-    string? MimeType,
-    string Prompt,
-    string TargetId);
+    string? MimeType);
