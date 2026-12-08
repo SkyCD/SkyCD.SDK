@@ -18,7 +18,9 @@ public enum MediaMetadataType
     /// <summary>True or false.</summary>
     Boolean,
     /// <summary>An instant with an explicit UTC offset.</summary>
-    Timestamp
+    Timestamp,
+    /// <summary>An encoded image with a media type.</summary>
+    Image
 }
 
 /// <summary>
@@ -34,7 +36,9 @@ public enum MediaMetadataFieldRole
     /// <summary>A user-facing name that may replace the file name in the catalog browser.</summary>
     PreferredName,
     /// <summary>One or more tag names separated by semicolons or commas.</summary>
-    Tags
+    Tags,
+    /// <summary>An image field the host can use as a preview.</summary>
+    Preview
 }
 
 /// <summary>Keys are stable within a provider and schema version; units use stable symbols such as s or px.</summary>
@@ -62,26 +66,13 @@ public sealed record MediaItem(string Extension, string? ContentType, long Lengt
 public sealed record MediaProgress(double Fraction);
 /// <summary>A schema field value; exactly one payload must match the declared type.</summary>
 public sealed record MediaMetadataValue(string Key, MediaMetadataType Type, string? Text = null,
-    long? Integer = null, double? Number = null, bool? Boolean = null, DateTimeOffset? Timestamp = null);
+    long? Integer = null, double? Number = null, bool? Boolean = null, DateTimeOffset? Timestamp = null, MediaPreviewArtifact? Image = null);
 /// <summary>Provider-local metadata; duplicate keys are rejected.</summary>
 public sealed record MediaExtractionResult(IReadOnlyList<MediaMetadataValue> Values);
 /// <summary>A data artifact described by MIME type, independent of UI and persistence.</summary>
 public sealed record MediaPreviewArtifact(string ContentType, ReadOnlyMemory<byte> Data);
-/// <summary>Generated preview artifacts subject to the aggregate output budget.</summary>
-public sealed record MediaPreviewResult(IReadOnlyList<MediaPreviewArtifact> Artifacts);
-
-/// <summary>Assembly-discovered media preview generation.</summary>
-public interface IMediaPreviewCapability : IPluginCapability
-{
-    /// <summary>Supported source types and schema identity.</summary>
-    MediaDescriptor Descriptor { get; }
-    /// <summary>Produces data artifacts while observing cancellation and optional progress.</summary>
-    Task<MediaPreviewResult> GeneratePreviewAsync(MediaItem item, Stream stream,
-        IProgress<MediaProgress>? progress, CancellationToken cancellationToken);
-}
-
 /// <summary>
-/// Optional format probe for a byte-addressed metadata or preview capability. Claiming an extension is not
+/// Optional format probe for a byte-addressed metadata gatherer. Claiming an extension is not
 /// ownership: several providers may support the same extension, and a source that only shares it (Unity YAML
 /// next to JSON under <c>.prefab</c>, a Quake model next to a tracker module under <c>.mdl</c>) should not make
 /// every matching provider parse it. A capability that implements this interface is asked, before extraction,
@@ -94,9 +85,7 @@ public interface IMediaPreviewCapability : IPluginCapability
 /// a wrong <see langword="false"/> silently loses metadata. A probe is read-only and side-effect free: no
 /// writes, no referenced or sibling files, no state that outlives the call and no persisted paths. It is also
 /// cheap by contract: header-sized reads only, within the host's probe byte budget, which is separate from and
-/// does not reduce the extraction source budget. A probe may be implemented alongside
-/// <see cref="IMetadataGatherer"/> and/or <see cref="IMediaPreviewCapability"/>; when a plugin has both,
-/// a shared parse helper should own the logic.
+/// does not reduce the extraction source budget. A gatherer can share its format-detection code with the probe.
 /// </remarks>
 public interface IMediaFormatProbe
 {
