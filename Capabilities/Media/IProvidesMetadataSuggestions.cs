@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 namespace SkyCD.SDK.Capabilities.Media;
 
 /// <summary>Optional provider record suggestions for a metadata gatherer.</summary>
-public interface IOnlineMetadataSuggestionCapability : IMetadataGatherer
+public interface IProvidesMetadataSuggestions : IMetadataGatherer
 {
     /// <summary>The catalog property that holds a confirmed provider ID.</summary>
     string ProviderIdProperty { get; }
