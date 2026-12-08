@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace SkyCD.SDK.Capabilities.Indexing;
 
-/// <summary>Source facts offered to <see cref="IIndexWorkItemProvider"/> implementations.</summary>
+/// <summary>Source facts offered to index-scoped metadata gatherers.</summary>
 public sealed class IndexWorkItemRequest
 {
     /// <summary>Gets the source file name, including its extension.</summary>

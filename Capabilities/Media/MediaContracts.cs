@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -57,18 +58,6 @@ public sealed record MediaDescriptor(IReadOnlyList<string> Extensions, IReadOnly
 /// </summary>
 public sealed record MediaItem(string Extension, string? ContentType, long Length, string? GroupKey = null) : MetadataContext;
 
-/// <summary>Only bounded bytes are exposed, never a filesystem path or persistence model.</summary>
-public interface IMediaSource
-{
-    /// <summary>Bytes the source can still deliver before its read budget is exhausted.</summary>
-    long RemainingReadBytes => long.MaxValue;
-
-    /// <summary>The source length in bytes.</summary>
-    long Length { get; }
-    /// <summary>Reads a range, charging its entire count against the cumulative source budget.</summary>
-    ValueTask<ReadOnlyMemory<byte>> ReadAsync(long offset, int count, CancellationToken cancellationToken);
-}
-
 /// <summary>Operation completion fraction, from zero to one.</summary>
 public sealed record MediaProgress(double Fraction);
 /// <summary>A schema field value; exactly one payload must match the declared type.</summary>
@@ -81,23 +70,13 @@ public sealed record MediaPreviewArtifact(string ContentType, ReadOnlyMemory<byt
 /// <summary>Generated preview artifacts subject to the aggregate output budget.</summary>
 public sealed record MediaPreviewResult(IReadOnlyList<MediaPreviewArtifact> Artifacts);
 
-/// <summary>Assembly-discovered media metadata extraction.</summary>
-public interface IMediaMetadataCapability : IPluginCapability
-{
-    /// <summary>Supported source types and output schema.</summary>
-    MediaDescriptor Descriptor { get; }
-    /// <summary>Extracts typed data while observing cancellation and optional progress.</summary>
-    Task<MediaExtractionResult> ExtractAsync(MediaItem item, IMediaSource source,
-        IProgress<MediaProgress>? progress, CancellationToken cancellationToken);
-}
-
 /// <summary>Assembly-discovered media preview generation.</summary>
 public interface IMediaPreviewCapability : IPluginCapability
 {
     /// <summary>Supported source types and schema identity.</summary>
     MediaDescriptor Descriptor { get; }
     /// <summary>Produces data artifacts while observing cancellation and optional progress.</summary>
-    Task<MediaPreviewResult> GeneratePreviewAsync(MediaItem item, IMediaSource source,
+    Task<MediaPreviewResult> GeneratePreviewAsync(MediaItem item, Stream stream,
         IProgress<MediaProgress>? progress, CancellationToken cancellationToken);
 }
 
@@ -116,7 +95,7 @@ public interface IMediaPreviewCapability : IPluginCapability
 /// writes, no referenced or sibling files, no state that outlives the call and no persisted paths. It is also
 /// cheap by contract: header-sized reads only, within the host's probe byte budget, which is separate from and
 /// does not reduce the extraction source budget. A probe may be implemented alongside
-/// <see cref="IMediaMetadataCapability"/> and/or <see cref="IMediaPreviewCapability"/>; when a plugin has both,
+/// <see cref="IMetadataGatherer"/> and/or <see cref="IMediaPreviewCapability"/>; when a plugin has both,
 /// a shared parse helper should own the logic.
 /// </remarks>
 public interface IMediaFormatProbe
@@ -126,7 +105,7 @@ public interface IMediaFormatProbe
     /// format; <see langword="true"/> runs extraction as usual. A probe that throws or exceeds its budget is
     /// treated by the host as a rejection, not as a provider failure.
     /// </summary>
-    ValueTask<bool> CanHandleAsync(MediaItem item, IMediaSource source, CancellationToken cancellationToken);
+    ValueTask<bool> CanHandleAsync(MediaItem item, Stream stream, CancellationToken cancellationToken);
 }
 
 /// <summary>
