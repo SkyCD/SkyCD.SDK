@@ -10,4 +10,10 @@ public interface IRemoteCatalogSession : IDisposable
     /// <param name="path">Absolute directory path inside the remote server.</param>
     /// <returns>The entries reported by the server; directories and files are both included.</returns>
     IReadOnlyList<RemoteEntry> ListDirectory(string path);
+
+    /// <summary>
+    /// Returns updated credentials for the host to store with the source after a successful scan.
+    /// A null result keeps the original connection unchanged.
+    /// </summary>
+    RemoteCredentials? GetCredentialsForStorage() => null;
 }
