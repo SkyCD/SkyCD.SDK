@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using SkyCD.SDK.Capabilities.Indexing;
+using SkyCD.SDK.Internal.IO;
 
 namespace SkyCD.SDK.Capabilities.Media;
 
@@ -18,18 +19,26 @@ public sealed class MetadataGatheringInput
     /// </remarks>
     public Stream? Stream { get; init; }
 
-    /// <summary>
-    /// Host-supplied factory for read-only file ranges with independent positions and a shared read budget.
-    /// </summary>
-    public Func<long, long, Stream>? FileRangeFactory { private get; init; }
-
-    /// <summary>Opens a read-only range starting at the supplied offset, if available.</summary>
-    /// <remarks>Dispose the returned range stream before the callback completes.</remarks>
+    /// <summary>Opens a read-only range starting at the supplied offset, if file data is available.</summary>
+    /// <remarks>
+    /// Range reads share the same source budget. On a seekable source, the range preserves the shared
+    /// stream's position. On a forward-only source, offset zero reads from the current position and
+    /// advances it. Use the shared stream and its ranges sequentially within the callback.
+    /// </remarks>
     public Stream? OpenFileStream(long offset, long length)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
         ArgumentOutOfRangeException.ThrowIfNegative(length);
-        return FileRangeFactory?.Invoke(offset, length);
+        if (Stream is not { } source)
+            return null;
+
+        if (source.CanSeek)
+            return new FileRangeStream(source, offset, Math.Min(length, Math.Max(0, source.Length - offset)));
+
+        if (offset != 0)
+            throw new NotSupportedException("A forward-only file stream supports ranges starting at its current position.");
+
+        return new FileRangeStream(source, 0, length);
     }
 
     /// <summary>
