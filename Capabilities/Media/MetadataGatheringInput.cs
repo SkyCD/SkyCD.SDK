@@ -6,9 +6,11 @@ using SkyCD.SDK.Internal.IO;
 namespace SkyCD.SDK.Capabilities.Media;
 
 /// <summary>Host-provided input for the current gatherer invocation.</summary>
-public class MetadataGatheringInput
+public class MetadataGatheringInput : IDisposable
 {
     private readonly Lazy<Stream> stream;
+    private readonly bool ownsStream;
+    private bool disposed;
 
     /// <summary>Creates input for a gathering callback.</summary>
     public MetadataGatheringInput()
@@ -21,6 +23,23 @@ public class MetadataGatheringInput
     {
         ArgumentNullException.ThrowIfNull(stream);
         this.stream = new Lazy<Stream>(stream);
+    }
+
+    /// <summary>Creates input that opens a local file for reading on first access.</summary>
+    /// <remarks>Dispose the input after the callback to close the file. For a host-managed read budget, supply a stream.</remarks>
+    public MetadataGatheringInput(string path)
+    {
+        var fullPath = Path.GetFullPath(path);
+        FileName = Path.GetFileName(fullPath);
+        stream = new Lazy<Stream>(() => File.OpenRead(fullPath));
+        ownsStream = true;
+    }
+
+    /// <summary>Creates input with a file name derived from a path and an existing host-owned stream.</summary>
+    public MetadataGatheringInput(string path, Stream stream) : this(stream)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        FileName = Path.GetFileName(path);
     }
 
     /// <summary>Opens the host-owned read-only file stream when first requested.</summary>
@@ -45,7 +64,14 @@ public class MetadataGatheringInput
     /// of the callback. Reads share the callback's source budget, and the underlying source can limit seeking.
     /// </remarks>
     /// <exception cref="MetadataInputStreamUnavailableException">The input supplies no file stream.</exception>
-    public Stream Stream => stream.Value;
+    public Stream Stream
+    {
+        get
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            return stream.Value;
+        }
+    }
 
     /// <summary>Opens a read-only range starting at the supplied offset.</summary>
     /// <remarks>
@@ -80,4 +106,22 @@ public class MetadataGatheringInput
 
     /// <summary>Optional progress reporter for a file or media-root scan.</summary>
     public IProgress<MediaProgress>? Progress { get; init; }
+
+    /// <summary>Releases a stream opened by the path-only constructor.</summary>
+    public void Dispose()
+    {
+        if (disposed)
+            return;
+
+        disposed = true;
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Releases resources owned by the input.</summary>
+    protected virtual void Dispose(bool disposing)
+    {
+        if (disposing && ownsStream && stream.IsValueCreated)
+            stream.Value.Dispose();
+    }
 }

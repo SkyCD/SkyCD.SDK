@@ -18,6 +18,45 @@ public sealed class MetadataGatheringInputTests
     }
 
     [Fact]
+    public void PathConstructorOpensTheFileOnFirstAccessAndOwnsTheStream()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Combine(directory.FullName, "example.PNG");
+            using var input = new MetadataGatheringInput(path);
+            Assert.Equal("example.PNG", input.FileName);
+            Assert.Equal("png", input.FileExtension);
+            File.WriteAllBytes(path, [1, 2]);
+
+            var stream = input.Stream;
+            Assert.Equal(1, stream.ReadByte());
+            Assert.Same(stream, input.Stream);
+            input.Dispose();
+
+            Assert.False(stream.CanRead);
+            Assert.Throws<ObjectDisposedException>(() => _ = input.Stream);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void PathAndStreamConstructorUsesThePathOnlyForTheName()
+    {
+        using var source = new MemoryStream([1], writable: false);
+        using var input = new MetadataGatheringInput(Path.Combine("images", "example.PNG"), source);
+
+        Assert.Equal("example.PNG", input.FileName);
+        Assert.Same(source, input.Stream);
+        input.Dispose();
+
+        Assert.Equal(1, source.ReadByte());
+    }
+
+    [Fact]
     public void StreamConstructorUsesTheSuppliedInstanceAndPosition()
     {
         using var source = new MemoryStream([1, 2], writable: false) { Position = 1 };
