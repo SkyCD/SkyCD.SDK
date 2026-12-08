@@ -6,21 +6,19 @@ using SkyCD.SDK.Internal.IO;
 namespace SkyCD.SDK.Capabilities.Media;
 
 /// <summary>Host-provided input for the current gatherer invocation.</summary>
-public sealed class MetadataGatheringInput
+public class MetadataGatheringInput
 {
-    private readonly Lazy<Stream>? stream;
+    private readonly Lazy<Stream> stream;
 
-    /// <summary>Creates input for an invocation without file data.</summary>
+    /// <summary>Creates input for a gathering callback.</summary>
     public MetadataGatheringInput()
     {
+        stream = new Lazy<Stream>(() => OpenStream() ?? throw new MetadataInputStreamUnavailableException());
     }
 
-    /// <summary>Creates input that opens a host-owned, read-only stream on first access.</summary>
-    public MetadataGatheringInput(Func<Stream> openStream)
-    {
-        ArgumentNullException.ThrowIfNull(openStream);
-        stream = new Lazy<Stream>(() => openStream() ?? throw new MetadataInputStreamUnavailableException());
-    }
+    /// <summary>Opens the host-owned read-only file stream when first requested.</summary>
+    /// <exception cref="MetadataInputStreamUnavailableException">The input supplies no file stream.</exception>
+    protected virtual Stream OpenStream() => throw new MetadataInputStreamUnavailableException();
 
     /// <summary>Source metadata for a file scan.</summary>
     public MediaItem? File { get; init; }
@@ -31,7 +29,7 @@ public sealed class MetadataGatheringInput
     /// of the callback. Reads share the callback's source budget, and the underlying source can limit seeking.
     /// </remarks>
     /// <exception cref="MetadataInputStreamUnavailableException">The input supplies no file stream.</exception>
-    public Stream Stream => stream?.Value ?? throw new MetadataInputStreamUnavailableException();
+    public Stream Stream => stream.Value;
 
     /// <summary>Opens a read-only range starting at the supplied offset.</summary>
     /// <remarks>
