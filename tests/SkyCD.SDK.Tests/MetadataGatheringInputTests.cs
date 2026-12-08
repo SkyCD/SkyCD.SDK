@@ -6,6 +6,16 @@ namespace SkyCD.SDK.Tests;
 public sealed class MetadataGatheringInputTests
 {
     [Fact]
+    public void StreamConstructorUsesTheSuppliedInstanceAndPosition()
+    {
+        using var source = new MemoryStream([1, 2], writable: false) { Position = 1 };
+        var input = new MetadataGatheringInput(source);
+
+        Assert.Same(source, input.Stream);
+        Assert.Equal(2, input.Stream.ReadByte());
+    }
+
+    [Fact]
     public void StreamGetterOpensOnceAndPreservesPosition()
     {
         using var source = new MemoryStream([1, 2], writable: false);

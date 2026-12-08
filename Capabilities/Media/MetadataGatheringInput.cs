@@ -16,6 +16,13 @@ public class MetadataGatheringInput
         stream = new Lazy<Stream>(() => OpenStream() ?? throw new MetadataInputStreamUnavailableException());
     }
 
+    /// <summary>Creates input with an existing host-owned, read-only stream.</summary>
+    public MetadataGatheringInput(Stream stream)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        this.stream = new Lazy<Stream>(stream);
+    }
+
     /// <summary>Opens the host-owned read-only file stream when first requested.</summary>
     /// <exception cref="MetadataInputStreamUnavailableException">The input supplies no file stream.</exception>
     protected virtual Stream OpenStream() => throw new MetadataInputStreamUnavailableException();
@@ -29,7 +36,7 @@ public class MetadataGatheringInput
     /// <summary>An opaque, hashed source group identifier for per-group limits. Never persist or display it.</summary>
     public string? GroupKey { get; init; }
 
-    /// <summary>Opens the shared read-only file stream on first access.</summary>
+    /// <summary>Gets the shared read-only file stream, opening it on first access when needed.</summary>
     /// <remarks>
     /// Repeated access returns the same stream at its current position. Leave it open for the duration
     /// of the callback. Reads share the callback's source budget, and the underlying source can limit seeking.
