@@ -28,6 +28,11 @@ public interface IMetadataGatherer : IPluginCapability
     /// <summary>Whether this gatherer supports the supplied media root.</summary>
     bool SupportsTarget(MetadataTarget target) => TargetDescriptor is not null;
 
+    /// <summary>Whether this gatherer can handle the current target and host-provided inputs.</summary>
+    bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
+        input.MediaRoot is not null ? SupportsTarget(target) :
+        input.File is null || target.Kind == MetadataTargetKind.FilePath;
+
     /// <summary>Gathers facts and may edit the input properties for later gatherers.</summary>
     Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, string> properties,
         CancellationToken cancellationToken);
@@ -35,7 +40,5 @@ public interface IMetadataGatherer : IPluginCapability
     /// <summary>Gathers metadata with the host-provided inputs for a scan or indexing operation.</summary>
     Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, string> properties,
         MetadataGatheringInput input, CancellationToken cancellationToken) =>
-        input.File is not null && target.Kind != MetadataTargetKind.FilePath
-            ? Task.FromResult(MetadataGatheringResult.Skip(SourceId))
-            : GatherAsync(target, properties, cancellationToken);
+        GatherAsync(target, properties, cancellationToken);
 }

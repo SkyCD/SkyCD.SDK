@@ -18,6 +18,9 @@ public sealed class MetadataGatheringInput
     /// <summary>The input being inspected for additional indexing work.</summary>
     public IndexWorkItemRequest? IndexSource { get; init; }
 
+    /// <summary>The queue to which an indexing gatherer may contribute sources.</summary>
+    public IIndexWorkItemQueue? IndexQueue { get; init; }
+
     /// <summary>Optional progress reporter for a file or media-root scan.</summary>
     public IProgress<MediaProgress>? Progress { get; init; }
 }
