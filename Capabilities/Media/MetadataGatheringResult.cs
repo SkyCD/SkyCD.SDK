@@ -7,6 +7,9 @@ namespace SkyCD.SDK.Capabilities.Media;
 public sealed record MetadataGatheringResult(string SourceId, string? SourceUrl, bool Succeeded,
     IReadOnlyDictionary<string, string> Facts, string? Error)
 {
+    /// <summary>Whether the input was outside this gatherer's supported inputs.</summary>
+    public bool Skipped { get; init; }
+
     /// <summary>Typed fields captured from a file, using the gatherer's declared file schema.</summary>
     public MediaExtractionResult? Extraction { get; init; }
 
@@ -19,6 +22,10 @@ public sealed record MetadataGatheringResult(string SourceId, string? SourceUrl,
     /// <summary>Creates a successful result.</summary>
     public static MetadataGatheringResult Success(string sourceId, string? sourceUrl,
         IReadOnlyDictionary<string, string> facts) => new(sourceId, sourceUrl, true, facts, null);
+
+    /// <summary>Skips an unsupported input without recording a failure.</summary>
+    public static MetadataGatheringResult Skip(string sourceId) =>
+        new(sourceId, null, true, new Dictionary<string, string>(), null) { Skipped = true };
 
     /// <summary>Creates a failed result.</summary>
     public static MetadataGatheringResult Failure(string sourceId, string? sourceUrl, string? error) =>
