@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -10,44 +9,23 @@ namespace SkyCD.SDK.Capabilities.Media;
 /// What an online metadata source is asked to look up: a search query derived from the entry, an optional
 /// explicit source URL the user attached, and the language the metadata should be produced in.
 /// </summary>
-public sealed record OnlineMetadataRequest(string? Query, string? Url, string Language)
+public sealed record OnlineMetadataRequest(string? Query, string? Url, string Language) : MetadataContext
 {
     /// <summary>Optional source file for this lookup. Read its bytes only during the lookup.</summary>
     public OnlineMetadataFile? File { get; init; }
 
-    /// <summary>A request is usable when it has either a query or an explicit URL to resolve.</summary>
-    public bool HasLookup => File is not null || !string.IsNullOrWhiteSpace(Query) || IsAbsoluteHttpUrl(Url);
+    /// <summary>Optional local path for the host to adapt a file lookup to a metadata target.</summary>
+    public string? FilePath { get; init; }
 
-    /// <summary>True only for an http(s) absolute URL, so a malformed value never reaches a source.</summary>
-    public static bool IsAbsoluteHttpUrl(string? url) => TryParseHttpUrl(url, out _);
+    /// <summary>Whether the request supplies a file, search query, HTTP(S) URL, or lookup properties.</summary>
+    public bool HasLookup => File is not null || !string.IsNullOrWhiteSpace(FilePath) || !string.IsNullOrWhiteSpace(Query) || IsAbsoluteHttpUrl(Url)
+        || Properties.Count > 0;
 
-    /// <summary>
-    /// True when an absolute HTTP(S) URL has a host equal to or a subdomain of one of the supplied domains.
-    /// Domain comparisons ignore case.
-    /// </summary>
-    public static bool MatchesHost(string? url, params string[] domains)
-    {
-        if (!TryParseHttpUrl(url, out var parsed))
-        {
-            return false;
-        }
+    /// <summary>True for an absolute HTTP(S) URL.</summary>
+    public static bool IsAbsoluteHttpUrl(string? url) => MetadataTarget.IsAbsoluteHttpUrl(url);
 
-        foreach (var domain in domains)
-        {
-            if (parsed.Host.Equals(domain, StringComparison.OrdinalIgnoreCase)
-                || parsed.Host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool TryParseHttpUrl(string? url,
-        [NotNullWhen(true)] out Uri? parsed) =>
-        Uri.TryCreate(url, UriKind.Absolute, out parsed)
-        && (parsed.Scheme == Uri.UriSchemeHttp || parsed.Scheme == Uri.UriSchemeHttps);
+    /// <summary>True when the URL belongs to one of the specified domains or their subdomains.</summary>
+    public static bool MatchesHost(string? url, params string[] domains) => MetadataTarget.MatchesHost(url, domains);
 }
 
 /// <summary>The resolved MIME type and bounded range-read access for a source file.</summary>
@@ -130,7 +108,11 @@ public interface IOnlineMetadataSourceCapability : IPluginCapability
 
 /// <summary>The merged facts plus the per-source outcomes of one online lookup pass.</summary>
 public sealed record OnlineMetadataRun(IReadOnlyDictionary<string, string> Facts,
-    IReadOnlyList<OnlineMetadataResult> Results);
+    IReadOnlyList<OnlineMetadataResult> Results)
+{
+    /// <summary>The properties available after this pass, including successful gatherer edits.</summary>
+    public IReadOnlyDictionary<string, string>? CollectedProperties { get; init; }
+}
 
 /// <summary>
 /// Host-provided access to the enabled online metadata sources, aggregated like the media extension
