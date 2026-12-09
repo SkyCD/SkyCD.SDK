@@ -1,0 +1,32 @@
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using SkyCD.SDK.Capabilities.Catalog;
+
+namespace SkyCD.SDK.Services;
+
+/// <summary>Provides document access to a SkyCD catalog.</summary>
+public interface ICatalogService
+{
+    /// <summary>Gets the path of the active saved catalog, or null if none is available.</summary>
+    string? OpenedCatalogPath { get; }
+
+    /// <summary>Reads a forward-only snapshot of the current catalog.</summary>
+    IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Atomically replaces the catalog after the input stream has been consumed and validated.</summary>
+    /// <remarks>Only the host's catalog load workflow can replace the catalog.</remarks>
+    Task ReplaceDocumentsAsync(IAsyncEnumerable<CatalogRecord> documents,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Inserts or updates the source record with the supplied ID within the token's folder.</summary>
+    /// <remarks>
+    /// SkyCD controls the resulting catalog ID and parent. Committed inserts enter the metadata pipeline
+    /// when collection is enabled.
+    /// </remarks>
+    Task UpsertAsync(ICatalogMediaToken token, CatalogRecord record, CancellationToken cancellationToken = default);
+
+    /// <summary>Removes the source record with the supplied ID from the token's folder.</summary>
+    Task DeleteAsync(ICatalogMediaToken token, string sourceRecordId,
+        CancellationToken cancellationToken = default);
+}

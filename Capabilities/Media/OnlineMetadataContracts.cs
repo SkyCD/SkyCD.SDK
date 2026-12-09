@@ -111,13 +111,3 @@ public interface IOnlineMetadataService
     Task<OnlineMetadataRun> FetchAsync(IReadOnlyList<string> sourceIds, OnlineMetadataRequest request,
         TimeSpan timeout, CancellationToken cancellationToken);
 }
-
-/// <summary>
-/// Optional capability hook the host calls, mirroring <c>IPluginStorageConsumer</c>, to give a plugin the
-/// online metadata aggregate before its services are published.
-/// </summary>
-public interface IOnlineMetadataConsumer : IPluginCapability
-{
-    /// <summary>Receives the host online metadata service for the host process lifetime.</summary>
-    void InitializeOnlineMetadata(IOnlineMetadataService service);
-}

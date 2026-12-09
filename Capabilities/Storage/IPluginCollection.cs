@@ -34,14 +34,3 @@ public interface IPluginCollection
     /// <param name="id">The document id.</param>
     void Delete(string id);
 }
-
-/// <summary>
-/// Host-provided persistence a feature plugin uses for its own documents, isolated per plugin identity. The
-/// host maps this onto the same attribute-driven document-store mechanism the core uses, so no separate
-/// storage stack is introduced.
-/// </summary>
-public interface IPluginStorageApi
-{
-    /// <summary>Opens a collection owned by this plugin, creating it on first use.</summary>
-    IPluginCollection OpenCollection(string name);
-}

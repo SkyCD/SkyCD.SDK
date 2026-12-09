@@ -19,11 +19,9 @@ use a GitHub Actions token from a repository with package read access.
 - **Capabilities** under `SkyCD.SDK.Capabilities.*` — file formats, media sources, previews and metadata,
   online metadata sources, catalog features and imports, menus, modals, configuration pages, CLI commands
   and capture source factories.
-- **Host services** a plugin calls back into — `ICatalogApi`, `IHostCommandApi`, `IHostDialogService`,
-  `IPluginStorageApi` (catalog-scoped) and `IPluginDataStorage` (application-scoped, usable with no catalog
-  open), `IOAuthService`, `ILocationApi`, `IDescriptionEntryFactsApi` and their
-  `*Consumer` initialization hooks. Accept `IPluginDataStorage` in a public capability constructor.
-  Use `IPluginStorageConsumer` to receive catalog storage.
+- **Host services** include `ICatalogService` for catalog records and live sources, and
+  `IPluginDatabaseService` for plugin-owned collections. Request these services in the plugin constructor.
+  Application-scoped collections are available without an open catalog.
 - Implement `IMimeTypeRegistryConsumer` to receive `IMimeTypeRegistry` from the host. Call
   `GetMimeTypes()` to read a current snapshot of MIME types and their associated file extensions.
   An extension can belong to more than one MIME type.
@@ -38,14 +36,12 @@ use a GitHub Actions token from a repository with package read access.
   through the host and submit separate instructions and input.
 - For multimodal requests, providers implement `IAiGenerationCapability` and consumers implement
   `IAiGenerationConsumer`. Each target advertises its supported input and output MIME types.
+  Requests pass ordered text and binary parts, such as a question and an image, using `AiContent`.
 - Remote catalog connectors implement `IRemoteCatalogConnectorProvider` under
   `SkyCD.SDK.Capabilities.Sources.RemoteCatalog`. The shared contract types (`RemoteLocation`,
   `RemoteCredentials`, `RemoteEntry`, sessions and exceptions) live alongside it, and the provider can
   install an `IRemoteCatalogMessageProvider` on `RemoteCatalogMessages.Provider` to localize messages.
-- Connectors that supply their own connection form implement `IRemoteConnectionUiCapability`. The
-  context exposes the TLS draft settings and, when available, the `IRemoteConnectionEndpoint` the user
-  is editing.
-  Requests pass ordered text and binary parts, such as a question and an image, using `AiContent`.
+- Live sources can provide Add to List configuration fields through `ILiveSource.GetFormFieldsForCreateAsync`.
 - The request, result and descriptor models exchanged across those contracts.
 
 The package contains no third-party or host implementation types. Rendering, parsing and persistence stay
@@ -57,25 +53,18 @@ Catalog writers may normally use their documented canonical order. When a host s
 format supports it; this lets independently written catalog parts retain their source order. The option
 defaults to `false` for existing callers.
 
-## Migrating application settings storage to alpha.31
+## Migrating plugin document storage
 
-Replace `IPluginAppStorageApi` with `IPluginDataStorage` from
-`SkyCD.SDK.Capabilities.Storage`. Remove the `IPluginAppStorageConsumer` implementation and
-its `InitializeAppStorage` method. Accept `IPluginDataStorage` in the public capability
-constructor and retain it or open a collection there. Rebuild the plugin against the updated
-SDK and use a host that supports settings storage injection.
+Use `SkyCD.SDK.Services.IPluginDatabaseService` in the capability constructor for application-wide records.
+Use `ICatalogService` and live-source folder registration for data that belongs to a catalog.
 
-Keep the same plugin ID and collection names to read existing records. The rename needs no
-data conversion. Settings storage remains available with no catalog open. Continue to use
-`IPluginStorageApi` for records that belong to a single catalog.
+Keep the same plugin ID and collection names to read existing application records. No data conversion is required.
 
 ## Source setup, records and folder state in alpha.35
 
-Source factories may implement `ISourceFactorySetupCapability` to replace capture fields and frame
-preview with an embedded `PluginConfigurationPage`. The host supplies the catalog and parent in
-`SourceSetupContext`, accepts the page before saving, and passes its nonsecret settings through
-`SourceDraft.Settings`. Dispose cancels pending setup and preview work. Existing capture providers
-continue to use the original flow and constructors.
+Live sources can supply an embedded `PluginConfigurationPage` using `GetFormFieldsForCreateAsync`.
+The host supplies the selected folder type, catalog path, and target parent and accepts the page
+before saving. Return null if the source needs no extra fields.
 
 Accept `ISourceRecordImporter` from `SkyCD.SDK.Services` in the plugin's public constructor, like
 `IPluginIconResolver`. Call `ImportAsync` with stable record IDs, relative folder segments, optional
