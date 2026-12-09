@@ -37,11 +37,10 @@ use a GitHub Actions token from a repository with package read access.
 - For multimodal requests, providers implement `IAiGenerationCapability` and consumers implement
   `IAiGenerationConsumer`. Each target advertises its supported input and output MIME types.
   Requests pass ordered text and binary parts, such as a question and an image, using `AiContent`.
-- Remote catalog connectors implement `IRemoteCatalogConnectorProvider` under
-  `SkyCD.SDK.Capabilities.Sources.RemoteCatalog`. The shared contract types (`RemoteLocation`,
-  `RemoteCredentials`, `RemoteEntry`, sessions and exceptions) live alongside it, and the provider can
-  install an `IRemoteCatalogMessageProvider` on `RemoteCatalogMessages.Provider` to localize messages.
-- Live sources can provide Add to List configuration fields through `ILiveSource.GetFormFieldsForCreateAsync`.
+- Live sources provide Add to List configuration through `ILiveSource.GetFormFieldsForCreateAsync`.
+  Plugins can use the existing remote session types under
+  `SkyCD.SDK.Capabilities.Sources.RemoteCatalog` and install an
+  `IRemoteCatalogMessageProvider` to localize remote errors.
 - The request, result and descriptor models exchanged across those contracts.
 
 The package contains no third-party or host implementation types. Rendering, parsing and persistence stay
