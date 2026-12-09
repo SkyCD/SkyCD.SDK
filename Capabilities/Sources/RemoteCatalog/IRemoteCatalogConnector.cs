@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
 
 /// <summary>Opens remote catalog sessions for one URI scheme.</summary>
-public interface IRemoteCatalogConnector
+public interface IRemoteCatalogConnector : IPluginCapability
 {
     /// <summary>Lowercase URI scheme this connector serves.</summary>
     string Scheme { get; }
