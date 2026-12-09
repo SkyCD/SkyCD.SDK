@@ -10,6 +10,8 @@ public sealed class SourceContractTests
 {
     [Theory]
     [InlineData("SkyCD.SDK.Services.ISourceRecordImporter")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.ISourceFactoryHostApi")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.ISourceFactoryHostConsumer")]
     [InlineData("SkyCD.SDK.Capabilities.Sources.SourceRecordImport")]
     [InlineData("SkyCD.SDK.Capabilities.Sources.SourceFolderState")]
     [InlineData("SkyCD.SDK.Capabilities.Sources.SourceRecord")]
