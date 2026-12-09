@@ -136,7 +136,7 @@ public interface IOnlineMetadataService
 }
 
 /// <summary>
-/// Optional capability hook the host calls, mirroring <c>IPluginStorageConsumer</c>, to give a plugin the
+/// Optional capability hook the host calls to give a plugin the
 /// online metadata aggregate before its services are published.
 /// </summary>
 public interface IOnlineMetadataConsumer : IPluginCapability
