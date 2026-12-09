@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SkyCD.SDK.Capabilities;
 using SkyCD.SDK.Capabilities.Storage;
+using SkyCD.SDK.Services;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;
@@ -32,12 +33,12 @@ public sealed class SettingsStorageContractTests
         Assert.Empty(hosts.GetAll());
     }
 
-    private sealed class SettingsCapability(IPluginDataStorage storage) : IPluginCapability
+    private sealed class SettingsCapability(IPluginDocumentService storage) : IPluginCapability
     {
         public IPluginCollection TrustedHosts { get; } = storage.OpenCollection("trusted-hosts");
     }
 
-    private sealed class InMemorySettingsStorage : IPluginDataStorage
+    private sealed class InMemorySettingsStorage : IPluginDocumentService
     {
         private readonly Dictionary<string, InMemoryCollection> collections = new(StringComparer.Ordinal);
 
