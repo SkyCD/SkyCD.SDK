@@ -7,7 +7,7 @@ namespace SkyCD.SDK.Capabilities.Sources;
 /// <param name="Id">Stable identifier the host persists with a configured source.</param>
 /// <param name="DisplayName">Localized label shown in the source picker.</param>
 /// <param name="LocationLabel">Localized label for the location field the kind requires.</param>
-/// <param name="UseDevicePicker">True when the location is chosen from <see cref="ISourceFactoryPluginCapability.GetDevices"/>.</param>
+/// <param name="UseDevicePicker">True when the location is chosen from a device picker.</param>
 /// <param name="UseFilePicker">True when the location is a local file path.</param>
 public sealed record SourceKind(
     string Id,

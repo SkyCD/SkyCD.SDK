@@ -10,10 +10,13 @@ public sealed class SourceContractTests
 {
     [Theory]
     [InlineData("SkyCD.SDK.Services.ISourceRecordImporter")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.ISourceFactoryHostApi")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.ISourceFactoryHostConsumer")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.ISourceFactoryPluginCapability")]
     [InlineData("SkyCD.SDK.Capabilities.Sources.SourceRecordImport")]
     [InlineData("SkyCD.SDK.Capabilities.Sources.SourceFolderState")]
     [InlineData("SkyCD.SDK.Capabilities.Sources.SourceRecord")]
-    public void LegacySourceRecordContractsAreAbsent(string name) =>
+    public void RetiredSourceContractsAreAbsent(string name) =>
         Assert.Null(typeof(ICatalogService).Assembly.GetType(name));
 
     [Fact]
