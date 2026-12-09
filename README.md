@@ -57,11 +57,10 @@ defaults to `false` for existing callers.
 
 ## Migrating plugin document storage
 
-Use `SkyCD.SDK.Services.IPluginDocumentService` in the capability constructor. An unmarked
-parameter receives application-wide storage. Mark the parameter with `[CatalogStorage]` to access
-records in the open catalog. Rebuild plugins that used the catalog storage callback.
+Use `SkyCD.SDK.Services.IPluginDocumentService` in the capability constructor for application-wide records.
+Use `ICatalogService` and live-source folder registration for data that belongs to a catalog.
 
-Keep the same plugin ID and collection names to read existing records. No data conversion is required.
+Keep the same plugin ID and collection names to read existing application records. No data conversion is required.
 
 ## Source setup, records and folder state in alpha.35
 
