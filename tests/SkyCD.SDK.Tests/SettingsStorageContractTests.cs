@@ -32,13 +32,6 @@ public sealed class SettingsStorageContractTests
         Assert.Empty(hosts.GetAll());
     }
 
-    [Fact]
-    public void CatalogAndApplicationStorageAreDistinctContractTypes()
-    {
-        Assert.False(typeof(IPluginDataStorage).IsAssignableFrom(typeof(IPluginStorageApi)));
-        Assert.False(typeof(IPluginStorageApi).IsAssignableFrom(typeof(IPluginDataStorage)));
-    }
-
     private sealed class SettingsCapability(IPluginDataStorage storage) : IPluginCapability
     {
         public IPluginCollection TrustedHosts { get; } = storage.OpenCollection("trusted-hosts");

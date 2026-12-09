@@ -1,20 +1,13 @@
 namespace SkyCD.SDK.Capabilities.Storage;
 
 /// <summary>
-/// Host-provided plugin data storage scoped to the application rather than the currently open catalog. Persistent collections
-/// live in the host's working database, survive SkyCD restarts, and stay available when no catalog is open,
-/// so a plugin can keep application-wide data (for example trusted remote host keys) independent of any
-/// catalog. The host namespaces collection names by the plugin id exactly like <see cref="IPluginStorageApi"/>,
-/// so distinct plugins never collide and a plugin reuses data it already wrote under the same name.
+/// Host-provided document storage isolated by plugin identity. Accept this interface in a capability
+/// constructor for application-wide data, or implement <see cref="IPluginStorageConsumer"/> for records
+/// that belong to the currently open catalog.
 /// </summary>
-/// <remarks>
-/// Use this API for data that belongs to the plugin across the whole installation. Use
-/// <see cref="IPluginStorageApi"/> instead when records must travel with, and be removed alongside, a single
-/// catalog file.
-/// </remarks>
 public interface IPluginDataStorage
 {
-    /// <summary>Opens an application-scoped collection owned by this plugin, creating it on first use.</summary>
+    /// <summary>Opens a persistent collection in the assigned storage scope, creating it on first use.</summary>
     /// <param name="name">The collection name as seen by the owning plugin, without host namespacing.</param>
     IPluginCollection OpenCollection(string name);
 
