@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using SkyCD.SDK.Capabilities;
-using SkyCD.SDK.Capabilities.Sources;
 using SkyCD.SDK.Services;
 using Xunit;
 
@@ -16,33 +13,16 @@ public sealed class SourceContractTests
     [InlineData("SkyCD.SDK.Capabilities.Sources.SourceRecordImport")]
     [InlineData("SkyCD.SDK.Capabilities.Sources.SourceFolderState")]
     [InlineData("SkyCD.SDK.Capabilities.Sources.SourceRecord")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.SourceKind")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.SourceDevice")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.SourceConfiguration")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.SourceDraft")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.SourceProbeResult")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.SourcePreviewResult")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.SourceDetectorSettings")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.SourceDetectorDescriptor")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.SourceDetectorParameter")]
+    [InlineData("SkyCD.SDK.Capabilities.Sources.SourceFile")]
     public void RetiredSourceContractsAreAbsent(string name) =>
         Assert.Null(typeof(ICatalogService).Assembly.GetType(name));
-
-    [Fact]
-    public void ExistingDraftConstructorAndDeconstructionRemainUsable()
-    {
-        var draft = new SourceDraft("kind", "location", "/destination", "folder", "label");
-        var (kind, location, destination, folder, label) = draft;
-
-        Assert.Equal("kind", kind);
-        Assert.Equal("location", location);
-        Assert.Equal("/destination", destination);
-        Assert.Equal("folder", folder);
-        Assert.Equal("label", label);
-        Assert.Empty(draft.Settings);
-    }
-
-    [Fact]
-    public void DraftSettingsPreserveNonsecretValues()
-    {
-        var draft = new SourceDraft("kind", "location", "/destination", "folder", "label")
-        {
-            Settings = new Dictionary<string, string?> { ["filter"] = "documents", ["optional"] = null }
-        };
-
-        Assert.Equal("documents", draft.Settings["filter"]);
-        Assert.Null(draft.Settings["optional"]);
-        Assert.Empty(new SourceDraft("kind", "location", "/destination", "folder", "label").Settings);
-    }
 }
