@@ -84,29 +84,6 @@ public sealed record OnlineMetadataResult
     }
 }
 
-/// <summary>
-/// One site that looks a media entry up online and returns named facts. The host aggregates every enabled
-/// implementation and hands the aggregate to description generators, so a generator owns templates and
-/// rendering, never site parsing or fetching.
-/// </summary>
-public interface IOnlineMetadataSourceCapability : IPluginCapability
-{
-    /// <summary>Stable identifier shared with saved generator settings and template variables.</summary>
-    string SourceId { get; }
-
-    /// <summary>Human-readable source name for diagnostics.</summary>
-    string DisplayName { get; }
-
-    /// <summary>Domains this source owns, used to recognize a pasted URL that belongs to it.</summary>
-    IReadOnlyList<string> KnownHosts { get; }
-
-    /// <summary>
-    /// Resolves the request to a document, fetches it, and returns the facts found or a failure result.
-    /// Implementations must honor the cancellation token; ordinary failures are returned, not thrown.
-    /// </summary>
-    Task<OnlineMetadataResult> FetchAsync(OnlineMetadataRequest request, CancellationToken cancellationToken);
-}
-
 /// <summary>The merged facts plus the per-source outcomes of one online lookup pass.</summary>
 public sealed record OnlineMetadataRun(IReadOnlyDictionary<string, string> Facts,
     IReadOnlyList<OnlineMetadataResult> Results)
