@@ -20,10 +20,10 @@ use a GitHub Actions token from a repository with package read access.
   online metadata sources, catalog features and imports, menus, modals, configuration pages, CLI commands
   and capture source factories.
 - **Host services** a plugin calls back into — `ICatalogApi`, `IHostCommandApi`, `IHostDialogService`,
-  `IPluginDataStorage`, `IOAuthService`, `ILocationApi`, `IDescriptionEntryFactsApi` and their
-  `*Consumer` initialization hooks. Accept `IPluginDataStorage` in a public capability constructor.
+  `IPluginDocumentService`, `IOAuthService`, `ILocationApi`, `IDescriptionEntryFactsApi` and their
+  `*Consumer` initialization hooks. Accept `IPluginDocumentService` in a public capability constructor.
   Constructor injection provides application-scoped storage, which is available with no catalog open.
-  Mark an `IPluginDataStorage` constructor parameter with `[CatalogStorage]` to use the open catalog.
+  Mark an `IPluginDocumentService` constructor parameter with `[CatalogStorage]` to use the open catalog.
 - Implement `IMimeTypeRegistryConsumer` to receive `IMimeTypeRegistry` from the host. Call
   `GetMimeTypes()` to read a current snapshot of MIME types and their associated file extensions.
   An extension can belong to more than one MIME type.
@@ -57,17 +57,13 @@ Catalog writers may normally use their documented canonical order. When a host s
 format supports it; this lets independently written catalog parts retain their source order. The option
 defaults to `false` for existing callers.
 
-## Migrating application settings storage to alpha.31
+## Migrating plugin storage to alpha.47
 
-Replace `IPluginAppStorageApi` with `IPluginDataStorage` from
-`SkyCD.SDK.Capabilities.Storage`. Remove the `IPluginAppStorageConsumer` implementation and
-its `InitializeAppStorage` method. Accept `IPluginDataStorage` in the public capability
-constructor and retain it or open a collection there. Rebuild the plugin against the updated
-SDK and use a host that supports settings storage injection.
+Use `SkyCD.SDK.Services.IPluginDocumentService` in the capability constructor. An unmarked
+parameter receives application-wide storage. Mark the parameter with `[CatalogStorage]` to access
+records in the open catalog. Rebuild plugins that used the catalog storage callback.
 
-Keep the same plugin ID and collection names to read existing records. The rename needs no
-data conversion. Settings storage remains available with no catalog open. For records that belong to a single catalog, use an `IPluginDataStorage` constructor parameter
-marked with `[CatalogStorage]`. Rebuild catalog storage consumers against alpha.47 or newer.
+Keep the same plugin ID and collection names to read existing records. No data conversion is required.
 
 ## Source setup, records and folder state in alpha.35
 
