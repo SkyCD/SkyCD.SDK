@@ -127,8 +127,9 @@ services through the same constructor. Use a type alias such as
 To migrate from `InitializeLogger`, remove the `IPluginLoggerConsumer` implementation
 and store the constructor argument in a readonly field. Supply a test logger when
 constructing the capability directly. Set the plugin's minimum host version to the
-first host release that supplies this constructor service. The legacy callback and
-its original parameter type remain available for previously compiled plugins.
+first host release that supplies this constructor service. Plugins built against the
+legacy callback contract must migrate and be rebuilt before use with this SDK.
+
 Numeric levels match `--log-level`: 0 None, 1 Critical, 2 Error, 3 Warning,
 4 Information, 5 Debug, and 6 Trace. Read `MinimumLevel` for the host's threshold, and call
 `IsEnabled(PluginLogLevel.Debug)` before building expensive diagnostic messages.
