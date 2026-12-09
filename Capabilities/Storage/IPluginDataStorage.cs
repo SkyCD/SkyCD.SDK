@@ -2,7 +2,7 @@ namespace SkyCD.SDK.Capabilities.Storage;
 
 /// <summary>
 /// Host-provided document storage isolated by plugin identity. Accept this interface in a capability
-/// constructor for application-wide data, or implement <see cref="IPluginStorageConsumer"/> for records
+/// constructor for application-wide data, or annotate the constructor parameter with <see cref="CatalogStorageAttribute"/> for records
 /// that belong to the currently open catalog.
 /// </summary>
 public interface IPluginDataStorage

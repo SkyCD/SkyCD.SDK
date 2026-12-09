@@ -22,8 +22,8 @@ use a GitHub Actions token from a repository with package read access.
 - **Host services** a plugin calls back into — `ICatalogApi`, `IHostCommandApi`, `IHostDialogService`,
   `IPluginDataStorage`, `IOAuthService`, `ILocationApi`, `IDescriptionEntryFactsApi` and their
   `*Consumer` initialization hooks. Accept `IPluginDataStorage` in a public capability constructor.
-  Implement `IPluginStorageConsumer` to receive catalog-scoped storage. Constructor injection provides
-  application-scoped storage, which is available with no catalog open.
+  Constructor injection provides application-scoped storage, which is available with no catalog open.
+  Mark an `IPluginDataStorage` constructor parameter with `[CatalogStorage]` to use the open catalog.
 - Implement `IMimeTypeRegistryConsumer` to receive `IMimeTypeRegistry` from the host. Call
   `GetMimeTypes()` to read a current snapshot of MIME types and their associated file extensions.
   An extension can belong to more than one MIME type.
@@ -66,8 +66,8 @@ constructor and retain it or open a collection there. Rebuild the plugin against
 SDK and use a host that supports settings storage injection.
 
 Keep the same plugin ID and collection names to read existing records. The rename needs no
-data conversion. Settings storage remains available with no catalog open. For records that belong to a single catalog, receive `IPluginDataStorage` through
-`IPluginStorageConsumer.InitializeStorage`. Rebuild catalog storage consumers against alpha.47 or newer.
+data conversion. Settings storage remains available with no catalog open. For records that belong to a single catalog, use an `IPluginDataStorage` constructor parameter
+marked with `[CatalogStorage]`. Rebuild catalog storage consumers against alpha.47 or newer.
 
 ## Source setup, records and folder state in alpha.35
 
