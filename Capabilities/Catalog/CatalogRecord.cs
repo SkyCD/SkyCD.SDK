@@ -5,7 +5,11 @@ namespace SkyCD.SDK.Capabilities.Catalog;
 /// <summary>A record in a catalog snapshot, an import stream, or a live source mutation.</summary>
 public sealed record CatalogRecord(string Id, string Name, CatalogRecordKind Kind)
 {
-    /// <summary>The virtual path of a record read from an open catalog.</summary>
+    /// <summary>The virtual path of a record.</summary>
+    /// <remarks>
+    /// When a live source writes a record without a physical file, this may be a slash-separated path
+    /// relative to the registered folder. Its last segment must match <see cref="Name"/>.
+    /// </remarks>
     public string? Path { get; init; }
 
     /// <summary>The parent record ID. The host chooses the parent for live source mutations.</summary>
