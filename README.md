@@ -59,32 +59,20 @@ Use `ICatalogService` and live-source folder registration for data that belongs 
 
 Keep the same plugin ID and collection names to read existing application records. No data conversion is required.
 
-## Source setup, records and folder state in alpha.35
+## Live-source setup, records, and folder state
 
-Live sources can supply an embedded `PluginConfigurationPage` using `GetFormFieldsForCreateAsync`.
-The host supplies the selected folder type, catalog path, and target parent and accepts the page
-before saving. Return null if the source needs no extra fields.
+Provide an embedded `PluginConfigurationPage` from `GetFormFieldsForCreateAsync` when a source needs extra fields.
+The host supplies the chosen folder type, catalog path, and target parent. It accepts the page and saves the folder
+before calling `RegisterAsync`. Return null when the standard fields are sufficient.
 
-Accept `ISourceRecordImporter` from `SkyCD.SDK.Services` in the plugin's public constructor, like
-`IPluginIconResolver`. Call `ImportAsync` with stable record IDs, relative folder segments, optional
-physical files, and nonsecret metadata in `SourceRecordImport`. Its expected catalog path prevents
-importing into a different catalog after a switch. Hosts validate every path, reject destination
-escapes, and deduplicate records without replacing manual corrections. `CatalogPath` is null when
-no writable catalog is available.
+Inject `ICatalogService` through the capability constructor. Use the token supplied with the folder to upsert and
+delete source records. Assign stable IDs to the records and supply their relative catalog path or an authorized
+physical file path. Update the source folder configuration by upserting its original folder ID with the changed
+properties. A property with a null value is removed.
 
-Use `ISourceRecordImporter.ReadFoldersAsync(catalogPath, cancellationToken)` to read only host-owned
-source state folders, not ordinary folders. `SourceFolderState` (in `SkyCD.SDK.Capabilities.Sources`)
-contains `SourceId`, nullable `CatalogParentId`, `Name` and `IReadOnlyDictionary<string, string> Properties`.
-Call `SaveFolderAsync(catalogPath, folder, cancellationToken)` to create or update this state as ordinary
-entry properties. Saving replaces the supplied folder's complete custom-property state while retaining
-host source identity; empty `Properties` clears configuration without deleting imported content.
-Both operations validate the expected catalog path to guard against catalog switches.
-
-Declare secret property names through the existing `IHasSecretProperties` contract. The host handles
-protection transparently using protected catalog properties; no separate secret API or SDK encryption
-is needed. Locked encrypted fields must fail closed: reads fail rather than returning ciphertext,
-empty values or partial configuration. Writes requiring unavailable protection must also fail, never
-fall back to plaintext. Keep credentials out of `SourceDraft.Settings`, logs and display labels.
+Declare protected folder property names with `IHasSecretProperties`. The host protects those properties when it
+persists them and supplies their values when it registers the folder. Keep credentials out of logs, display labels,
+and ordinary catalog records.
 
 ## Minimal plugin
 
