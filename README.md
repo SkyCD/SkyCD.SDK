@@ -36,14 +36,12 @@ use a GitHub Actions token from a repository with package read access.
   through the host and submit separate instructions and input.
 - For multimodal requests, providers implement `IAiGenerationCapability` and consumers implement
   `IAiGenerationConsumer`. Each target advertises its supported input and output MIME types.
+  Requests pass ordered text and binary parts, such as a question and an image, using `AiContent`.
 - Remote catalog connectors implement `IRemoteCatalogConnectorProvider` under
   `SkyCD.SDK.Capabilities.Sources.RemoteCatalog`. The shared contract types (`RemoteLocation`,
   `RemoteCredentials`, `RemoteEntry`, sessions and exceptions) live alongside it, and the provider can
   install an `IRemoteCatalogMessageProvider` on `RemoteCatalogMessages.Provider` to localize messages.
-- Connectors that supply their own connection form implement `IRemoteConnectionUiCapability`. The
-  context exposes the TLS draft settings and, when available, the `IRemoteConnectionEndpoint` the user
-  is editing.
-  Requests pass ordered text and binary parts, such as a question and an image, using `AiContent`.
+- Live sources can provide Add to List configuration fields through `ILiveSource.GetFormFieldsForCreateAsync`.
 - The request, result and descriptor models exchanged across those contracts.
 
 The package contains no third-party or host implementation types. Rendering, parsing and persistence stay
@@ -64,11 +62,9 @@ Keep the same plugin ID and collection names to read existing application record
 
 ## Source setup, records and folder state in alpha.35
 
-Source factories may implement `ISourceFactorySetupCapability` to replace capture fields and frame
-preview with an embedded `PluginConfigurationPage`. The host supplies the catalog and parent in
-`SourceSetupContext`, accepts the page before saving, and passes its nonsecret settings through
-`SourceDraft.Settings`. Dispose cancels pending setup and preview work. Existing capture providers
-continue to use the original flow and constructors.
+Live sources can supply an embedded `PluginConfigurationPage` using `GetFormFieldsForCreateAsync`.
+The host supplies the selected folder type, catalog path, and target parent and accepts the page
+before saving. Return null if the source needs no extra fields.
 
 Accept `ISourceRecordImporter` from `SkyCD.SDK.Services` in the plugin's public constructor, like
 `IPluginIconResolver`. Call `ImportAsync` with stable record IDs, relative folder segments, optional

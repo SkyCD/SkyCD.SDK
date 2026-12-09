@@ -93,18 +93,6 @@ public sealed class SourceContractTests
 
     [Theory]
     [InlineData(null, null)]
-    [InlineData("/catalog.skycd", "parent")]
-    public void SetupContextPreservesSelection(string? catalogPath, string? parentId)
-    {
-        var context = new SourceSetupContext(catalogPath, parentId);
-
-        Assert.Equal(catalogPath, context.CatalogPath);
-        Assert.Equal(parentId, context.CatalogParentId);
-        Assert.Equal(context, new SourceSetupContext(catalogPath, parentId));
-    }
-
-    [Theory]
-    [InlineData(null, null)]
     [InlineData("/destination/document.pdf", "parent")]
     public void ImportPreservesTypedRecordData(string? filePath, string? parentId)
     {

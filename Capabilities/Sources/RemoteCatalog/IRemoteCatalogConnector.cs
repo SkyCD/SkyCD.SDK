@@ -28,7 +28,7 @@ public interface IRemoteCatalogConnector
     /// <remarks>
     /// Desktop hosts treat this as an Avalonia <c>IImage</c> and bind it directly to an image
     /// control on the UI thread. The contract stays <see cref="object"/> so the SDK need not take
-    /// a UI-framework dependency, mirroring <c>IRemoteConnectionUiCapability.CreateConnectionFields</c>.
+    /// a UI-framework dependency.
     /// </remarks>
     object Icon { get; }
 
