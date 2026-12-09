@@ -33,12 +33,12 @@ public sealed class SettingsStorageContractTests
         Assert.Empty(hosts.GetAll());
     }
 
-    private sealed class SettingsCapability(IPluginDocumentService storage) : IPluginCapability
+    private sealed class SettingsCapability(IPluginDatabaseService storage) : IPluginCapability
     {
         public IPluginCollection TrustedHosts { get; } = storage.OpenCollection("trusted-hosts");
     }
 
-    private sealed class InMemorySettingsStorage : IPluginDocumentService
+    private sealed class InMemorySettingsStorage : IPluginDatabaseService
     {
         private readonly Dictionary<string, InMemoryCollection> collections = new(StringComparer.Ordinal);
 

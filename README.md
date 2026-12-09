@@ -20,7 +20,7 @@ use a GitHub Actions token from a repository with package read access.
   online metadata sources, catalog features and imports, menus, modals, configuration pages, CLI commands
   and capture source factories.
 - **Host services** include `ICatalogService` for catalog records and live sources, and
-  `IPluginDocumentService` for plugin-owned collections. Request these services in the plugin constructor.
+  `IPluginDatabaseService` for plugin-owned collections. Request these services in the plugin constructor.
   Application-scoped collections are available without an open catalog.
 - Implement `IMimeTypeRegistryConsumer` to receive `IMimeTypeRegistry` from the host. Call
   `GetMimeTypes()` to read a current snapshot of MIME types and their associated file extensions.
@@ -57,7 +57,7 @@ defaults to `false` for existing callers.
 
 ## Migrating plugin document storage
 
-Use `SkyCD.SDK.Services.IPluginDocumentService` in the capability constructor for application-wide records.
+Use `SkyCD.SDK.Services.IPluginDatabaseService` in the capability constructor for application-wide records.
 Use `ICatalogService` and live-source folder registration for data that belongs to a catalog.
 
 Keep the same plugin ID and collection names to read existing application records. No data conversion is required.
