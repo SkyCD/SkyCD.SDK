@@ -8,6 +8,9 @@ namespace SkyCD.SDK.Services;
 /// <summary>Provides document access to a SkyCD catalog.</summary>
 public interface ICatalogService
 {
+    /// <summary>Gets the path of the active saved catalog, or null if none is available.</summary>
+    string? OpenedCatalogPath { get; }
+
     /// <summary>Reads a forward-only snapshot of the current catalog.</summary>
     IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default);
 

@@ -5,6 +5,9 @@ namespace SkyCD.SDK.Capabilities.Catalog;
 /// <summary>A record in a catalog snapshot, an import stream, or a live source mutation.</summary>
 public sealed record CatalogRecord(string Id, string Name, CatalogRecordKind Kind)
 {
+    /// <summary>The virtual path of a record read from an open catalog.</summary>
+    public string? Path { get; init; }
+
     /// <summary>The parent record ID. The host chooses the parent for live source mutations.</summary>
     public string? ParentId { get; init; }
 
