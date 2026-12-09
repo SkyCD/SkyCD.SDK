@@ -2,14 +2,26 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Capabilities.Configuration;
 
 namespace SkyCD.SDK.Capabilities.Sources;
 
 /// <summary>Runs a live source for catalog folders assigned to one of its supported source types.</summary>
 public interface ILiveSource : IPluginCapability
 {
+    /// <summary>Gets the Add to List category for the source.</summary>
+    LiveSourceType Type { get; }
+
     /// <summary>Gets the stable source type IDs this plugin handles.</summary>
     IReadOnlyCollection<string> SupportedFolderTypes { get; }
+
+    /// <summary>Creates extra configuration fields for the selected folder type, or returns null.</summary>
+    /// <remarks>
+    /// SkyCD owns the page lifetime and saves its accepted settings to the source folder.
+    /// Creating or accepting the page does not register the source or modify the catalog.
+    /// </remarks>
+    Task<PluginConfigurationPage?> GetFormFieldsForCreateAsync(LiveSourceCreateContext context,
+        CancellationToken cancellationToken = default);
 
     /// <summary>Starts work for the assigned folder using its host-issued write token.</summary>
     Task RegisterAsync(CatalogRecord folder, ICatalogMediaToken token, CancellationToken cancellationToken);
