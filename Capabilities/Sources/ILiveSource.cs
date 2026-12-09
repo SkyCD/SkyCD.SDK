@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -31,17 +29,6 @@ public interface ILiveSource : IPluginCapability
 
     /// <summary>Starts work for the assigned folder using its host-issued write token.</summary>
     Task RegisterAsync(CatalogRecord folder, ICatalogMediaToken token, CancellationToken cancellationToken);
-
-    /// <summary>Gets whether this source can copy the contents of its cataloged files.</summary>
-    bool CanCopyFiles => false;
-
-    /// <summary>Copies a file owned by the source folder into a caller-owned writable stream.</summary>
-    /// <param name="folder">The registered source folder and its configuration.</param>
-    /// <param name="file">The file with the source-assigned ID and its path relative to the source folder.</param>
-    /// <param name="destination">The stream owned by the caller.</param>
-    /// <param name="cancellationToken">Cancels the transfer.</param>
-    Task CopyFileToAsync(CatalogRecord folder, CatalogRecord file, Stream destination, CancellationToken cancellationToken) =>
-        Task.FromException(new NotSupportedException());
 
     /// <summary>Stops work for a folder whose write token has already been revoked.</summary>
     Task UnregisterAsync(ICatalogMediaToken token, CancellationToken cancellationToken);
