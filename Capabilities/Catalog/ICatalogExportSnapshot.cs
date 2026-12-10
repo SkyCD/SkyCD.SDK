@@ -6,7 +6,7 @@ using SkyCD.SDK.Capabilities.FileFormats;
 
 namespace SkyCD.SDK.Capabilities.Catalog;
 
-/// <summary>Reads and exports records from one captured catalog state.</summary>
+/// <summary>A catalog service handle for reading and exporting one captured catalog state.</summary>
 /// <remarks>
 /// Records, format routing, and the data used to assess and write an export stay bound to the
 /// snapshot when the active catalog changes. Protected values remain private to the host.
