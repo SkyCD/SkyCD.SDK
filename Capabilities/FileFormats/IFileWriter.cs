@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -28,5 +27,5 @@ public interface IFileWriter : IPluginCapability
     /// <param name="metadata">Optional named catalog-wide metadata to include in the file.</param>
     /// <param name="cancellationToken">Cancels the write.</param>
     Task<long> WriteAsync(string destinationPath, IAsyncEnumerable<CatalogRecord> records,
-        IReadOnlyDictionary<string, JsonElement>? metadata = null, CancellationToken cancellationToken = default);
+        IReadOnlyDictionary<string, object?>? metadata = null, CancellationToken cancellationToken = default);
 }
