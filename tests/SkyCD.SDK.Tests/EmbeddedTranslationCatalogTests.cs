@@ -22,10 +22,9 @@ public sealed class EmbeddedTranslationCatalogTests
     [Fact]
     public void HostReceivesTheCatalogThroughTheRegistryContract()
     {
-        var consumer = new StubConsumer();
         var registry = new RecordingRegistry();
 
-        consumer.InitializeTranslationRegistry(registry);
+        _ = new StubCapability(registry);
 
         var catalog = Assert.IsType<EmbeddedTranslationCatalog>(registry.Registered);
         Assert.Equivalent(new[] { "en", "lt" }, catalog.GetSupportedCultures());
@@ -33,12 +32,12 @@ public sealed class EmbeddedTranslationCatalogTests
         Assert.Null(catalog.GetCatalog("fr"));
     }
 
-    private sealed class StubConsumer : ITranslationRegistryConsumer
+    private sealed class StubCapability
     {
         private static readonly EmbeddedTranslationCatalog Catalogs =
-            new(typeof(StubConsumer).Assembly, Prefix);
+            new(typeof(StubCapability).Assembly, Prefix);
 
-        public void InitializeTranslationRegistry(ITranslationRegistry registry) =>
+        public StubCapability(ITranslationRegistry registry) =>
             registry.RegisterCatalog(Catalogs);
     }
 

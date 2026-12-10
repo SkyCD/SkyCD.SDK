@@ -23,9 +23,8 @@ namespace SkyCD.SDK.Localization;
 /// documents, so nothing leaks into the global zone. The SDK package itself stays dependency-free.
 /// </para>
 /// <para>
-/// A plugin hands its instance to the injected host <see cref="ITranslationRegistry"/> through
-/// <see cref="ITranslationRegistryConsumer"/> instead of forwarding each contract member, so the host
-/// always talks to this implementation directly.
+/// Register a catalog with the <see cref="ITranslationRegistry"/> supplied to the
+/// capability constructor.
 /// </para>
 /// </remarks>
 public sealed class EmbeddedTranslationCatalog
