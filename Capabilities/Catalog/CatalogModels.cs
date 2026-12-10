@@ -55,7 +55,7 @@ public sealed record DetailsColumnContribution(
     string Key,
     string Title,
     int Order,
-    Func<CatalogEntry, string?> SelectValue);
+    Func<CatalogRecord, string?> SelectValue);
 
 /// <summary>
 /// An advanced-search field contributed by a plugin. Presence-only fields (no <see cref="SelectValue"/>)
@@ -65,8 +65,8 @@ public sealed record DetailsColumnContribution(
 public sealed record AdvancedSearchFieldContribution(
     string Key,
     string Title,
-    Func<CatalogEntry, bool> Matches,
-    Func<CatalogEntry, string?>? SelectValue = null);
+    Func<CatalogRecord, bool> Matches,
+    Func<CatalogRecord, string?>? SelectValue = null);
 
 /// <summary>A per-entry command a plugin contributes to the browser/tree context menu for a single entry.</summary>
 public sealed record EntryCommandContribution(string CommandId, string Title, int Order)
@@ -75,5 +75,5 @@ public sealed record EntryCommandContribution(string CommandId, string Title, in
     public string? Description { get; init; }
 
     /// <summary>When supplied, every selected entry must satisfy this predicate.</summary>
-    public Func<CatalogEntry, bool>? AppliesTo { get; init; }
+    public Func<CatalogRecord, bool>? AppliesTo { get; init; }
 }

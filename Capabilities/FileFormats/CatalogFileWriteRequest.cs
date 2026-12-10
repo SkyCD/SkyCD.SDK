@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using SkyCD.SDK.Capabilities.Catalog;
 
 namespace SkyCD.SDK.Capabilities.FileFormats;
@@ -8,11 +7,8 @@ namespace SkyCD.SDK.Capabilities.FileFormats;
 /// <summary>Supplies a format with the catalog records and sections to write.</summary>
 public sealed class CatalogFileWriteRequest
 {
-    /// <summary>Gets the target stream. The caller retains stream ownership.</summary>
-    public required Stream Target { get; init; }
-
-    /// <summary>Gets the format ID selected by the host.</summary>
-    public required string FormatId { get; init; }
+    /// <summary>Gets a fresh destination path for the writer to create without replacing an existing file.</summary>
+    public required string DestinationPath { get; init; }
 
     /// <summary>Gets optional file name metadata for the chosen output.</summary>
     public string? FileName { get; init; }

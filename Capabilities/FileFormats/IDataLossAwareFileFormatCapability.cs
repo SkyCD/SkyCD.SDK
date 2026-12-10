@@ -4,7 +4,7 @@ namespace SkyCD.SDK.Capabilities.FileFormats;
 /// Optional capability for file formats that can report which catalog data a write would drop.
 /// Formats that do not implement it are treated as lossless by the host.
 /// </summary>
-public interface IDataLossAwareFileFormatCapability : IFileFormatPluginCapability
+public interface IDataLossAwareFileFormatCapability : IFileWriter
 {
     /// <summary>
     /// Gets whether writes carry catalog-scope data such as collections, statuses, loans and scan rules.
