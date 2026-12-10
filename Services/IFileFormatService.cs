@@ -19,7 +19,7 @@ public interface IFileFormatService
     /// <summary>Gets the formats intended only for exporting.</summary>
     IReadOnlyList<FileFormatDescriptor> ExportOnlyFormats { get; }
 
-    /// <summary>Gets the active catalog's format when writable, or the highest-priority writable format.</summary>
+    /// <summary>Gets the active catalog's format when available in Save As, or the highest-priority Save As format.</summary>
     string? DefaultWritingFormatId { get; }
 
     /// <summary>Gets the active catalog's format when eligible for export, or the highest-priority export format.</summary>
