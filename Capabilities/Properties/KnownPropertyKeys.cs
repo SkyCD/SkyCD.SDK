@@ -3,6 +3,9 @@ namespace SkyCD.SDK.Capabilities.Properties;
 /// <summary>Stable keys for properties shared by catalog metadata readers and writers.</summary>
 public static class KnownPropertyKeys
 {
+    /// <summary>A typed catalog item location.</summary>
+    public const string ItemLocation = "skycd.item_location";
+
     /// <summary>A catalog comment.</summary>
     public const string Comment = "Comment";
 
