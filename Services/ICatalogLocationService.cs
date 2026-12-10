@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
+using SkyCD.SDK.Capabilities.Catalog.Locations;
 
-namespace SkyCD.SDK.Capabilities.Catalog.Locations;
+namespace SkyCD.SDK.Services;
 
 /// <summary>
 /// Host surface for reading and editing the open catalog's storage locations. Location assignments are
 /// inherited from ancestors, so the effective location reported for an entry may come from its parent.
 /// </summary>
-public interface ILocationApi
+public interface ICatalogLocationService
 {
     /// <summary>Raised after a location definition, assignment, or the open catalog changes.</summary>
     event EventHandler? Changed;

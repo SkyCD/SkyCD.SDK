@@ -11,6 +11,9 @@ public interface ICatalogService
     /// <summary>Gets the path of the active saved catalog, or null if none is available.</summary>
     string? OpenedCatalogPath { get; }
 
+    /// <summary>Gets the location definitions and assignments for the active catalog.</summary>
+    ICatalogLocationService Locations { get; }
+
     /// <summary>Reads a forward-only snapshot of the current catalog.</summary>
     IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default);
 
