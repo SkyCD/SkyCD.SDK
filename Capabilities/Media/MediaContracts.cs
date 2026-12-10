@@ -3,10 +3,13 @@ using System.Collections.Generic;
 
 namespace SkyCD.SDK.Capabilities.Media;
 
-/// <summary>Keys are stable within a provider and schema version; units use stable symbols such as s or px.</summary>
-public sealed record MediaMetadataField(string Key, string? Unit = null);
-/// <summary>A stable provider-local schema identity and positive version.</summary>
-public sealed record MediaMetadataSchema(string Id, int Version, IReadOnlyList<MediaMetadataField> Fields);
+/// <summary>Declares the property keys a provider can produce for a given schema version.</summary>
+/// <param name="Id">Stable provider-local schema identity.</param>
+/// <param name="Version">Positive schema version.</param>
+/// <param name="PropertyKeys">Stable property keys in display order.</param>
+/// <param name="Units">Optional unit symbols by declared key, such as s or px.</param>
+public sealed record MediaMetadataSchema(string Id, int Version, IReadOnlyList<string> PropertyKeys,
+    IReadOnlyDictionary<string, string>? Units = null);
 /// <summary>
 /// Supported extensions/MIME types, output schema and descending selection priority. The <c>*</c> entry
 /// matches any source. Opt-in providers are listed among an item's providers but are never executed by an
