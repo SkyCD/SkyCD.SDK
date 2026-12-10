@@ -1,7 +1,4 @@
 using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.FileFormats;
 
 namespace SkyCD.SDK.Services;
@@ -31,11 +28,6 @@ public interface IFileFormatService
     /// <summary>Gets the installed reader for the specified file name.</summary>
     IFileFormatPluginCapability GetReader(string fileName);
 
-    /// <summary>Assesses the combined data loss for the specified output parts.</summary>
-    Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string formatId,
-        IReadOnlyList<(string FileName, IAsyncEnumerable<CatalogRecord> Records)> parts, CancellationToken cancellationToken = default);
-
-    /// <summary>Writes one part to a new file and returns its size in bytes.</summary>
-    Task<long> WriteCatalogPartAsync(string formatId, string fileName, IAsyncEnumerable<CatalogRecord> records,
-        string destinationPath, CancellationToken cancellationToken = default);
+    /// <summary>Gets the installed writer for the specified format ID.</summary>
+    IFileFormatWriter GetWriter(string formatId);
 }
