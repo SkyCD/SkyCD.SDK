@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Serialization;
 using SkyCD.SDK.Lifecycle;
+using SkyCD.SDK.Localization;
 
 namespace SkyCD.SDK.Plugins;
 
@@ -25,6 +26,10 @@ public sealed record PluginFailure(string PluginIdentity, string PluginVersion, 
 
     /// <summary>Throwing exception type for the local log (type name only, never the message).</summary>
     public string ExceptionType { get; init; } = "Exception";
+
+    /// <summary>Catalog key derived from the exception type. Local display only.</summary>
+    [JsonIgnore]
+    public string? TranslationKey { get; init; }
 
     /// <summary>
     /// Short caller-supplied reason for the local log. Excluded from the diagnostics payload,
@@ -75,6 +80,7 @@ public sealed record PluginFailure(string PluginIdentity, string PluginVersion, 
             PluginId = assembly.GetCustomAttribute<PluginIdAttribute>()?.Id ?? assemblyName,
             PluginName = assembly.GetCustomAttribute<AssemblyTitleAttribute>()?.Title ?? assemblyName,
             ExceptionType = exception.GetType().Name,
+            TranslationKey = ExceptionTranslationKey.FromType(exception.GetType()),
         };
     }
 
