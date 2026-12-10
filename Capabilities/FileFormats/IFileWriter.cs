@@ -11,14 +11,13 @@ public interface IFileWriter : IPluginCapability
     /// <summary>Gets the supported output format.</summary>
     FileFormatDescriptor SupportedFormat { get; }
 
-    /// <summary>Reports the entry and catalog-wide data that this output would lose.</summary>
-    /// <remarks>The default implementation reports the supplied catalog-wide losses.</remarks>
+    /// <summary>Reports entry data that this output would lose.</summary>
     Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string fileName,
-        IAsyncEnumerable<CatalogRecord> records, IReadOnlyList<FileFormatDataLossItem>? catalogScope = null,
+        IAsyncEnumerable<CatalogRecord> records,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult<IReadOnlyList<FileFormatDataLossItem>>(catalogScope ?? []);
+        return Task.FromResult<IReadOnlyList<FileFormatDataLossItem>>([]);
     }
 
     /// <summary>Creates and closes a fresh output file and returns its size in bytes.</summary>
