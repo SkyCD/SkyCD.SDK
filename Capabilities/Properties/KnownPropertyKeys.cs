@@ -72,11 +72,8 @@ public static partial class KnownPropertyKeys
     /// <summary>The title of the content, such as a book or film title.</summary>
     public const string Title = "title";
 
-    /// <summary>The resolved MIME media type stored on a catalog item.</summary>
-    public const string MimeType = "mime_type";
-
-    /// <summary>The metadata schema field used by MIME detection providers.</summary>
-    public const string DetectedMimeType = "detected_mime_type";
+    /// <summary>The MIME media type collected by detectors and stored on a catalog item.</summary>
+    public const string MimeType = "mimetype";
 
     /// <summary>The cover artwork or poster for an item.</summary>
     public const string CoverImage = "skycd.cover_image";
