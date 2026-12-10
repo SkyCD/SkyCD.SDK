@@ -15,13 +15,6 @@ public interface ICatalogService
     /// <remarks>Changes to the active catalog after this call do not affect the returned records.</remarks>
     IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>Captures the open catalog for reading and export, or returns null when none is open.</summary>
-    /// <remarks>
-    /// The catalog service resolves formats and writers, assesses loss, and performs writes and publication.
-    /// The returned handle binds those operations to the captured catalog state.
-    /// </remarks>
-    ValueTask<ICatalogExportSnapshot?> OpenExportSnapshotAsync(CancellationToken cancellationToken = default);
-
     /// <summary>Atomically replaces the catalog after the input stream has been consumed and validated.</summary>
     /// <remarks>Only the host's catalog load workflow can replace the catalog.</remarks>
     Task ReplaceDocumentsAsync(IAsyncEnumerable<CatalogRecord> documents,

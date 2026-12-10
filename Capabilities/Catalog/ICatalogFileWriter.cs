@@ -6,24 +6,18 @@ using SkyCD.SDK.Capabilities.FileFormats;
 
 namespace SkyCD.SDK.Capabilities.Catalog;
 
-/// <summary>A catalog service handle for reading and exporting one captured catalog state.</summary>
+/// <summary>A file-format service handle for writing one set of catalog records.</summary>
 /// <remarks>
-/// Records, format routing, and the data used to assess and write an export stay bound to the
-/// snapshot when the active catalog changes. Protected values remain private to the host.
+/// Format routing and the data used to assess and write an export stay bound to this
+/// operation when the active catalog changes. Protected values remain private to the host.
 /// </remarks>
-public interface ICatalogExportSnapshot
+public interface ICatalogFileWriter
 {
-    /// <summary>Gets the catalog path at capture time, if it had been saved.</summary>
-    string? CatalogPath { get; }
-
     /// <summary>Gets available output formats whose files SkyCD can reopen as catalogs.</summary>
     IReadOnlyList<FileFormatDescriptor> RewritableFormats { get; }
 
     /// <summary>Gets the host's default rewritable format ID, if any.</summary>
     string? DefaultFormatId { get; }
-
-    /// <summary>Enumerates the snapshot's records in order with protected properties omitted.</summary>
-    IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Assesses the combined data loss for the specified output parts.</summary>
     IReadOnlyList<FileFormatDataLossItem> AssessDataLoss(string formatId, IReadOnlyList<CatalogExportPart> parts,
