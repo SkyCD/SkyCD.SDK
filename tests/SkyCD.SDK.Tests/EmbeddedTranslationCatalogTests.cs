@@ -20,17 +20,6 @@ public sealed class EmbeddedTranslationCatalogTests
     }
 
     [Fact]
-    public void InterfaceDispatchUsesTheClassImplementation()
-    {
-        ITranslationProvider provider = Catalogs();
-
-        Assert.Equivalent(new[] { "en", "lt" }, provider.GetSupportedCultures());
-        Assert.Contains("Catalog title", provider.GetCatalog("en"));
-        Assert.Null(provider.GetCatalog("fr"));
-        Assert.Equal(2, provider.GetTranslations().Count);
-    }
-
-    [Fact]
     public void HostReceivesTheCatalogThroughTheRegistryContract()
     {
         var consumer = new StubConsumer();
@@ -51,8 +40,6 @@ public sealed class EmbeddedTranslationCatalogTests
 
         public void InitializeTranslationRegistry(ITranslationRegistry registry) =>
             registry.RegisterCatalog(Catalogs);
-
-        public IReadOnlyDictionary<string, string> GetTranslations() => Catalogs.GetTranslations();
     }
 
     private sealed class RecordingRegistry : ITranslationRegistry
@@ -91,17 +78,6 @@ public sealed class EmbeddedTranslationCatalogTests
     public void BlankCultureIsRejected()
     {
         Assert.Throws<ArgumentException>(() => Catalogs().GetCatalog(" "));
-    }
-
-    [Fact]
-    public void TranslationsMatchTheEmbeddedDocuments()
-    {
-        var catalogs = Catalogs();
-        var snapshot = catalogs.GetTranslations();
-
-        Assert.Equivalent(new[] { "en", "lt" }, snapshot.Keys);
-        Assert.Equal(catalogs.GetCatalog("en"), snapshot["en"]);
-        Assert.Equal(catalogs.GetCatalog("lt"), snapshot["lt"]);
     }
 
     [Fact]

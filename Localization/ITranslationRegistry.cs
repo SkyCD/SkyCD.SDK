@@ -1,11 +1,10 @@
 namespace SkyCD.SDK.Localization;
 
-/// <summary>Receives plugin translation catalogs from the host.</summary>
+/// <summary>Lets plugins register translation catalogs with the host.</summary>
 /// <remarks>
-/// The host implements this registry and injects it into every discovered plugin that implements
+/// The host passes this registry to each discovered capability that implements
 /// <see cref="ITranslationRegistryConsumer"/>, scoped to that plugin's namespace. The host resolves
-/// the requested culture, then its parent, then English. Plugins that predate this contract keep
-/// serving <see cref="ITranslationProvider.GetTranslations"/> snapshots instead.
+/// the requested culture, then its parent, then English.
 /// </remarks>
 public interface ITranslationRegistry
 {
