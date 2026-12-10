@@ -26,7 +26,7 @@ public interface IFileFormatService
     string? DefaultExportFormatId { get; }
 
     /// <summary>Gets the installed reader for the specified file name.</summary>
-    IFileFormatPluginCapability GetReader(string fileName);
+    IFileReader GetReader(string fileName);
 
     /// <summary>Gets the installed writer for the specified format ID.</summary>
     IFileFormatWriter GetWriter(string formatId);
