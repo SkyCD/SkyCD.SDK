@@ -14,6 +14,9 @@ public sealed record FileFormatDescriptor(
     bool CanWrite,
     bool SupportsFolder = false)
 {
+    /// <summary>Gets the selection priority. Higher values take precedence.</summary>
+    public int Priority { get; init; }
+
     /// <summary>
     /// Initializes a new instance of the <see cref="FileFormatDescriptor"/> record without folder support.
     /// </summary>
