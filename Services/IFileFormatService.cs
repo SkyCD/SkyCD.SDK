@@ -38,8 +38,4 @@ public interface IFileFormatService
     /// <summary>Writes one part to a new file and returns its size in bytes.</summary>
     Task<long> WriteCatalogPartAsync(string formatId, string fileName, IAsyncEnumerable<CatalogRecord> records,
         string destinationPath, CancellationToken cancellationToken = default);
-
-    /// <summary>Gets the size in bytes that a part would occupy when written in the selected format.</summary>
-    Task<long> MeasureCatalogPartAsync(string formatId, string fileName, IAsyncEnumerable<CatalogRecord> records,
-        CancellationToken cancellationToken = default);
 }
