@@ -14,7 +14,8 @@ public interface ICatalogService
     /// <summary>Gets the location definitions and assignments for the active catalog.</summary>
     ICatalogLocationService Locations { get; }
 
-    /// <summary>Reads a forward-only snapshot of the current catalog.</summary>
+    /// <summary>Captures the current catalog records when called and returns their forward-only stream.</summary>
+    /// <remarks>Changes to the active catalog after this call do not affect the returned records.</remarks>
     IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Atomically replaces the catalog after the input stream has been consumed and validated.</summary>

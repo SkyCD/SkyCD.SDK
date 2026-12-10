@@ -17,7 +17,7 @@ public interface ICatalogFeaturePluginCapability : IPluginCapability
     event EventHandler? DataChanged;
 
     /// <summary>Computes decorations for the given entries in one batch.</summary>
-    IReadOnlyList<EntryDecoration> GetEntryDecorations(IReadOnlyList<CatalogEntry> entries);
+    IReadOnlyList<EntryDecoration> GetEntryDecorations(IReadOnlyList<CatalogRecord> entries);
 
     /// <summary>Gets the details columns this plugin contributes.</summary>
     IReadOnlyList<DetailsColumnContribution> GetDetailsColumns();
@@ -32,12 +32,12 @@ public interface ICatalogFeaturePluginCapability : IPluginCapability
     IReadOnlyList<ToolbarContribution> GetToolbars() => [];
 
     /// <summary>Runs an entry command for a selection. By default only the primary entry is passed.</summary>
-    Task<bool> ExecuteEntryCommandAsync(string commandId, IReadOnlyList<CatalogEntry> entries,
+    Task<bool> ExecuteEntryCommandAsync(string commandId, IReadOnlyList<CatalogRecord> entries,
         CancellationToken cancellationToken = default) =>
         entries.Count == 0 ? Task.FromResult(false) : ExecuteEntryCommandAsync(commandId, entries[0], cancellationToken);
 
     /// <summary>Runs one contributed entry command and returns whether the host should refresh its projection.</summary>
-    Task<bool> ExecuteEntryCommandAsync(string commandId, CatalogEntry entry, CancellationToken cancellationToken = default);
+    Task<bool> ExecuteEntryCommandAsync(string commandId, CatalogRecord entry, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Raised when the plugin wants the host to open the entry's Properties dialog on one of its tabs.
@@ -53,5 +53,5 @@ public interface ICatalogFeaturePluginCapability : IPluginCapability
     /// Gets the optional tabs this plugin embeds in the host's Properties dialog for the given entry.
     /// Return an empty list when the entry cannot host the plugin's surface.
     /// </summary>
-    IReadOnlyList<EntryDetailsTabContribution> GetEntryDetailsTabs(CatalogEntry entry) => [];
+    IReadOnlyList<EntryDetailsTabContribution> GetEntryDetailsTabs(CatalogRecord entry) => [];
 }
