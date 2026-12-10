@@ -1,6 +1,6 @@
 namespace SkyCD.SDK.Capabilities.Properties;
 
-/// <summary>Stable keys for properties shared between catalog and metadata capabilities.</summary>
+/// <summary>Stable keys for properties shared by catalog metadata readers and writers.</summary>
 public static class KnownPropertyKeys
 {
     /// <summary>A catalog comment.</summary>
@@ -14,16 +14,4 @@ public static class KnownPropertyKeys
 
     /// <summary>Catalog tags stored as delimited text.</summary>
     public const string Tags = "skycd.tags";
-
-    /// <summary>The identifier of a catalog location assignment.</summary>
-    public const string LocationId = "LocationId";
-
-    /// <summary>A physical location imported from a source format.</summary>
-    public const string PhysicalLocation = "PhysicalLocation";
-
-    /// <summary>A storage location imported from a ZDC catalog.</summary>
-    public const string ZdcStorageLocation = "ZdcStorageLocation";
-
-    /// <summary>The location name stored in SkyCD interchange records.</summary>
-    public const string LocationName = "skycd.location_name";
 }
