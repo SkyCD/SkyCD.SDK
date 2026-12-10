@@ -42,6 +42,8 @@ public sealed class SettingsStorageContractTests
     {
         private readonly Dictionary<string, InMemoryCollection> collections = new(StringComparer.Ordinal);
 
+        public IPluginCollection? OpenCatalogCollection(string name) => null;
+
         public IPluginTemporaryCollection CreateTemporaryCollection(string name) => new InMemoryCollection(name);
 
         public IPluginCollection OpenCollection(string name) =>
