@@ -44,4 +44,11 @@ public sealed class SourceContractTests
     [InlineData("SkyCD.SDK.Capabilities.Catalog.ICatalogSaveHostConsumer")]
     public void RetiredCatalogSaveContractsAreAbsent(string name) =>
         Assert.Null(typeof(IFileFormatService).Assembly.GetType(name));
+
+    [Theory]
+    [InlineData("SkyCD.SDK.Capabilities.Catalog.ICatalogFileWriter")]
+    [InlineData("SkyCD.SDK.Capabilities.Catalog.CatalogExportPart")]
+    [InlineData("SkyCD.SDK.Capabilities.Catalog.CatalogExportPublication")]
+    public void ExportDoesNotExposeIntermediateContracts(string name) =>
+        Assert.Null(typeof(IFileFormatService).Assembly.GetType(name));
 }
