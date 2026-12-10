@@ -23,6 +23,11 @@ public sealed class SourceContractTests
     [InlineData("SkyCD.SDK.Capabilities.Sources.SourceDetectorDescriptor")]
     [InlineData("SkyCD.SDK.Capabilities.Sources.SourceDetectorParameter")]
     [InlineData("SkyCD.SDK.Capabilities.Sources.SourceFile")]
+    [InlineData("SkyCD.SDK.Capabilities.Accounts.IAccountConnector")]
+    [InlineData("SkyCD.SDK.Capabilities.Accounts.IAccountSession")]
+    [InlineData("SkyCD.SDK.Capabilities.Accounts.AccountConnectionResult")]
+    [InlineData("SkyCD.SDK.Capabilities.Accounts.AccountSessionStatus")]
+    [InlineData("SkyCD.SDK.Capabilities.Accounts.AccountOwnedProduct")]
     public void RetiredSourceContractsAreAbsent(string name) =>
         Assert.Null(typeof(ICatalogService).Assembly.GetType(name));
 }
