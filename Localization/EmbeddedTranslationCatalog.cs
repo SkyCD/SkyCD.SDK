@@ -16,7 +16,7 @@ namespace SkyCD.SDK.Localization;
 /// it ships several domains from shared <c>&lt;culture&gt;-&lt;group&gt;.yaml</c> documents and keeps
 /// its own loader.) A plain <c>en.yaml</c> name keeps the file a neutral main-assembly resource instead
 /// of a satellite assembly. Unknown or unparseable cultures return null so the host falls back to
-/// English, matching the per-culture contract on <see cref="ITranslationProvider"/>.
+/// English.
 /// </para>
 /// <para>
 /// The host still owns namespacing and YAML parsing: this loader only reads the plugin's own embedded
@@ -28,7 +28,7 @@ namespace SkyCD.SDK.Localization;
 /// always talks to this implementation directly.
 /// </para>
 /// </remarks>
-public sealed class EmbeddedTranslationCatalog : ITranslationProvider
+public sealed class EmbeddedTranslationCatalog
 {
     private readonly Assembly assembly;
     private readonly string resourcePrefix;
@@ -90,18 +90,5 @@ public sealed class EmbeddedTranslationCatalog : ITranslationProvider
 
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
-    }
-
-    /// <summary>Returns culture names mapped to their embedded YAML documents.</summary>
-    public IReadOnlyDictionary<string, string> GetTranslations()
-    {
-        var catalogs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var culture in GetSupportedCultures())
-        {
-            catalogs[culture] = GetCatalog(culture)
-                ?? throw new EmbeddedTranslationCatalogException($"embedded catalog '{culture}' is missing");
-        }
-
-        return catalogs;
     }
 }
