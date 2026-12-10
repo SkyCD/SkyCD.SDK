@@ -127,19 +127,4 @@ public static partial class KnownPropertyKeys
 
     /// <summary>The total number of discs reported by the source.</summary>
     public const string DiscCount = "DiscCount";
-
-    /// <summary>The MusicBrainz recording identifier.</summary>
-    public const string MusicBrainzRecordingId = "MusicBrainzRecordingId";
-
-    /// <summary>The MusicBrainz disc identifier.</summary>
-    public const string MusicBrainzDiscId = "MusicBrainzDiscId";
-
-    /// <summary>The CDDB disc identifier.</summary>
-    public const string CddbDiscId = "CddbDiscId";
-
-    /// <summary>The IMDb title identifier.</summary>
-    public const string ImdbId = "ImdbId";
-
-    /// <summary>The AniDB title identifier.</summary>
-    public const string AniDbId = "AniDbId";
 }
