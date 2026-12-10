@@ -36,6 +36,7 @@ public interface ICatalogExportSnapshot
     /// <summary>Serializes and publishes the specified parts in order, without replacing existing files.</summary>
     /// <remarks>
     /// The host controls staging and any elevation prompt. Only files encoded from the snapshot may be published.
+    /// If cancellation occurs after publication begins, the result reports the files already published.
     /// </remarks>
     Task<CatalogExportPublication> PublishAsync(string formatId, IReadOnlyList<CatalogExportPart> parts,
         string destinationDirectory, CancellationToken cancellationToken = default);
