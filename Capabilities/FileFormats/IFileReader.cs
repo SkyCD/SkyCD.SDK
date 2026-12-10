@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Text.Json;
 using System.Threading;
 using SkyCD.SDK.Capabilities.Catalog;
 
@@ -12,13 +10,11 @@ public interface IFileReader : IPluginCapability
     /// <summary>Gets the supported input format.</summary>
     FileFormatDescriptor SupportedFormat { get; }
 
-    /// <summary>Reads records in encounter order in a single pass.</summary>
-    /// <param name="sourcePath">The file or directory to read.</param>
-    /// <param name="readMetadata">
-    /// Optional receiver for named catalog-wide metadata encountered during enumeration.
-    /// The reader must supply values that remain valid after enumeration advances.
-    /// </param>
-    /// <param name="cancellationToken">Cancels the read.</param>
-    IAsyncEnumerable<CatalogRecord> ReadAsync(string sourcePath, Action<string, JsonElement>? readMetadata = null,
-        CancellationToken cancellationToken = default);
+    /// <summary>Returns a forward-only record stream and catalog-wide metadata from the same read.</summary>
+    /// <remarks>
+    /// Consume the record stream before accessing the metadata. The metadata is empty for formats that
+    /// do not carry catalog-wide data. Metadata values remain valid after the read finishes.
+    /// </remarks>
+    (IAsyncEnumerable<CatalogRecord> Records, IReadOnlyDictionary<string, object?> Metadata)
+        ReadAsync(string sourcePath, CancellationToken cancellationToken = default);
 }
