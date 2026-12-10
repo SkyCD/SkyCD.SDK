@@ -9,6 +9,6 @@ namespace SkyCD.SDK.Capabilities.FileFormats;
 /// Catalog-wide values available after consuming <paramref name="Records"/>. Values remain valid after
 /// the read finishes. Formats without catalog-wide data return an empty dictionary.
 /// </param>
-public sealed record CatalogFileReadResult(
+public sealed record FileReadResult(
     IAsyncEnumerable<CatalogRecord> Records,
     IReadOnlyDictionary<string, object?> Metadata);

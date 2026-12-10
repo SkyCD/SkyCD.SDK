@@ -9,5 +9,5 @@ public interface IFileReader : IPluginCapability
     FileFormatDescriptor SupportedFormat { get; }
 
     /// <summary>Returns the records and catalog-wide metadata from a single read.</summary>
-    CatalogFileReadResult ReadAsync(string sourcePath, CancellationToken cancellationToken = default);
+    FileReadResult ReadAsync(string sourcePath, CancellationToken cancellationToken = default);
 }
