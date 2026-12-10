@@ -49,6 +49,10 @@ public sealed class SourceContractTests
     [InlineData("SkyCD.SDK.Capabilities.Catalog.ICatalogFileWriter")]
     [InlineData("SkyCD.SDK.Capabilities.Catalog.CatalogExportPart")]
     [InlineData("SkyCD.SDK.Capabilities.Catalog.CatalogExportPublication")]
+    [InlineData("SkyCD.SDK.Capabilities.FileFormats.CatalogFileItem")]
+    [InlineData("SkyCD.SDK.Capabilities.FileFormats.CatalogFileSection")]
+    [InlineData("SkyCD.SDK.Capabilities.FileFormats.CatalogFileWriteRequest")]
+    [InlineData("SkyCD.SDK.Capabilities.FileFormats.IDataLossAwareFileFormatCapability")]
     public void ExportDoesNotExposeIntermediateContracts(string name) =>
         Assert.Null(typeof(IFileFormatService).Assembly.GetType(name));
 }
