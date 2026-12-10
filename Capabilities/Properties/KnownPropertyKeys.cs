@@ -78,8 +78,11 @@ public static class KnownPropertyKeys
     /// <summary>The metadata schema field used by MIME detection providers.</summary>
     public const string DetectedMimeType = "MimeType";
 
-    /// <summary>A preview artifact, such as a cover image or thumbnail.</summary>
-    public const string Preview = "skycd.preview";
+    /// <summary>The cover artwork or poster for an item.</summary>
+    public const string CoverImage = "skycd.cover_image";
+
+    /// <summary>A thumbnail derived from the item contents.</summary>
+    public const string Thumbnail = "skycd.thumbnail";
 
     /// <summary>A display name the catalog may use in place of the file name.</summary>
     public const string PreferredName = "skycd.preferred_name";

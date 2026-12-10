@@ -10,7 +10,4 @@ public static class MetadataPropertyNames
 
     /// <summary>Catalog tags represented as text separated by commas or semicolons.</summary>
     public const string Tags = KnownPropertyKeys.Tags;
-
-    /// <summary>An image the catalog may display as a preview.</summary>
-    public const string Preview = KnownPropertyKeys.Preview;
 }

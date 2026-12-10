@@ -1,4 +1,5 @@
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Capabilities.Properties;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;
@@ -6,10 +7,10 @@ namespace SkyCD.SDK.Tests;
 public sealed class MediaMetadataImageTests
 {
     [Fact]
-    public async Task GathererWritesNumbersAndPreviewImagesToTheSameProperties()
+    public async Task GathererWritesCoverAndThumbnailIndependently()
     {
         IMetadataGatherer gatherer = new ImageGatherer();
-        var properties = new Dictionary<string, object> { ["ContentType"] = "image/png", ["Length"] = 4L };
+        var properties = new Dictionary<string, object> { [KnownPropertyKeys.MimeType] = "image/png", ["Length"] = 4L };
         var target = MetadataTarget.Text("example.png");
         var input = new MetadataGatheringInput { FileName = "example.png" };
 
@@ -19,7 +20,8 @@ public sealed class MediaMetadataImageTests
 
         Assert.True(result.Succeeded);
         Assert.Equal(1920L, Assert.IsType<long>(properties["width"]));
-        Assert.Equal("image/png", Assert.IsType<MediaPreviewArtifact>(properties[MetadataPropertyNames.Preview]).ContentType);
+        Assert.Equal("image/jpeg", Assert.IsType<MediaPreviewArtifact>(properties[KnownPropertyKeys.CoverImage]).ContentType);
+        Assert.Equal("image/png", Assert.IsType<MediaPreviewArtifact>(properties[KnownPropertyKeys.Thumbnail]).ContentType);
     }
 
     private sealed class ImageGatherer : IMetadataGatherer
@@ -29,14 +31,15 @@ public sealed class MediaMetadataImageTests
 
         public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
             IDictionary<string, object> properties) =>
-            properties.TryGetValue("ContentType", out var contentType) && contentType is "image/png" &&
+            properties.TryGetValue(KnownPropertyKeys.MimeType, out var contentType) && contentType is "image/png" &&
             properties.TryGetValue("Length", out var length) && length is long and > 0L;
 
         public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
             CancellationToken cancellationToken)
         {
             properties["width"] = 1920L;
-            properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact("image/png", new byte[] { 137, 80, 78, 71 });
+            properties[KnownPropertyKeys.CoverImage] = new MediaPreviewArtifact("image/jpeg", new byte[] { 255, 216, 255 });
+            properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact("image/png", new byte[] { 137, 80, 78, 71 });
             return Task.FromResult(MetadataGatheringResult.Success(SourceId));
         }
     }
