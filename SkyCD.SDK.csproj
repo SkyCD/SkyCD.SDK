@@ -4,7 +4,7 @@
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <Version>3.0.0-alpha.57</Version>
+        <Version>3.0.0-alpha.58</Version>
         <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
         <!-- The single, versioned plugin-authoring surface third-party authors reference (#1014). -->
         <IsPackable>true</IsPackable>

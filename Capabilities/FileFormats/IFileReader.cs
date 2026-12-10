@@ -1,14 +1,13 @@
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace SkyCD.SDK.Capabilities.FileFormats;
 
-/// <summary>Reads the file selected by the file-format service.</summary>
-public interface IFileReader
+/// <summary>Decodes a catalog file or directory into catalog records.</summary>
+public interface IFileReader : IPluginCapability
 {
-    /// <summary>Gets the detected file format.</summary>
+    /// <summary>Gets the supported input format.</summary>
     FileFormatDescriptor SupportedFormat { get; }
 
-    /// <summary>Reads the selected file.</summary>
-    Task<FileFormatReadResult> ReadAsync(CancellationToken cancellationToken = default);
+    /// <summary>Returns the records and catalog-wide metadata from a single read.</summary>
+    FileReadResult ReadAsync(string sourcePath, CancellationToken cancellationToken = default);
 }

@@ -40,9 +40,19 @@ public sealed class SourceContractTests
         Assert.Null(typeof(ICatalogService).Assembly.GetType(name));
 
     [Theory]
+    [InlineData("SkyCD.SDK.Capabilities.Catalog.ICatalogSaveHostApi")]
+    [InlineData("SkyCD.SDK.Capabilities.Catalog.ICatalogSaveHostConsumer")]
+    public void RetiredCatalogSaveContractsAreAbsent(string name) =>
+        Assert.Null(typeof(IFileFormatService).Assembly.GetType(name));
+
+    [Theory]
     [InlineData("SkyCD.SDK.Capabilities.Catalog.ICatalogFileWriter")]
     [InlineData("SkyCD.SDK.Capabilities.Catalog.CatalogExportPart")]
     [InlineData("SkyCD.SDK.Capabilities.Catalog.CatalogExportPublication")]
+    [InlineData("SkyCD.SDK.Capabilities.FileFormats.CatalogFileItem")]
+    [InlineData("SkyCD.SDK.Capabilities.FileFormats.CatalogFileSection")]
+    [InlineData("SkyCD.SDK.Capabilities.FileFormats.CatalogFileWriteRequest")]
+    [InlineData("SkyCD.SDK.Capabilities.FileFormats.IDataLossAwareFileFormatCapability")]
     public void ExportDoesNotExposeIntermediateContracts(string name) =>
         Assert.Null(typeof(IFileFormatService).Assembly.GetType(name));
 }
