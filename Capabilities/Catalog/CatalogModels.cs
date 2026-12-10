@@ -36,19 +36,6 @@ public sealed record CatalogEntry(
     long Size,
     IReadOnlyDictionary<string, string> Properties);
 
-/// <summary>Kind of catalog transition reported to a lifecycle-aware capability.</summary>
-public enum CatalogLifecycle
-{
-    /// <summary>A catalog was opened and is now the active one.</summary>
-    Opened,
-
-    /// <summary>The active catalog was closed and no catalog remains open.</summary>
-    Closed,
-
-    /// <summary>The active catalog's contents or identity changed.</summary>
-    Changed
-}
-
 /// <summary>
 /// A per-entry visual decoration contributed by a feature plugin at projection time. The host renders
 /// these on browser and tree entries without knowing what produced them.
