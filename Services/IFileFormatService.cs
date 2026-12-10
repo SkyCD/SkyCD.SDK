@@ -14,11 +14,17 @@ namespace SkyCD.SDK.Services;
 /// </remarks>
 public interface IFileFormatService
 {
-    /// <summary>Gets output formats whose files SkyCD can reopen as catalogs.</summary>
-    IReadOnlyList<FileFormatDescriptor> GetRewritableFormats(IReadOnlyList<CatalogRecord> records);
+    /// <summary>Gets the formats that support reading.</summary>
+    IReadOnlyList<FileFormatDescriptor> ReadableFormats { get; }
+
+    /// <summary>Gets the formats that support writing, including export-only formats.</summary>
+    IReadOnlyList<FileFormatDescriptor> WritableFormats { get; }
+
+    /// <summary>Gets the formats intended only for exporting.</summary>
+    IReadOnlyList<FileFormatDescriptor> ExportOnlyFormats { get; }
 
     /// <summary>Gets the default output format for the source file name, if any.</summary>
-    string? GetDefaultFormatId(IReadOnlyList<CatalogRecord> records, string? sourceFileName);
+    string? GetDefaultFormatId(string? sourceFileName);
 
     /// <summary>Assesses the combined data loss for the specified output parts.</summary>
     IReadOnlyList<FileFormatDataLossItem> AssessDataLoss(string formatId,
