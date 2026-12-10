@@ -42,6 +42,9 @@ public sealed class PropertiesCollection(bool collecting)
                 KnownPropertyKeys.Description => LongerText(previous, value, int.MaxValue),
                 KnownPropertyKeys.Tags => MergeTags(previous, value),
                 KnownPropertyKeys.Rating => ReadRating(previous) ?? ReadRating(value),
+                KnownPropertyKeys.MimeType => value is string mimeType && !string.IsNullOrWhiteSpace(mimeType)
+                    ? mimeType
+                    : previous,
                 _ => CollectValue(previous, value)
             };
 

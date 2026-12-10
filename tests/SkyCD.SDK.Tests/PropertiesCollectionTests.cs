@@ -32,6 +32,20 @@ public sealed class PropertiesCollectionTests
     }
 
     [Fact]
+    public void CollectingWritesCanReplaceMimeTypeWithAShorterValue()
+    {
+        var properties = new PropertiesCollection(collecting: true)
+        {
+            [KnownPropertyKeys.MimeType] = "application/octet-stream"
+        };
+
+        properties[KnownPropertyKeys.MimeType] = "video/mp4";
+        properties[KnownPropertyKeys.MimeType] = " ";
+
+        Assert.Equal("video/mp4", properties[KnownPropertyKeys.MimeType]);
+    }
+
+    [Fact]
     public void EditingWritesAndJsonRoundTripPreserveExplicitNull()
     {
         var properties = new PropertiesCollection
