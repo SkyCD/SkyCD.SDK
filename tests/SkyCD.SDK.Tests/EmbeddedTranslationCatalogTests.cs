@@ -32,6 +32,15 @@ public sealed class EmbeddedTranslationCatalogTests
         Assert.Null(catalog.GetCatalog("fr"));
     }
 
+    [Fact]
+    public void RegistryProvidesScopedLookupOperations()
+    {
+        ITranslationRegistry registry = new RecordingRegistry();
+
+        Assert.Equal("dialog.title", registry.Get("dialog.title"));
+        Assert.Equal("dialog.title", registry.Format("dialog.title", 1));
+    }
+
     private sealed class StubCapability
     {
         private static readonly EmbeddedTranslationCatalog Catalogs =
