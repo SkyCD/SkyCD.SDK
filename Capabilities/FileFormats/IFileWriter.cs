@@ -6,7 +6,7 @@ using SkyCD.SDK.Capabilities.Catalog;
 namespace SkyCD.SDK.Capabilities.FileFormats;
 
 /// <summary>Writes parts of a catalog snapshot in a selected file format.</summary>
-public interface IFileFormatWriter
+public interface IFileWriter
 {
     /// <summary>Gets the selected output format.</summary>
     FileFormatDescriptor SupportedFormat { get; }

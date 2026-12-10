@@ -29,5 +29,5 @@ public interface IFileFormatService
     IFileReader GetReader(string fileName);
 
     /// <summary>Gets the installed writer for the specified format ID.</summary>
-    IFileFormatWriter GetWriter(string formatId);
+    IFileWriter GetWriter(string formatId);
 }
