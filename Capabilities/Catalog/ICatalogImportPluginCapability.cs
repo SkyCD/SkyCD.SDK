@@ -22,6 +22,6 @@ public interface ICatalogImportPluginCapability : IPluginCapability
     /// <param name="cancellationToken">Cancels the pass; the host still isolates and bounds each plugin.</param>
     /// <returns>The import outcome, or null when the plugin had nothing to do.</returns>
     Task<ImportOutcome?> OnEntriesImportedAsync(
-        IReadOnlyList<CatalogEntry> entries,
+        IReadOnlyList<CatalogRecord> entries,
         CancellationToken cancellationToken = default);
 }
