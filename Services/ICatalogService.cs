@@ -14,6 +14,9 @@ public interface ICatalogService
     /// <summary>Reads a forward-only snapshot of the current catalog.</summary>
     IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>Captures the open catalog for reading and export, or returns null when none is open.</summary>
+    ValueTask<ICatalogExportSnapshot?> OpenExportSnapshotAsync(CancellationToken cancellationToken = default);
+
     /// <summary>Atomically replaces the catalog after the input stream has been consumed and validated.</summary>
     /// <remarks>Only the host's catalog load workflow can replace the catalog.</remarks>
     Task ReplaceDocumentsAsync(IAsyncEnumerable<CatalogRecord> documents,
