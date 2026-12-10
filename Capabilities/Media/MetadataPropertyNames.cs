@@ -1,3 +1,5 @@
+using SkyCD.SDK.Capabilities.Properties;
+
 namespace SkyCD.SDK.Capabilities.Media;
 
 /// <summary>Property names that identify values with catalog behavior.</summary>
@@ -7,7 +9,7 @@ public static class MetadataPropertyNames
     public const string PreferredName = "skycd.preferred_name";
 
     /// <summary>Catalog tags represented as text separated by commas or semicolons.</summary>
-    public const string Tags = "skycd.tags";
+    public const string Tags = KnownPropertyKeys.Tags;
 
     /// <summary>An image the catalog may display as a preview.</summary>
     public const string Preview = "skycd.preview";
