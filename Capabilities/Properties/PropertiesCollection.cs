@@ -36,17 +36,7 @@ public sealed class PropertiesCollection(bool collecting)
             }
 
             values.TryGetValue(key, out var previous);
-            var candidate = key switch
-            {
-                KnownPropertyKeys.Comment => LongerText(previous, value, MaxCommentLength),
-                KnownPropertyKeys.Description => LongerText(previous, value, int.MaxValue),
-                KnownPropertyKeys.Tags => MergeTags(previous, value),
-                KnownPropertyKeys.Rating => ReadRating(previous) ?? ReadRating(value),
-                KnownPropertyKeys.MimeType => value is string mimeType && !string.IsNullOrWhiteSpace(mimeType)
-                    ? mimeType
-                    : previous,
-                _ => CollectValue(previous, value)
-            };
+            var candidate = CollectPropertyValue(key, previous, value);
 
             if (candidate is not null)
             {
@@ -109,6 +99,18 @@ public sealed class PropertiesCollection(bool collecting)
 
     bool ICollection<KeyValuePair<string, object?>>.Remove(KeyValuePair<string, object?> item) =>
         ((ICollection<KeyValuePair<string, object?>>)values).Remove(item);
+
+    private static object? CollectPropertyValue(string key, object? previous, object? value) => key switch
+    {
+        KnownPropertyKeys.Comment => LongerText(previous, value, MaxCommentLength),
+        KnownPropertyKeys.Description => LongerText(previous, value, int.MaxValue),
+        KnownPropertyKeys.Tags => MergeTags(previous, value),
+        KnownPropertyKeys.Rating => ReadRating(previous) ?? ReadRating(value),
+        KnownPropertyKeys.MimeType => value is string mimeType && !string.IsNullOrWhiteSpace(mimeType)
+            ? mimeType
+            : previous,
+        _ => CollectValue(previous, value)
+    };
 
     private static object? CollectValue(object? previous, object? value) => value switch
     {
