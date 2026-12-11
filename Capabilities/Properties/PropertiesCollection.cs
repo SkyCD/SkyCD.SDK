@@ -7,7 +7,19 @@ namespace SkyCD.SDK.Capabilities.Properties;
 /// <summary>A mutable property bag for ordinary edits.</summary>
 public sealed class PropertiesCollection : IPropertiesCollection
 {
-    private readonly Dictionary<string, object?> values = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, object?> values;
+
+    /// <summary>Creates a collection with ordinal property keys.</summary>
+    public PropertiesCollection() : this(StringComparer.Ordinal)
+    {
+    }
+
+    /// <summary>Creates a collection using the supplied property key comparer.</summary>
+    public PropertiesCollection(IEqualityComparer<string> comparer)
+    {
+        ArgumentNullException.ThrowIfNull(comparer);
+        values = new Dictionary<string, object?>(comparer);
+    }
 
     /// <inheritdoc cref="IDictionary{TKey,TValue}.this"/>
     public object? this[string key]
