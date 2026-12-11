@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text.Json.Serialization;
 
 namespace SkyCD.SDK.Capabilities.Catalog;
 
@@ -38,7 +37,6 @@ public sealed record CatalogRecord(string Id, string Name, CatalogRecordKind Kin
     public string? SourceFilePath { get; init; }
 
     /// <summary>The persisted metadata and configuration values available to this operation.</summary>
-    [JsonConverter(typeof(CatalogRecordPropertiesJsonConverter))]
     public IReadOnlyDictionary<string, object?> Properties { get; init; } =
         System.Collections.ObjectModel.ReadOnlyDictionary<string, object?>.Empty;
 }
