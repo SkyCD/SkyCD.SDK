@@ -31,30 +31,6 @@ public interface IMetadataGatherer : IPluginCapability
     /// <summary>Whether this gatherer runs only on explicit metadata requests.</summary>
     bool IsOptIn => false;
 
-    /// <summary>Stable identity for the gatherer's cached metadata.</summary>
-    string OutputSchemaId => SourceId;
-
-    /// <summary>Positive version of the gatherer's cached metadata.</summary>
-    int OutputSchemaVersion => 1;
-
-    /// <summary>Output property keys in display order.</summary>
-    IReadOnlyList<string> OutputPropertyKeys => [];
-
-    /// <summary>Optional unit symbols for declared output properties.</summary>
-    IReadOnlyDictionary<string, string>? OutputUnits => null;
-
-    /// <summary>Stable identity for cached metadata for the root's numbered parts, when supported.</summary>
-    string? PartSchemaId => null;
-
-    /// <summary>Positive version of the metadata for the root's numbered parts.</summary>
-    int PartSchemaVersion => 1;
-
-    /// <summary>Declared output keys for the root's numbered parts in display order.</summary>
-    IReadOnlyList<string> PartPropertyKeys => [];
-
-    /// <summary>Optional unit symbols for declared properties of the root's numbered parts.</summary>
-    IReadOnlyDictionary<string, string>? PartUnits => null;
-
     /// <summary>Quickly checks whether the gatherer accepts the target and the supplied input facts.</summary>
     /// <remarks>
     /// Read facts already available on the target, input, or <paramref name="properties"/> without modifying them.
@@ -67,7 +43,7 @@ public interface IMetadataGatherer : IPluginCapability
 
     /// <summary>Publishes metadata in the supplied properties for this item and for later gatherers.</summary>
     /// <remarks>
-    /// For declared schema fields, use the field key. The host infers the type from the value:
+    /// The host infers the type from the value:
     /// string, long, double, bool, DateTimeOffset, or MediaPreviewArtifact. Use
     /// <see cref="MetadataPropertyNames"/> for fields with defined catalog behavior.
     /// Throw an exception if gathering fails. Return <see cref="MetadataGatheringResult.Skip"/>

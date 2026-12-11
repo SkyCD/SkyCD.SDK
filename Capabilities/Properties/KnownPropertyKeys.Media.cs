@@ -17,7 +17,7 @@ public static partial class KnownPropertyKeys
     /// <summary>The media duration in seconds.</summary>
     public const string Duration = "duration";
 
-    /// <summary>The media bitrate in kilobits per second.</summary>
+    /// <summary>Bit rate in bits per second.</summary>
     public const string Bitrate = "bitrate";
 
     /// <summary>The number of bits per sample or channel, according to the media schema.</summary>

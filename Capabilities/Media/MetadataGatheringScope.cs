@@ -16,5 +16,8 @@ public enum MetadataGatheringScope
     Target = 4,
 
     /// <summary>Contribution of extra sources for indexing.</summary>
-    Index = 8
+    Index = 8,
+
+    /// <summary>Refines a generic file MIME type before other gatherers run.</summary>
+    MimeDetection = 16
 }
