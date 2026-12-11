@@ -1,5 +1,9 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using SkyCD.SDK.Capabilities.Properties;
 using SkyCD.SDK.Capabilities.Indexing;
 using SkyCD.SDK.Internal.IO;
 
@@ -45,6 +49,28 @@ public class MetadataGatheringInput : IDisposable
     /// <summary>Opens the host-owned read-only file stream when first requested.</summary>
     /// <exception cref="MetadataInputStreamUnavailableException">The input supplies no file stream.</exception>
     protected virtual Stream OpenStream() => throw new MetadataInputStreamUnavailableException();
+
+    /// <summary>The file, URL, or other target supplied to the gatherer.</summary>
+    public MetadataTarget? Target { get; init; }
+
+    /// <summary>The facts available before this gatherer runs.</summary>
+    public IReadOnlyDictionary<string, object> Properties { get; init; } =
+        new ReadOnlyDictionary<string, object>(new Dictionary<string, object>());
+
+    /// <summary>The request when gathering metadata for an online lookup.</summary>
+    public OnlineMetadataRequest? OnlineLookup { get; init; }
+
+    /// <summary>Checks the supplied file name and MIME type against a gatherer's own format rules.</summary>
+    public bool MatchesFile(IEnumerable<string> extensions, IEnumerable<string> contentTypes)
+    {
+        if (FileName is null || OnlineLookup is not null) return false;
+
+        return extensions.Contains("*", StringComparer.Ordinal) ||
+            contentTypes.Contains("*", StringComparer.Ordinal) ||
+            extensions.Contains(Path.GetExtension(FileName), StringComparer.OrdinalIgnoreCase) ||
+            (Properties.TryGetValue(KnownPropertyKeys.MimeType, out var type) && type is string mimeType &&
+             contentTypes.Contains(mimeType, StringComparer.OrdinalIgnoreCase));
+    }
 
     /// <summary>The file name supplied by the host, or null for a non-file invocation.</summary>
     public string? FileName { get; init; }

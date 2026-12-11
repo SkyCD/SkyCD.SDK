@@ -12,9 +12,9 @@ public sealed class MediaMetadataImageTests
         IMetadataGatherer gatherer = new ImageGatherer();
         var properties = new Dictionary<string, object> { [KnownPropertyKeys.MimeType] = "image/png", ["Length"] = 4L };
         var target = MetadataTarget.Text("example.png");
-        var input = new MetadataGatheringInput { FileName = "example.png" };
+        var input = new MetadataGatheringInput { FileName = "example.png", Target = target, Properties = properties };
 
-        Assert.True(gatherer.IsSupported(target, input, properties));
+        Assert.True(gatherer.IsSupported(input));
 
         var result = await gatherer.GatherAsync(target, properties, input, CancellationToken.None);
 
@@ -29,10 +29,9 @@ public sealed class MediaMetadataImageTests
         public string SourceId => "image";
         public string DisplayName => "Image";
 
-        public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-            IDictionary<string, object> properties) =>
-            properties.TryGetValue(KnownPropertyKeys.MimeType, out var contentType) && contentType is "image/png" &&
-            properties.TryGetValue("Length", out var length) && length is long and > 0L;
+        public bool IsSupported(MetadataGatheringInput input) =>
+            input.Properties.TryGetValue(KnownPropertyKeys.MimeType, out var contentType) && contentType is "image/png" &&
+            input.Properties.TryGetValue("Length", out var length) && length is long and > 0L;
 
         public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
             CancellationToken cancellationToken)

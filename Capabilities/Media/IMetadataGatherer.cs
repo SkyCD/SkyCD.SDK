@@ -16,15 +16,6 @@ public interface IMetadataGatherer : IPluginCapability
     /// <summary>Optional domains the gatherer recognizes when an entry includes a URL.</summary>
     IReadOnlyList<string> KnownHosts => [];
 
-    /// <summary>The operations that can schedule this gatherer.</summary>
-    MetadataGatheringScope Scopes => MetadataGatheringScope.Lookup;
-
-    /// <summary>Supported file extensions, including the leading dot. A wildcard matches any extension.</summary>
-    IReadOnlyList<string> SupportedExtensions => [];
-
-    /// <summary>Supported file MIME types. A wildcard matches any MIME type.</summary>
-    IReadOnlyList<string> SupportedContentTypes => [];
-
     /// <summary>Descending selection priority.</summary>
     int GatheringPriority => 0;
 
@@ -33,13 +24,11 @@ public interface IMetadataGatherer : IPluginCapability
 
     /// <summary>Quickly checks whether the gatherer accepts the target and the supplied input facts.</summary>
     /// <remarks>
-    /// Read facts already available on the target, input, or <paramref name="properties"/> without modifying them.
+    /// Read facts already available on <paramref name="input"/> without modifying them.
     /// The host supplies the file MIME type under <c>mimetype</c> and the known byte length as a <see cref="long"/>
     /// in <c>Length</c>. Perform I/O during gathering.
     /// </remarks>
-    bool IsSupported(MetadataTarget target, MetadataGatheringInput input, IDictionary<string, object> properties) =>
-        input.MediaRoot is not null ? Scopes.HasFlag(MetadataGatheringScope.Target) :
-        input.FileName is null || target.Kind == MetadataTargetKind.FilePath;
+    bool IsSupported(MetadataGatheringInput input) => input.OnlineLookup is not null;
 
     /// <summary>Publishes metadata in the supplied properties for this item and for later gatherers.</summary>
     /// <remarks>
