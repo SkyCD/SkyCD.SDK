@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,7 +15,11 @@ public sealed record IndexWorkItem(
     string Name,
     long SizeBytes,
     Func<CancellationToken, Task<Stream>> OpenSource,
-    DateTimeOffset? ModifiedUtc = null);
+    DateTimeOffset? ModifiedUtc = null)
+{
+    /// <summary>Properties already known about the contributed item.</summary>
+    public IReadOnlyDictionary<string, object> Properties { get; init; } = ReadOnlyDictionary<string, object>.Empty;
+}
 
 /// <summary>
 /// The extra sources one provider contributes for a single input. Disposing the set releases every file

@@ -51,20 +51,3 @@ public enum MediaTargetKind
 public sealed record MediaTarget(MediaTargetKind Kind, string? Location = null, string? Name = null,
     IReadOnlyDictionary<string, string?>? Facts = null,
     IReadOnlyDictionary<string, string?>? Settings = null);
-
-/// <summary>
-/// Selection order and the virtual item extension a capability publishes. <paramref name="PrimaryExtension"/>,
-/// without a leading dot, lets the host show the item format a medium produces (the <c>cda</c> track entries of
-/// an audio CD); media capabilities have no file-format descriptor, so this is shown with the plugin details.
-/// </summary>
-public sealed record MediaTargetDescriptor(int Priority = 0, string? PrimaryExtension = null);
-
-/// <summary>One numbered child of a medium, such as an audio track, with its own properties.</summary>
-public sealed record MediaTargetPart(int Number, IReadOnlyDictionary<string, object> Properties);
-
-/// <summary>
-/// Describes the schema for a medium and its optional numbered children. The gatherer writes the medium's
-/// properties to the dictionary supplied to the gathering call. Each child carries its own dictionary.
-/// </summary>
-public sealed record MediaTargetCapture(MediaMetadataSchema Schema, MediaMetadataSchema? PartSchema = null,
-    IReadOnlyList<MediaTargetPart>? Parts = null);

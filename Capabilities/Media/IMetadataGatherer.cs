@@ -16,32 +16,23 @@ public interface IMetadataGatherer : IPluginCapability
     /// <summary>Optional domains the gatherer recognizes when an entry includes a URL.</summary>
     IReadOnlyList<string> KnownHosts => [];
 
-    /// <summary>The operations that can schedule this gatherer.</summary>
-    MetadataGatheringScope Scopes => MetadataGatheringScope.Lookup;
+    /// <summary>Descending selection priority.</summary>
+    int GatheringPriority => 0;
 
-    /// <summary>Supported file types and typed output schema, when this gatherer participates in file scans.</summary>
-    MediaDescriptor? FileDescriptor => null;
-
-    /// <summary>Settings for capturing a media root, when this gatherer participates in root scans.</summary>
-    MediaTargetDescriptor? TargetDescriptor => null;
-
-    /// <summary>Whether this gatherer supports the supplied media root.</summary>
-    bool SupportsTarget(MetadataTarget target) => TargetDescriptor is not null;
+    /// <summary>Whether this gatherer runs only on explicit metadata requests.</summary>
+    bool IsOptIn => false;
 
     /// <summary>Quickly checks whether the gatherer accepts the target and the supplied input facts.</summary>
     /// <remarks>
-    /// Read facts already available on the target, input, or <paramref name="properties"/> without modifying them.
-    /// The host supplies the file MIME type as <c>ContentType</c> and the known byte length as a <see cref="long"/>
-    /// in <c>Length</c>. Perform I/O during gathering.
+    /// Use the source information on <paramref name="input"/>. Perform I/O during gathering.
     /// </remarks>
-    bool IsSupported(MetadataTarget target, MetadataGatheringInput input, IDictionary<string, object> properties) =>
-        input.MediaRoot is not null ? SupportsTarget(target) :
-        input.FileName is null || target.Kind == MetadataTargetKind.FilePath;
+    bool IsSupported(MetadataGatheringInput input) =>
+        input.FileName is null && input.MediaRoot is null && input.IndexSource is null;
 
     /// <summary>Publishes metadata in the supplied properties for this item and for later gatherers.</summary>
     /// <remarks>
-    /// For declared schema fields, use the field key. The host infers the type from the value:
-    /// string, long, double, bool, DateTimeOffset, or MediaPreviewArtifact. Use
+    /// The host infers the type from the value:
+    /// string, long, double, bool, DateTimeOffset, or an encoded byte array. Use
     /// <see cref="MetadataPropertyNames"/> for fields with defined catalog behavior.
     /// Throw an exception if gathering fails. Return <see cref="MetadataGatheringResult.Skip"/>
     /// when the gatherer intentionally declines the input.

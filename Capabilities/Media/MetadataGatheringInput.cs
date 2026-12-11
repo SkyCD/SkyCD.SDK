@@ -1,5 +1,8 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Linq;
+using IOPath = System.IO.Path;
 using SkyCD.SDK.Capabilities.Indexing;
 using SkyCD.SDK.Internal.IO;
 
@@ -29,8 +32,9 @@ public class MetadataGatheringInput : IDisposable
     /// <remarks>Dispose the input after the callback to close the file. For a host-managed read budget, supply a stream.</remarks>
     public MetadataGatheringInput(string path)
     {
-        var fullPath = Path.GetFullPath(path);
-        FileName = Path.GetFileName(fullPath);
+        var fullPath = IOPath.GetFullPath(path);
+        Path = fullPath;
+        FileName = IOPath.GetFileName(fullPath);
         stream = new Lazy<Stream>(() => File.OpenRead(fullPath));
         ownsStream = true;
     }
@@ -39,12 +43,31 @@ public class MetadataGatheringInput : IDisposable
     public MetadataGatheringInput(string path, Stream stream) : this(stream)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        FileName = Path.GetFileName(path);
+        Path = path;
+        FileName = IOPath.GetFileName(path);
     }
 
     /// <summary>Opens the host-owned read-only file stream when first requested.</summary>
     /// <exception cref="MetadataInputStreamUnavailableException">The input supplies no file stream.</exception>
     protected virtual Stream OpenStream() => throw new MetadataInputStreamUnavailableException();
+
+    /// <summary>The source path or URL, when available.</summary>
+    public string? Path { get; init; }
+
+    /// <summary>The MIME type available before this gatherer runs.</summary>
+    public string? MimeType { get; init; }
+
+    /// <summary>Checks the supplied file name and MIME type against a gatherer's own format rules.</summary>
+    public bool MatchesFile(IEnumerable<string> extensions, IEnumerable<string> contentTypes)
+    {
+        if (FileName is null) return false;
+
+        return extensions.Contains("*", StringComparer.Ordinal) ||
+            contentTypes.Contains("*", StringComparer.Ordinal) ||
+            extensions.Contains(IOPath.GetExtension(FileName), StringComparer.OrdinalIgnoreCase) ||
+            (MimeType is { } mimeType &&
+             contentTypes.Contains(mimeType, StringComparer.OrdinalIgnoreCase));
+    }
 
     /// <summary>The file name supplied by the host, or null for a non-file invocation.</summary>
     public string? FileName { get; init; }
@@ -52,7 +75,7 @@ public class MetadataGatheringInput : IDisposable
     /// <summary>Gets the lowercase extension without its leading dot, derived from the supplied file name.</summary>
     /// <remarks>An extensionless file returns an empty string. A non-file invocation returns null.</remarks>
     public string? FileExtension => FileName is { } name
-        ? Path.GetExtension(name).TrimStart('.').ToLowerInvariant()
+        ? IOPath.GetExtension(name).TrimStart('.').ToLowerInvariant()
         : null;
 
     /// <summary>An opaque, hashed source group identifier for per-group limits. Never persist or display it.</summary>

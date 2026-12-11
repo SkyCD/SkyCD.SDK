@@ -11,7 +11,6 @@ public sealed class MetadataGatheringResultTests
         var result = MetadataGatheringResult.Skip("example");
 
         Assert.True(result.Skipped);
-        Assert.Null(result.TargetCapture);
         Assert.False(MetadataGatheringResult.Success("example").Skipped);
     }
 }

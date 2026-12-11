@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Capabilities.Properties;
+namespace SkyCD.SDK.Properties;
 
 /// <summary>Stable keys for properties shared by catalog and metadata readers and writers.</summary>
 public static partial class KnownPropertyKeys
@@ -75,10 +75,10 @@ public static partial class KnownPropertyKeys
     /// <summary>The MIME media type collected by detectors and stored on a catalog item.</summary>
     public const string MimeType = "mimetype";
 
-    /// <summary>The cover artwork or poster for an item.</summary>
+    /// <summary>The encoded image bytes of the cover artwork or poster for an item.</summary>
     public const string CoverImage = "skycd.cover_image";
 
-    /// <summary>A thumbnail derived from the item contents.</summary>
+    /// <summary>Encoded thumbnail image bytes or a plain-text preview when an image is unavailable.</summary>
     public const string Thumbnail = "skycd.thumbnail";
 
     /// <summary>A display name the catalog may use in place of the file name.</summary>
