@@ -1,10 +1,8 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 using IOPath = System.IO.Path;
-using SkyCD.SDK.Capabilities.Properties;
 using SkyCD.SDK.Capabilities.Indexing;
 using SkyCD.SDK.Internal.IO;
 
@@ -56,9 +54,8 @@ public class MetadataGatheringInput : IDisposable
     /// <summary>The source path or URL, when available.</summary>
     public string? Path { get; init; }
 
-    /// <summary>The facts available before this gatherer runs.</summary>
-    public IReadOnlyDictionary<string, object> Properties { get; init; } =
-        new ReadOnlyDictionary<string, object>(new Dictionary<string, object>());
+    /// <summary>The MIME type available before this gatherer runs.</summary>
+    public string? MimeType { get; init; }
 
     /// <summary>Checks the supplied file name and MIME type against a gatherer's own format rules.</summary>
     public bool MatchesFile(IEnumerable<string> extensions, IEnumerable<string> contentTypes)
@@ -68,7 +65,7 @@ public class MetadataGatheringInput : IDisposable
         return extensions.Contains("*", StringComparer.Ordinal) ||
             contentTypes.Contains("*", StringComparer.Ordinal) ||
             extensions.Contains(IOPath.GetExtension(FileName), StringComparer.OrdinalIgnoreCase) ||
-            (Properties.TryGetValue(KnownPropertyKeys.MimeType, out var type) && type is string mimeType &&
+            (MimeType is { } mimeType &&
              contentTypes.Contains(mimeType, StringComparer.OrdinalIgnoreCase));
     }
 
