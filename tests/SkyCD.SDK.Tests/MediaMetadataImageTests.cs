@@ -20,8 +20,8 @@ public sealed class MediaMetadataImageTests
 
         Assert.False(result.Skipped);
         Assert.Equal(1920L, Assert.IsType<long>(properties["width"]));
-        Assert.Equal("image/jpeg", Assert.IsType<MediaPreviewArtifact>(properties[KnownPropertyKeys.CoverImage]).ContentType);
-        Assert.Equal("image/png", Assert.IsType<MediaPreviewArtifact>(properties[KnownPropertyKeys.Thumbnail]).ContentType);
+        Assert.Equal(new byte[] { 255, 216, 255 }, Assert.IsType<byte[]>(properties[KnownPropertyKeys.CoverImage]));
+        Assert.Equal(new byte[] { 137, 80, 78, 71 }, Assert.IsType<byte[]>(properties[KnownPropertyKeys.Thumbnail]));
     }
 
     private sealed class ImageGatherer : IMetadataGatherer
@@ -36,8 +36,8 @@ public sealed class MediaMetadataImageTests
         {
             Assert.Equal(4L, properties["Length"]);
             properties["width"] = 1920L;
-            properties[KnownPropertyKeys.CoverImage] = new MediaPreviewArtifact("image/jpeg", new byte[] { 255, 216, 255 });
-            properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact("image/png", new byte[] { 137, 80, 78, 71 });
+            properties[KnownPropertyKeys.CoverImage] = new byte[] { 255, 216, 255 };
+            properties[KnownPropertyKeys.Thumbnail] = new byte[] { 137, 80, 78, 71 };
             return Task.FromResult(MetadataGatheringResult.Success(SourceId));
         }
     }

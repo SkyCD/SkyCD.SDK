@@ -32,7 +32,7 @@ public interface IMetadataGatherer : IPluginCapability
     /// <summary>Publishes metadata in the supplied properties for this item and for later gatherers.</summary>
     /// <remarks>
     /// The host infers the type from the value:
-    /// string, long, double, bool, DateTimeOffset, or MediaPreviewArtifact. Use
+    /// string, long, double, bool, DateTimeOffset, or an encoded byte array. Use
     /// <see cref="MetadataPropertyNames"/> for fields with defined catalog behavior.
     /// Throw an exception if gathering fails. Return <see cref="MetadataGatheringResult.Skip"/>
     /// when the gatherer intentionally declines the input.

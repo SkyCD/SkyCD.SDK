@@ -75,11 +75,14 @@ public static partial class KnownPropertyKeys
     /// <summary>The MIME media type collected by detectors and stored on a catalog item.</summary>
     public const string MimeType = "mimetype";
 
-    /// <summary>The cover artwork or poster for an item.</summary>
+    /// <summary>The encoded image bytes of the cover artwork or poster for an item.</summary>
     public const string CoverImage = "skycd.cover_image";
 
-    /// <summary>A thumbnail derived from the item contents.</summary>
+    /// <summary>The encoded image bytes of a thumbnail derived from the item contents.</summary>
     public const string Thumbnail = "skycd.thumbnail";
+
+    /// <summary>A plain-text excerpt of the item contents.</summary>
+    public const string TextExcerpt = "text_excerpt";
 
     /// <summary>A display name the catalog may use in place of the file name.</summary>
     public const string PreferredName = "skycd.preferred_name";
