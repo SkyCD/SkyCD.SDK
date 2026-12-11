@@ -9,7 +9,8 @@ public static partial class KnownPropertyKeys
     /// formats so path-based writers can omit the wrapper without discarding a real root entry.
     /// Absence or <see langword="false"/> means the record must not be assumed synthetic. Hosts must
     /// remove the marker if the wrapper becomes a user-owned entry. Writers should only omit a marked
-    /// root when the destination recreates a wrapper and omission does not discard other entry data.
+    /// root when the destination recreates a wrapper. Writers must report any other entry data lost
+    /// by omitting the wrapper through their normal data-loss assessment.
     /// </summary>
     public const string SyntheticCatalogRoot = "skycd.synthetic_catalog_root";
 
