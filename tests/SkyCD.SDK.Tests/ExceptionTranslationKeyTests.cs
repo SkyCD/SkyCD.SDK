@@ -36,6 +36,7 @@ public sealed class ExceptionTranslationKeyTests
         var failure = PluginFailure.Create(typeof(ExceptionTranslationKeyTests), "read", exception);
 
         Assert.Equal("exceptions.system.io.file_not_found_exception", failure.TranslationKey);
+        Assert.Equal(failure, PluginFailure.Create(typeof(ExceptionTranslationKeyTests), "read", exception));
         var json = JsonSerializer.Serialize(failure);
         Assert.DoesNotContain(nameof(PluginFailure.TranslationKey), json);
         Assert.DoesNotContain("Private diagnostic", json);

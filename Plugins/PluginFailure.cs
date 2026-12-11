@@ -12,10 +12,9 @@ using SkyCD.SDK.Localization;
 namespace SkyCD.SDK.Plugins;
 
 /// <summary>
-/// Allowlisted failure metadata. Never contains exception messages or user data: the extra
-/// properties below carry assembly metadata (plugin identity, name, throwing exception type)
-/// and a caller-supplied short reason, and the fingerprint inputs are unchanged, so the GitHub
-/// diagnostics payload stays as safe as before.
+/// Failure metadata with an allowlisted diagnostic payload. The exception message is never
+/// captured. Display-only metadata, including explicitly provided formatting values, is excluded
+/// from JSON diagnostics and the fingerprint.
 /// </summary>
 public sealed record PluginFailure(string PluginIdentity, string PluginVersion, string Operation, string Fingerprint)
 {
