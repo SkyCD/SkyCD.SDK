@@ -28,7 +28,8 @@ public interface IMetadataGatherer : IPluginCapability
     /// The host supplies the file MIME type under <c>mimetype</c> and the known byte length as a <see cref="long"/>
     /// in <c>Length</c>. Perform I/O during gathering.
     /// </remarks>
-    bool IsSupported(MetadataGatheringInput input) => input.OnlineLookup is not null;
+    bool IsSupported(MetadataGatheringInput input) =>
+        input.FileName is null && input.MediaRoot is null && input.IndexSource is null;
 
     /// <summary>Publishes metadata in the supplied properties for this item and for later gatherers.</summary>
     /// <remarks>
