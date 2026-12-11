@@ -129,3 +129,10 @@ Actions verifies the tag and publishes the package to GitHub Packages.
 ## License
 
 BSD-2-Clause
+
+### Opening a contributed Options page
+
+In SDK 3.0.0-alpha.68, request `SkyCD.SDK.Services.IUserConfigurationService` in your capability
+constructor and call `OpenPageAsync` with the ID of a page your plugin contributes through
+`IPluginConfigurationCapability`. Replace any `IOptionsNavigationConsumer` implementation with
+the constructor dependency and rebuild your plugin.
