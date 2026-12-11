@@ -3,6 +3,13 @@ namespace SkyCD.SDK.Properties;
 /// <summary>Stable keys for properties shared by catalog and metadata readers and writers.</summary>
 public static partial class KnownPropertyKeys
 {
+    /// <summary>
+    /// A Boolean marker set to <see langword="true"/> only on a synthetic, host-created catalog
+    /// wrapper that is not an entry from the source catalog. Preserve this marker in native catalog
+    /// formats so path-based writers can omit the wrapper without discarding a real root entry.
+    /// </summary>
+    public const string SyntheticCatalogRoot = "skycd.synthetic_catalog_root";
+
     /// <summary>A typed catalog item location.</summary>
     public const string ItemLocation = "skycd.item_location";
 
