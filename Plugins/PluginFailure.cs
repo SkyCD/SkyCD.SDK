@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
@@ -30,6 +31,10 @@ public sealed record PluginFailure(string PluginIdentity, string PluginVersion, 
     /// <summary>Catalog key derived from the exception type. Local display only.</summary>
     [JsonIgnore]
     public string? TranslationKey { get; init; }
+
+    /// <summary>Explicit formatting values for the local display message.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<object> TranslationArguments { get; private init; } = [];
 
     /// <summary>
     /// Short caller-supplied reason for the local log. Excluded from the diagnostics payload,
@@ -74,6 +79,7 @@ public sealed record PluginFailure(string PluginIdentity, string PluginVersion, 
             or "options" or "install" or "uninstall" or "online-metadata"
             ? operation
             : "plugin";
+        var arguments = ExceptionTranslationKey.GetArguments(exception);
         return new PluginFailure(identity, assembly.GetName().Version?.ToString() ?? "0.0",
             safeOperation, Hash($"v1\n{identity}\n{safeOperation}\n{exception.GetType().FullName}\n{methods}"))
         {
@@ -81,6 +87,7 @@ public sealed record PluginFailure(string PluginIdentity, string PluginVersion, 
             PluginName = assembly.GetCustomAttribute<AssemblyTitleAttribute>()?.Title ?? assemblyName,
             ExceptionType = exception.GetType().Name,
             TranslationKey = ExceptionTranslationKey.FromType(exception.GetType()),
+            TranslationArguments = arguments.Length == 0 ? [] : Array.AsReadOnly(arguments),
         };
     }
 
