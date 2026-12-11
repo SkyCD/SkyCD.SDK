@@ -1,10 +1,12 @@
+using System.Collections.Generic;
+
 namespace SkyCD.SDK.Capabilities.Media;
 
 /// <summary>The successful outcome or intentional skip of one gatherer invocation. Failures are reported through exceptions.</summary>
 public sealed record MetadataGatheringResult(string SourceId, string? SourceUrl)
 {
-    /// <summary>Schema and optional parts for a media root. Root properties are written to the gathering dictionary.</summary>
-    public MediaTargetCapture? TargetCapture { get; init; }
+    /// <summary>Numbered child metadata captured from a media root, such as audio tracks.</summary>
+    public IReadOnlyList<MediaTargetPart>? TargetParts { get; init; }
 
     /// <summary>Whether the gatherer declined the input after inspecting it.</summary>
     public bool Skipped { get; private init; }
