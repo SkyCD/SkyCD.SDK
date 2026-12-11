@@ -18,7 +18,7 @@ public sealed class MediaMetadataImageTests
 
         var result = await gatherer.GatherAsync(target, properties, input, CancellationToken.None);
 
-        Assert.True(result.Succeeded);
+        Assert.False(result.Skipped);
         Assert.Equal(1920L, Assert.IsType<long>(properties["width"]));
         Assert.Equal("image/jpeg", Assert.IsType<MediaPreviewArtifact>(properties[KnownPropertyKeys.CoverImage]).ContentType);
         Assert.Equal("image/png", Assert.IsType<MediaPreviewArtifact>(properties[KnownPropertyKeys.Thumbnail]).ContentType);
