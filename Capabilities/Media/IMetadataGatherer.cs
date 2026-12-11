@@ -20,46 +20,28 @@ public interface IMetadataGatherer : IPluginCapability
     MetadataGatheringScope Scopes => MetadataGatheringScope.Lookup;
 
     /// <summary>Supported file extensions, including the leading dot. A wildcard matches any extension.</summary>
-    IReadOnlyList<string> FileExtensions => [];
+    IReadOnlyList<string> SupportedExtensions => [];
 
     /// <summary>Supported file MIME types. A wildcard matches any MIME type.</summary>
-    IReadOnlyList<string> FileContentTypes => [];
+    IReadOnlyList<string> SupportedContentTypes => [];
 
-    /// <summary>Descending selection priority for file scans.</summary>
-    int FilePriority => 0;
+    /// <summary>Descending selection priority.</summary>
+    int GatheringPriority => 0;
 
-    /// <summary>Whether this gatherer runs only on explicit file metadata requests.</summary>
-    bool IsFileOptIn => false;
+    /// <summary>Whether this gatherer runs only on explicit metadata requests.</summary>
+    bool IsOptIn => false;
 
-    /// <summary>Stable identity for the gatherer's cached file metadata.</summary>
+    /// <summary>Stable identity for the gatherer's cached metadata.</summary>
     string OutputSchemaId => SourceId;
 
-    /// <summary>Positive version of the gatherer's cached file metadata.</summary>
+    /// <summary>Positive version of the gatherer's cached metadata.</summary>
     int OutputSchemaVersion => 1;
 
-    /// <summary>File output property keys in display order.</summary>
+    /// <summary>Output property keys in display order.</summary>
     IReadOnlyList<string> OutputPropertyKeys => [];
 
-    /// <summary>Optional unit symbols for declared file output properties.</summary>
+    /// <summary>Optional unit symbols for declared output properties.</summary>
     IReadOnlyDictionary<string, string>? OutputUnits => null;
-
-    /// <summary>Descending selection priority for media-root gathering.</summary>
-    int TargetPriority => 0;
-
-    /// <summary>Virtual file extension produced by a media root, without a leading dot.</summary>
-    string? TargetFileExtension => null;
-
-    /// <summary>Stable identity for the gatherer's cached media-root metadata.</summary>
-    string TargetSchemaId => SourceId;
-
-    /// <summary>Positive version of the gatherer's cached media-root metadata.</summary>
-    int TargetSchemaVersion => 1;
-
-    /// <summary>Declared media-root output keys in display order.</summary>
-    IReadOnlyList<string> TargetPropertyKeys => [];
-
-    /// <summary>Optional unit symbols for declared media-root properties.</summary>
-    IReadOnlyDictionary<string, string>? TargetUnits => null;
 
     /// <summary>Stable identity for cached metadata for the root's numbered parts, when supported.</summary>
     string? PartSchemaId => null;
@@ -73,17 +55,14 @@ public interface IMetadataGatherer : IPluginCapability
     /// <summary>Optional unit symbols for declared properties of the root's numbered parts.</summary>
     IReadOnlyDictionary<string, string>? PartUnits => null;
 
-    /// <summary>Whether this gatherer supports the supplied media root.</summary>
-    bool SupportsTarget(MetadataTarget target) => Scopes.HasFlag(MetadataGatheringScope.Target);
-
     /// <summary>Quickly checks whether the gatherer accepts the target and the supplied input facts.</summary>
     /// <remarks>
     /// Read facts already available on the target, input, or <paramref name="properties"/> without modifying them.
-    /// The host supplies the file MIME type as <c>ContentType</c> and the known byte length as a <see cref="long"/>
+    /// The host supplies the file MIME type under <c>mimetype</c> and the known byte length as a <see cref="long"/>
     /// in <c>Length</c>. Perform I/O during gathering.
     /// </remarks>
     bool IsSupported(MetadataTarget target, MetadataGatheringInput input, IDictionary<string, object> properties) =>
-        input.MediaRoot is not null ? SupportsTarget(target) :
+        input.MediaRoot is not null ? Scopes.HasFlag(MetadataGatheringScope.Target) :
         input.FileName is null || target.Kind == MetadataTargetKind.FilePath;
 
     /// <summary>Publishes metadata in the supplied properties for this item and for later gatherers.</summary>
