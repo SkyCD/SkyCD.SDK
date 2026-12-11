@@ -12,7 +12,12 @@ public sealed record CatalogRecord(string Id, string Name, CatalogRecordKind Kin
     /// </remarks>
     public string? Path { get; init; }
 
-    /// <summary>The parent record ID. The host chooses the parent for live source mutations.</summary>
+    /// <summary>The parent record ID, or null for a root-level record.</summary>
+    /// <remarks>
+    /// A root-level record may represent real catalog data; a null parent does not identify a
+    /// synthetic record. A catalog can contain multiple root-level records. The host chooses
+    /// the parent for live source mutations.
+    /// </remarks>
     public string? ParentId { get; init; }
 
     /// <summary>The entry size in bytes.</summary>
