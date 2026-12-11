@@ -62,9 +62,26 @@ public sealed record MediaTargetDescriptor(int Priority = 0, string? PrimaryExte
 /// <summary>One numbered child of a medium, such as an audio track, with its own properties.</summary>
 public sealed record MediaTargetPart(int Number, IReadOnlyDictionary<string, object> Properties);
 
-/// <summary>
-/// Describes the schema for a medium and its optional numbered children. The gatherer writes the medium's
-/// properties to the dictionary supplied to the gathering call. Each child carries its own dictionary.
-/// </summary>
-public sealed record MediaTargetCapture(MediaMetadataSchema Schema, MediaMetadataSchema? PartSchema = null,
-    IReadOnlyList<MediaTargetPart>? Parts = null);
+/// <summary>Declares the output and optional numbered children of a captured medium.</summary>
+/// <param name="SchemaId">Stable provider-local identity for the medium's cache record.</param>
+/// <param name="SchemaVersion">Positive version for the medium's cache record.</param>
+/// <param name="PropertyKeys">Keys of the medium's declared properties in display order.</param>
+/// <param name="Units">Optional unit symbols for the medium's declared properties.</param>
+public sealed record MediaTargetCapture(string SchemaId, int SchemaVersion, IReadOnlyList<string> PropertyKeys,
+    IReadOnlyDictionary<string, string>? Units = null)
+{
+    /// <summary>Stable provider-local identity for numbered child cache records.</summary>
+    public string? PartSchemaId { get; init; }
+
+    /// <summary>Positive version for numbered child cache records.</summary>
+    public int PartSchemaVersion { get; init; } = 1;
+
+    /// <summary>Keys of the children's declared properties in display order.</summary>
+    public IReadOnlyList<string> PartPropertyKeys { get; init; } = [];
+
+    /// <summary>Optional unit symbols for the children's declared properties.</summary>
+    public IReadOnlyDictionary<string, string>? PartUnits { get; init; }
+
+    /// <summary>The numbered children and their captured properties.</summary>
+    public IReadOnlyList<MediaTargetPart>? Parts { get; init; }
+}

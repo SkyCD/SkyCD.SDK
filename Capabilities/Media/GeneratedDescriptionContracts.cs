@@ -38,8 +38,6 @@ public interface IDescriptionGeneratorCapability : IPluginCapability
     string ImplementationId { get; }
     /// <summary>Short user-facing name shown in the Options implementation picker.</summary>
     string ImplementationName { get; }
-    /// <summary>Versioned generated-metadata schema, independent from user comments.</summary>
-    MediaMetadataSchema Schema { get; }
     /// <summary>Runs an explicitly requested generation pass over permitted cached context.</summary>
     Task<GeneratedDescription> GenerateAsync(DescriptionContext context, CancellationToken cancellationToken);
 }

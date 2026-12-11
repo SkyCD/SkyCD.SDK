@@ -19,7 +19,7 @@ public interface IMetadataGatherer : IPluginCapability
     /// <summary>The operations that can schedule this gatherer.</summary>
     MetadataGatheringScope Scopes => MetadataGatheringScope.Lookup;
 
-    /// <summary>Supported file types and typed output schema, when this gatherer participates in file scans.</summary>
+    /// <summary>Supported file types and declared output properties, when this gatherer participates in file scans.</summary>
     MediaDescriptor? FileDescriptor => null;
 
     /// <summary>Settings for capturing a media root, when this gatherer participates in root scans.</summary>
