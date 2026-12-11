@@ -20,7 +20,7 @@ public static partial class KnownPropertyKeys
     /// <summary>Bit rate in bits per second.</summary>
     public const string Bitrate = "bitrate";
 
-    /// <summary>The number of bits per sample or channel, according to the media schema.</summary>
+    /// <summary>The number of bits per sample or channel.</summary>
     public const string BitDepth = "bit_depth";
 
     /// <summary>The source image orientation.</summary>
@@ -56,10 +56,10 @@ public static partial class KnownPropertyKeys
     /// <summary>The camera ISO sensitivity.</summary>
     public const string Iso = "iso";
 
-    /// <summary>The lens aperture at capture.</summary>
+    /// <summary>The lens aperture at capture as a numeric f-number.</summary>
     public const string Aperture = "aperture";
 
-    /// <summary>The exposure time at capture.</summary>
+    /// <summary>The exposure time at capture in seconds.</summary>
     public const string ExposureTime = "exposure_time";
 
     /// <summary>The focal length in millimeters.</summary>
