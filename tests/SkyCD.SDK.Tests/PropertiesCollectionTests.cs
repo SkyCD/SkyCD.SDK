@@ -1,5 +1,5 @@
 using System.Text.Json;
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;

@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Capabilities.Properties;
+namespace SkyCD.SDK.Properties;
 
 /// <summary>Stable keys for properties shared by catalog and metadata readers and writers.</summary>
 public static partial class KnownPropertyKeys

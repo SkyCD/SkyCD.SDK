@@ -51,6 +51,3 @@ public enum MediaTargetKind
 public sealed record MediaTarget(MediaTargetKind Kind, string? Location = null, string? Name = null,
     IReadOnlyDictionary<string, string?>? Facts = null,
     IReadOnlyDictionary<string, string?>? Settings = null);
-
-/// <summary>One numbered child of a medium, such as an audio track, with its own properties.</summary>
-public sealed record MediaTargetPart(int Number, IReadOnlyDictionary<string, object> Properties);
