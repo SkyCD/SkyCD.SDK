@@ -26,16 +26,19 @@ public sealed class ItemLocationPropertiesTests
         Assert.Equal(location, restored.Properties.GetItemLocation());
     }
 
-    [Fact]
-    public void ReadsLocationFromMaterializedJsonProperties()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReadsLocationFromMaterializedJsonProperties(bool usePropertiesCollection)
     {
-        var properties = new PropertiesCollection
+        IDictionary<string, object?> fields = usePropertiesCollection
+            ? new PropertiesCollection()
+            : new Dictionary<string, object?>();
+        fields["name"] = "Archive";
+        fields["latitude"] = 54L;
+        IPropertiesCollection properties = new PropertiesCollection
         {
-            [KnownPropertyKeys.ItemLocation] = new Dictionary<string, object?>
-            {
-                ["name"] = "Archive",
-                ["latitude"] = 54L
-            }
+            [KnownPropertyKeys.ItemLocation] = fields
         };
 
         Assert.Equal(new ItemLocation { Name = "Archive", Latitude = 54 }, properties.GetItemLocation());

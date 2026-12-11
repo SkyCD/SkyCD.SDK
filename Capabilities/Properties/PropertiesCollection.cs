@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace SkyCD.SDK.Capabilities.Properties;
 
 /// <summary>A mutable property bag for ordinary edits.</summary>
-public sealed class PropertiesCollection : IPropertiesCollection, IReadOnlyDictionary<string, object?>
+public sealed class PropertiesCollection : IPropertiesCollection
 {
     private readonly Dictionary<string, object?> values = new(StringComparer.Ordinal);
 
@@ -21,9 +21,6 @@ public sealed class PropertiesCollection : IPropertiesCollection, IReadOnlyDicti
 
     /// <inheritdoc cref="IDictionary{TKey,TValue}.Values"/>
     public ICollection<object?> Values => values.Values;
-
-    IEnumerable<string> IReadOnlyDictionary<string, object?>.Keys => Keys;
-    IEnumerable<object?> IReadOnlyDictionary<string, object?>.Values => Values;
 
     /// <inheritdoc cref="ICollection{T}.Count"/>
     public int Count => values.Count;
