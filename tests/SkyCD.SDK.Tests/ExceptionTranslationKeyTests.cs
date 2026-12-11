@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using SkyCD.SDK.Localization;
@@ -35,17 +36,58 @@ public sealed class ExceptionTranslationKeyTests
         var failure = PluginFailure.Create(typeof(ExceptionTranslationKeyTests), "read", exception);
 
         Assert.Equal("exceptions.system.io.file_not_found_exception", failure.TranslationKey);
+        Assert.Equal(failure, PluginFailure.Create(typeof(ExceptionTranslationKeyTests), "read", exception));
         var json = JsonSerializer.Serialize(failure);
         Assert.DoesNotContain(nameof(PluginFailure.TranslationKey), json);
         Assert.DoesNotContain("Private diagnostic", json);
         Assert.DoesNotContain("private-path", json);
     }
 
-    private sealed class ExampleException : Exception;
+    [Fact]
+    public void OptInValuesAreSnapshottedForLocalDisplayOnly()
+    {
+        object[] values = [42, "Catalog A"];
+        var exception = new ExampleException(values);
+        var failure = PluginFailure.Create(GetType(), "read", exception);
+        var translations = new FileCatalog();
+        Assert.Equal("Catalog A has a limit of 42 items.", translations.FindExceptionTranslation(exception));
+        Assert.Equal("Catalog B has a limit of 10 items.", translations.FindExceptionTranslation(exception, 10, "Catalog B"));
+
+        values[1] = "Changed after the failure";
+        Assert.Equal(new object[] { 42, "Catalog A" }, failure.TranslationArguments);
+        var next = PluginFailure.Create(GetType(), "read", exception);
+        Assert.Equal(failure.Fingerprint, next.Fingerprint);
+        Assert.Equal(JsonSerializer.Serialize(failure), JsonSerializer.Serialize(next));
+        Assert.DoesNotContain("Catalog A", JsonSerializer.Serialize(failure));
+        Assert.DoesNotContain(nameof(PluginFailure.TranslationArguments), JsonSerializer.Serialize(failure));
+    }
+
+    [Fact]
+    public void UnsupportedOrThrowingArgumentsDoNotReplaceTheFailure()
+    {
+        Assert.Empty(PluginFailure.Create(GetType(), "read", new ExampleException([1, new object()])).TranslationArguments);
+        Assert.Empty(PluginFailure.Create(GetType(), "read", new ThrowingArgumentsException()).TranslationArguments);
+    }
+
+    private sealed class ExampleException(IReadOnlyList<object> arguments) : Exception, IExceptionTranslationArguments
+    {
+        public IReadOnlyList<object> TranslationArguments => arguments;
+    }
+
+    private sealed class ThrowingArgumentsException : Exception, IExceptionTranslationArguments
+    {
+        public IReadOnlyList<object> TranslationArguments => throw new InvalidOperationException();
+    }
 
     private sealed class FileCatalog : ITranslationProvider
     {
         public string Format(string key, params object[] arguments) =>
-            key == "exceptions.system.io.file_not_found_exception" ? $"Missing {arguments[0]}" : key;
+            key switch
+            {
+                "exceptions.system.io.file_not_found_exception" => $"Missing {arguments[0]}",
+                "exceptions.sky_cd.sdk.tests.exception_translation_key_tests.example_exception" =>
+                    $"{arguments[1]} has a limit of {arguments[0]} items.",
+                _ => key
+            };
     }
 }

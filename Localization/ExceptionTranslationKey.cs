@@ -20,7 +20,31 @@ public static class ExceptionTranslationKey
         return "exceptions." + string.Join('.', segments.Select(JsonNamingPolicy.SnakeCaseLower.ConvertName));
     }
 
-    /// <summary>Finds a message in a plugin's catalog using the supplied safe formatting arguments.</summary>
+    /// <summary>Gets a snapshot of the explicitly provided, display-safe formatting values.</summary>
+    public static object[] GetArguments(Exception exception)
+    {
+        ArgumentNullException.ThrowIfNull(exception);
+        if (exception is not IExceptionTranslationArguments source)
+        {
+            return [];
+        }
+
+        try
+        {
+            var arguments = source.TranslationArguments.ToArray();
+            // Drop the entire list on an unsupported value to preserve positional semantics.
+            return arguments.All(static argument => argument is string or bool or
+                sbyte or byte or short or ushort or int or uint or long or ulong or
+                Half or float or double or decimal) ? arguments : [];
+        }
+        catch (Exception)
+        {
+            // Accessing plugin-provided values must never replace the original failure.
+            return [];
+        }
+    }
+
+    /// <summary>Finds a message in a plugin's catalog using caller-supplied values or the exception's opt-in values.</summary>
     /// <returns>The translated message, or <see langword="null"/> when the provider has no usable entry.</returns>
     public static string? FindExceptionTranslation(this ITranslationProvider provider, Exception exception,
         params object[] arguments)
@@ -28,7 +52,7 @@ public static class ExceptionTranslationKey
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(exception);
         var key = FromType(exception.GetType());
-        var text = provider.Format(key, arguments);
+        var text = provider.Format(key, arguments.Length == 0 ? GetArguments(exception) : arguments);
         return text == key ? null : text;
     }
 }
