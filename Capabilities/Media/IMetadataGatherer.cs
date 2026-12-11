@@ -43,6 +43,8 @@ public interface IMetadataGatherer : IPluginCapability
     /// For declared schema fields, use the field key. The host infers the type from the value:
     /// string, long, double, bool, DateTimeOffset, or MediaPreviewArtifact. Use
     /// <see cref="MetadataPropertyNames"/> for fields with defined catalog behavior.
+    /// Throw an exception if gathering fails. Return <see cref="MetadataGatheringResult.Skip"/>
+    /// when the gatherer intentionally declines the input.
     /// </remarks>
     Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
         CancellationToken cancellationToken);
@@ -52,6 +54,7 @@ public interface IMetadataGatherer : IPluginCapability
     /// Write all applicable fields, including images, to <paramref name="properties"/>.
     /// Check file signatures or other source data here when needed. Return
     /// <see cref="MetadataGatheringResult.Skip"/> if the source format does not match.
+    /// Throw an exception if gathering fails.
     /// </remarks>
     Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
         MetadataGatheringInput input, CancellationToken cancellationToken) =>
