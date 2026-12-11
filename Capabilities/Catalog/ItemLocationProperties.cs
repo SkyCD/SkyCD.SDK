@@ -18,11 +18,18 @@ public static class ItemLocationProperties
     public static ItemLocation? GetItemLocation(this IReadOnlyDictionary<string, object?> properties)
     {
         ArgumentNullException.ThrowIfNull(properties);
-        if (!properties.TryGetValue(KnownPropertyKeys.ItemLocation, out var value))
-        {
-            return null;
-        }
+        return properties.TryGetValue(KnownPropertyKeys.ItemLocation, out var value) ? ReadLocation(value) : null;
+    }
 
+    /// <inheritdoc cref="GetItemLocation(IReadOnlyDictionary{string, object})"/>
+    public static ItemLocation? GetItemLocation(this IPropertiesCollection properties)
+    {
+        ArgumentNullException.ThrowIfNull(properties);
+        return properties.TryGetValue(KnownPropertyKeys.ItemLocation, out var value) ? ReadLocation(value) : null;
+    }
+
+    private static ItemLocation? ReadLocation(object? value)
+    {
         if (value is ItemLocation location)
         {
             return location;
@@ -34,6 +41,8 @@ public static class ItemLocationProperties
             {
                 JsonElement { ValueKind: JsonValueKind.Object } json =>
                     json.Deserialize<ItemLocation>(LocationJsonOptions),
+                IPropertiesCollection fields =>
+                    JsonSerializer.SerializeToElement(fields).Deserialize<ItemLocation>(LocationJsonOptions),
                 IReadOnlyDictionary<string, object?> fields =>
                     JsonSerializer.SerializeToElement(fields).Deserialize<ItemLocation>(LocationJsonOptions),
                 _ => null
