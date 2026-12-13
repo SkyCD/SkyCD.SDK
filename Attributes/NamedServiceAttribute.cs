@@ -1,8 +1,8 @@
 using System;
 
-namespace SkyCD.SDK.Capabilities.Provisioning;
+namespace SkyCD.SDK.Attributes;
 
-/// <summary>Registers a plugin capability instance under a name in its plugin's service container.</summary>
+/// <summary>Registers a service class instance under a name in its plugin's service container.</summary>
 /// <param name="key">The provider-defined key used by consumers.</param>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = true, Inherited = false)]
 public sealed class NamedServiceAttribute(string key) : Attribute

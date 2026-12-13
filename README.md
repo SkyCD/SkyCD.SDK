@@ -136,3 +136,16 @@ In SDK 3.0.0-alpha.68, request `SkyCD.SDK.Services.IUserConfigurationService` in
 constructor and call `OpenPageAsync` with the ID of a page your plugin contributes through
 `IPluginConfigurationCapability`. Replace any `IOptionsNavigationConsumer` implementation with
 the constructor dependency and rebuild your plugin.
+
+## Plugin attributes
+
+All attribute source files are in [Attributes](Attributes).
+
+| Attribute | Import |
+| --- | --- |
+| `PluginId`, `RequiredPlugin`, `MinHostVersion`, `MaxHostVersion` | `SkyCD.SDK.Lifecycle` |
+| `NamedService` | `SkyCD.SDK.Attributes` |
+
+Apply `[NamedService("service_name")]` to a service class. The service is available
+to required-plugin consumers through `provider.GetService("service_name")`,
+which returns the service instance as an object.
