@@ -10,7 +10,6 @@ public interface IPluginServiceContainer
     TService? GetService<TService>()
         where TService : class;
 
-    /// <summary>Returns the service matching the requested type and provider-defined key, if available.</summary>
-    TService? GetService<TService>(string key)
-        where TService : class => null;
+    /// <summary>Returns the instance registered under the provider-defined key, if available.</summary>
+    object? GetService(string key) => null;
 }
