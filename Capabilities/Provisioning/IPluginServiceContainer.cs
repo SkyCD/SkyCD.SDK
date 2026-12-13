@@ -9,4 +9,7 @@ public interface IPluginServiceContainer
     /// <summary>Returns the plugin's service for the requested contract, or <see langword="null"/>.</summary>
     TService? GetService<TService>()
         where TService : class;
+
+    /// <summary>Returns the instance registered under the provider-defined key, if available.</summary>
+    object? GetService(string key) => null;
 }
