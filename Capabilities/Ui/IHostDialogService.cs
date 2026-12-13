@@ -17,7 +17,4 @@ public interface IHostDialogService
     /// <returns>The button result, or <see cref="QuestionResult.Cancel"/> when dismissed or unavailable.</returns>
     Task<QuestionResult> ShowAsync(string title, int width, int height,
         Func<Action<QuestionResult>, object> createContent);
-
-    /// <summary>Shows a standard question. Returns Cancel when the host cannot show a dialog.</summary>
-    Task<QuestionResult> AskAsync(QuestionRequest request) => Task.FromResult(QuestionResult.Cancel);
 }
