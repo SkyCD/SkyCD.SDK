@@ -9,19 +9,19 @@ namespace SkyCD.SDK.Capabilities.Sources;
 /// <summary>Provides remote file content for persisted catalog records owned by a plugin.</summary>
 public interface ICatalogFileSource : IPluginCapability
 {
-    /// <summary>Checks whether the record and its parent identify a legacy file the plugin can transfer.</summary>
-    bool CanCopyFile(CatalogRecord file, CatalogRecord parent);
+    /// <summary>Checks whether the record identifies a legacy file the plugin can transfer.</summary>
+    bool CanCopyFile(CatalogRecord file);
 
     /// <summary>Copies an eligible legacy file into the caller-owned destination stream.</summary>
-    Task CopyFileAsync(CatalogRecord file, CatalogRecord parent, Stream destination, CancellationToken cancellationToken);
+    Task CopyFileAsync(CatalogRecord file, Stream destination, CancellationToken cancellationToken);
 
-    /// <summary>Checks whether the file is eligible for inspection with the expected MIME type.</summary>
-    bool CanInspect(CatalogRecord file, string expectedMimeType);
+    /// <summary>Checks whether the file is eligible for inspection. The host supplies the expected MIME type in the record properties.</summary>
+    bool CanInspect(CatalogRecord file);
 
     /// <summary>
     /// Copies validated content into the caller-owned destination and returns its MIME type.
     /// Returns null if the source cannot be inspected. Reports when the content download begins.
     /// </summary>
-    Task<string?> CopyForInspectionAsync(CatalogRecord file, string expectedMimeType, Stream destination,
+    Task<string?> CopyForInspectionAsync(CatalogRecord file, Stream destination,
         Action downloading, CancellationToken cancellationToken);
 }

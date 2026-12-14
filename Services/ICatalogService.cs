@@ -15,6 +15,10 @@ public interface ICatalogService
     /// <remarks>Changes to the active catalog after this call do not affect the returned records.</remarks>
     IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>Gets a single record from the active catalog, or null if the record is unavailable.</summary>
+    /// <remarks>The returned record omits protected properties, like the document stream.</remarks>
+    CatalogRecord? GetDocument(string id) => null;
+
     /// <summary>Atomically replaces the catalog after the input stream has been consumed and validated.</summary>
     /// <remarks>Only the host's catalog load workflow can replace the catalog.</remarks>
     Task ReplaceDocumentsAsync(IAsyncEnumerable<CatalogRecord> documents,
