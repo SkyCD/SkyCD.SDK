@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Lifecycle;
+namespace SkyCD.SDK.Attributes;
 
 /// <summary>
 /// Defines the minimum supported host version at assembly level.

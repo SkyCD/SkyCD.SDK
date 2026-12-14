@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Lifecycle;
+namespace SkyCD.SDK.Attributes;
 
 /// <summary>
 /// Defines an optional maximum supported host version at assembly level.
