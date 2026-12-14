@@ -1,5 +1,5 @@
 using System;
-using SkyCD.SDK.Capabilities.Ai;
+using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;

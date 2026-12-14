@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SkyCD.SDK.Capabilities.Ai;
+namespace SkyCD.SDK.Capabilities.ArtificialIntelligence;
 
 /// <summary>A configured AI agent or model that accepts text and optional attachments.</summary>
 public interface IAIService

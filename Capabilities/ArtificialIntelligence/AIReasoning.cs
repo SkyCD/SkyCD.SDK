@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Capabilities.Ai;
+namespace SkyCD.SDK.Capabilities.ArtificialIntelligence;
 
 /// <summary>Reasoning levels that a configured AI service can report.</summary>
 public enum AIReasoning

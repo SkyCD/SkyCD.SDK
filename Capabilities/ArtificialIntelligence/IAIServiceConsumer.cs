@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Capabilities.Ai;
+namespace SkyCD.SDK.Capabilities.ArtificialIntelligence;
 
 /// <summary>Receives the host's discovery service for all enabled AI providers.</summary>
 public interface IAIServiceConsumer : IPluginCapability

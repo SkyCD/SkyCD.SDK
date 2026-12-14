@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Capabilities.Ai;
+namespace SkyCD.SDK.Capabilities.ArtificialIntelligence;
 
 /// <summary>
 /// Machine-readable reason a AI generation request failed. Consumers map it to

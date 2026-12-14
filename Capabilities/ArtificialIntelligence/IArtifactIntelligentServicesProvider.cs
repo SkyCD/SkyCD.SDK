@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace SkyCD.SDK.Capabilities.Ai;
+namespace SkyCD.SDK.Capabilities.ArtificialIntelligence;
 
 /// <summary>Exposes the AI services currently configured and available for requests.</summary>
 public interface IArtifactIntelligentServicesProvider : IPluginCapability

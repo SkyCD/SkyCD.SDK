@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Capabilities.Ai;
+namespace SkyCD.SDK.Capabilities.ArtificialIntelligence;
 
 /// <summary>Explicitly supplied data identified by a MIME type.</summary>
 /// <param name="MediaType">The concrete MIME type of the bytes.</param>
