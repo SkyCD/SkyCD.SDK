@@ -31,12 +31,9 @@ use a GitHub Actions token from a repository with package read access.
   package. That interface answers `ProviderId`, and `InitializeRequiredPlugin` receives the provider
   plugin's service container as an `IPluginServiceContainer`; resolve the provider's contract from it. The
   host hands over `null` when the provider is missing or disabled.
-- AI providers can implement `IAiTextGenerationCapability` to expose configured agents or models
-  for plain-text tasks. Other plugins can implement `IAiTextGenerationConsumer` to choose a target
-  through the host and submit separate instructions and input.
-- For multimodal requests, providers implement `IAiGenerationCapability` and consumers implement
-  `IAiGenerationConsumer`. Each target advertises its supported input and output MIME types.
-  Requests pass ordered text and binary parts, such as a question and an image, using `AiContent`.
+- AI providers implement `IArtifactIntelligentServicesProvider` to expose configured services.
+  Consumers receive `IArtifactIntelligentServicesProvider` through their constructor and call `AskAsync`
+  with text, optional instructions, and explicit attachments supported by that service.
 - Live sources provide Add to List configuration through `ILiveSource.GetFormFieldsForCreateAsync`.
   Plugins can use the existing remote session types under
   `SkyCD.SDK.Capabilities.Sources.RemoteCatalog` and install an
