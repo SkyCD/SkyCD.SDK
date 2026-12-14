@@ -39,6 +39,6 @@ public interface IFileWriter : IPluginCapability
 
     /// <summary>Writes records after the caller has accepted any reported data loss.</summary>
     Task<long> WriteAsync(string destinationPath, IAsyncEnumerable<CatalogRecord> records,
-        IReadOnlyDictionary<string, object?>? metadata, bool allowDataLoss, CancellationToken cancellationToken = default) =>
+        IReadOnlyDictionary<string, object?>? metadata, bool allowDataLoss, CancellationToken cancellationToken) =>
         WriteAsync(destinationPath, records, metadata, cancellationToken);
 }
