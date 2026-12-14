@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -16,10 +17,11 @@ public interface IRuntimeManager
     /// <returns>The absolute executable path, or null if the selected runtime is below the minimum version.</returns>
     Task<string?> ResolvePathAsync(RuntimeKind kind, Version? minimumVersion = null, CancellationToken cancellationToken = default);
 
-    /// <summary>Gets the command for launching the package manager of a previously resolved runtime.</summary>
-    /// <param name="kind">The runtime whose package manager is needed.</param>
-    /// <param name="runtimePath">The executable path returned by <see cref="ResolvePathAsync"/>.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>The executable and prefix arguments, or null if the package manager is unavailable.</returns>
-    Task<RuntimeLaunchCommand?> ResolvePackageManagerCommandAsync(RuntimeKind kind, string runtimePath, CancellationToken cancellationToken = default);
+    /// <summary>Gets the package manager executable for a path returned by <see cref="ResolvePathAsync"/>.</summary>
+    /// <returns>The absolute executable path, or null if the package manager is unavailable.</returns>
+    Task<string?> ResolveManagerPathAsync(RuntimeKind kind, string runtimePath, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the arguments to place before the plugin's package manager arguments.</summary>
+    /// <returns>The prefix arguments, or null if the package manager is unavailable.</returns>
+    Task<IReadOnlyList<string>?> ResolveManagerArgsAsync(RuntimeKind kind, string runtimePath, CancellationToken cancellationToken = default);
 }
