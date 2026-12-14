@@ -15,9 +15,9 @@ public interface IRuntimeManager
     /// <param name="minimumVersion">Optional inclusive minimum version.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The absolute executable path, or null if the selected runtime is below the minimum version.</returns>
-    Task<string?> ResolvePathAsync(RuntimeKind kind, Version? minimumVersion = null, CancellationToken cancellationToken = default);
+    Task<string?> ResolveRuntimePathAsync(RuntimeKind kind, Version? minimumVersion = null, CancellationToken cancellationToken = default);
 
-    /// <summary>Gets the package manager executable for a path returned by <see cref="ResolvePathAsync"/>.</summary>
+    /// <summary>Gets the package manager executable for a path returned by <see cref="ResolveRuntimePathAsync"/>.</summary>
     /// <returns>The absolute executable path, or null if the package manager is unavailable.</returns>
     Task<string?> ResolveManagerPathAsync(RuntimeKind kind, string runtimePath, CancellationToken cancellationToken = default);
 
