@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 namespace SkyCD.SDK.Services;
 
 /// <summary>Resolves external runtimes for plugin subprocesses.</summary>
-public interface IRuntimeService
+public interface IRuntimeManager
 {
     /// <summary>
     /// Resolves the selected runtime or provisions the latest compatible stable release in SkyCD's per-user storage.
@@ -16,10 +16,10 @@ public interface IRuntimeService
     /// <returns>The absolute executable path, or null if the selected runtime is below the minimum version.</returns>
     Task<string?> ResolvePathAsync(RuntimeKind kind, Version? minimumVersion = null, CancellationToken cancellationToken = default);
 
-    /// <summary>Finds the package manager belonging to a previously resolved runtime.</summary>
+    /// <summary>Gets the command for launching the package manager of a previously resolved runtime.</summary>
     /// <param name="kind">The runtime whose package manager is needed.</param>
     /// <param name="runtimePath">The executable path returned by <see cref="ResolvePathAsync"/>.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>The npm script path for Node.js, the uv executable path for Python, or null if unavailable.</returns>
-    Task<string?> ResolvePackageManagerPathAsync(RuntimeKind kind, string runtimePath, CancellationToken cancellationToken = default);
+    /// <returns>The executable and prefix arguments, or null if the package manager is unavailable.</returns>
+    Task<RuntimeLaunchCommand?> ResolvePackageManagerCommandAsync(RuntimeKind kind, string runtimePath, CancellationToken cancellationToken = default);
 }
