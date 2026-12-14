@@ -8,16 +8,18 @@ namespace SkyCD.SDK.Services;
 public interface IRuntimeService
 {
     /// <summary>
-    /// Finds a compatible runtime or provisions one in SkyCD's per-user storage.
+    /// Resolves the selected runtime or provisions the latest compatible stable release in SkyCD's per-user storage.
     /// </summary>
-    /// <param name="kind">The runtime and its companion package manager.</param>
-    /// <param name="minimumVersion">Inclusive lower bound, or null.</param>
-    /// <param name="maximumVersionExclusive">Exclusive upper bound, or null.</param>
+    /// <param name="kind">The runtime to resolve.</param>
+    /// <param name="minimumVersion">Optional inclusive minimum version.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>The resolved installation.</returns>
-    Task<RuntimeInstallation> ResolveAsync(
-        RuntimeKind kind,
-        Version? minimumVersion = null,
-        Version? maximumVersionExclusive = null,
-        CancellationToken cancellationToken = default);
+    /// <returns>The absolute executable path, or null if the selected runtime is below the minimum version.</returns>
+    Task<string?> ResolvePathAsync(RuntimeKind kind, Version? minimumVersion = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Finds the package manager belonging to a previously resolved runtime.</summary>
+    /// <param name="kind">The runtime whose package manager is needed.</param>
+    /// <param name="runtimePath">The executable path returned by <see cref="ResolvePathAsync"/>.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The npm script path for Node.js, the uv executable path for Python, or null if unavailable.</returns>
+    Task<string?> ResolvePackageManagerPathAsync(RuntimeKind kind, string runtimePath, CancellationToken cancellationToken = default);
 }
