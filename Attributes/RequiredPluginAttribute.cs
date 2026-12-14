@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Lifecycle;
+namespace SkyCD.SDK.Attributes;
 
 /// <summary>Declares an installed plugin that must be enabled before this plugin can run.</summary>
 [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]

@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Serialization;
-using SkyCD.SDK.Lifecycle;
+using SkyCD.SDK.Attributes;
 using SkyCD.SDK.Localization;
 
 namespace SkyCD.SDK.Plugins;

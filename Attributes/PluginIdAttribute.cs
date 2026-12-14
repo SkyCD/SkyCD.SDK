@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Lifecycle;
+namespace SkyCD.SDK.Attributes;
 
 /// <summary>
 /// Defines an optional plugin identifier override at assembly level.

@@ -77,8 +77,8 @@ and ordinary catalog records.
 ## Minimal plugin
 
 ```csharp
+using SkyCD.SDK.Attributes;
 using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Lifecycle;
 
 [assembly: PluginId("com.example.myplugin")]
 [assembly: MinHostVersion("3.0.0")]
@@ -139,12 +139,13 @@ the constructor dependency and rebuild your plugin.
 
 ## Plugin attributes
 
-All attribute source files are in [Attributes](Attributes).
+All plugin attributes are in [`SkyCD.SDK.Attributes`](Attributes).
 
-| Attribute | Import |
-| --- | --- |
-| `PluginId`, `RequiredPlugin`, `MinHostVersion`, `MaxHostVersion` | `SkyCD.SDK.Lifecycle` |
-| `NamedService` | `SkyCD.SDK.Attributes` |
+Starting with SDK 3.0.0-alpha.74, `PluginId`, `RequiredPlugin`, `MinHostVersion`, and
+`MaxHostVersion` use the `SkyCD.SDK.Attributes` namespace. Update imports and fully
+qualified type names, then rebuild against the new SDK. Hosts that load older
+plugin binaries need to recognize the previous `SkyCD.SDK.Lifecycle` attribute
+names as well.
 
 Apply `[NamedService("service_name")]` to a service class. The service is available
 to required-plugin consumers through `provider.GetService("service_name")`,
