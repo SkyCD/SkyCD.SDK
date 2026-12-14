@@ -24,4 +24,21 @@ public interface IRuntimeManager
     /// <summary>Gets the arguments to place before the plugin's package manager arguments.</summary>
     /// <returns>The prefix arguments, or null if the package manager is unavailable.</returns>
     Task<IReadOnlyList<string>?> ResolveManagerArgsAsync(RuntimeKind kind, string runtimePath, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the executable, prefix arguments, and environment for a custom package manager launch.</summary>
+    /// <returns>The launch settings, or null if the package manager is unavailable.</returns>
+    Task<RuntimeManagerLaunch?> ResolveManagerLaunchAsync(
+        RuntimeKind kind, string runtimePath, CancellationToken cancellationToken = default);
+
+    /// <summary>Runs a package manager with the host's runtime defaults.</summary>
+    /// <param name="kind">The runtime whose package manager should run.</param>
+    /// <param name="runtimePath">A path returned by <see cref="ResolveRuntimePathAsync"/>.</param>
+    /// <param name="arguments">Arguments to append after the host's prefix arguments.</param>
+    /// <param name="workingDirectory">The working directory for the process.</param>
+    /// <param name="environment">Additional environment entries. Host settings take precedence and null removes an inherited entry.</param>
+    /// <param name="cancellationToken">Cancels the process and its descendants.</param>
+    /// <returns>The process exit code, or null if the package manager is unavailable or could not start.</returns>
+    Task<int?> RunManagerAsync(
+        RuntimeKind kind, string runtimePath, IReadOnlyList<string> arguments, string workingDirectory,
+        IReadOnlyDictionary<string, string?>? environment = null, CancellationToken cancellationToken = default);
 }
