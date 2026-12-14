@@ -28,8 +28,8 @@ public interface IArtificialIntelligenceService
     /// <summary>Encoded PNG or monochrome SVG artwork. An empty array indicates that no artwork is available.</summary>
     byte[] Icon { get; }
 
-    /// <summary>The user-facing destination where this service processes submitted data.</summary>
-    string ProcessingDestination { get; }
+    /// <summary>Where the model processes submitted prompts and attachments. Use a user-facing value such as a server URL, local-inference, cloud, or unknown. This value is informational and does not control routing.</summary>
+    string ProcessingLocation { get; }
 
     /// <summary>Supported attachment MIME types. Entries may use subtype wildcards such as image/*.</summary>
     IReadOnlyList<string> AttachmentMediaTypes { get; }
