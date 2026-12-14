@@ -4,25 +4,16 @@ using Xunit;
 
 namespace SkyCD.SDK.Tests;
 
-/// <summary>Issue #2563: AI failures travel with a machine-readable reason for actionable diagnostics.</summary>
 public sealed class AiGenerationExceptionTests
 {
     [Fact]
-    public void KindTravelsWithTheException()
+    public void TypedFailureKeepsTheCauseAndUsesAFixedMessage()
     {
-        var inner = new InvalidOperationException("detail");
-        var exception = new AiGenerationException(AiFailureKind.AuthenticationRequired,
-            "the agent requires authentication", inner);
+        var inner = new InvalidOperationException("private diagnostic");
+        var exception = new AiAuthenticationRequiredException(inner);
 
-        Assert.Equal(AiFailureKind.AuthenticationRequired, exception.Kind);
-        Assert.Equal("the agent requires authentication", exception.Message);
+        Assert.Equal("The AI service requires authentication.", exception.Message);
         Assert.Same(inner, exception.InnerException);
-        Assert.IsAssignableFrom<InvalidOperationException>(exception);
-    }
-
-    [Fact]
-    public void UnknownIsTheDefaultKind()
-    {
-        Assert.Equal(0, (int)AiFailureKind.Unknown);
+        Assert.IsAssignableFrom<AiGenerationException>(exception);
     }
 }
