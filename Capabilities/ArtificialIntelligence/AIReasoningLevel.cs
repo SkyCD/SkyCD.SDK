@@ -1,13 +1,10 @@
 namespace SkyCD.SDK.Capabilities.ArtificialIntelligence;
 
 /// <summary>Reasoning levels that a configured AI service can report.</summary>
-public enum AIReasoning
+public enum AIReasoningLevel
 {
-    /// <summary>The provider chooses the reasoning level or does not expose a setting.</summary>
-    Default = 0,
-
-    /// <summary>Reasoning is disabled.</summary>
-    None,
+    /// <summary>No reasoning level is configured.</summary>
+    None = 0,
 
     /// <summary>A low reasoning effort.</summary>
     Low,
@@ -16,5 +13,11 @@ public enum AIReasoning
     Medium,
 
     /// <summary>A high reasoning effort.</summary>
-    High
+    High,
+
+    /// <summary>An extra high reasoning effort.</summary>
+    ExtraHigh,
+
+    /// <summary>The maximum reasoning effort.</summary>
+    Maximum
 }

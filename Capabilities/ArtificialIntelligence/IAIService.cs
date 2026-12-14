@@ -17,7 +17,7 @@ public interface IAIService
     string Model { get; }
 
     /// <summary>The configured reasoning level.</summary>
-    AIReasoning Reasoning { get; }
+    AIReasoningLevel Reasoning { get; }
 
     /// <summary>Encoded PNG or monochrome SVG artwork. An empty array indicates that no artwork is available.</summary>
     byte[] Icon { get; }
