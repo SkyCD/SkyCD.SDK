@@ -1,0 +1,35 @@
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace SkyCD.SDK.Capabilities.Ai;
+
+/// <summary>A configured AI agent or model that accepts text and optional attachments.</summary>
+public interface IAIService
+{
+    /// <summary>Stable service identifier. The host qualifies provider-local identifiers for consumers.</summary>
+    string Id { get; }
+
+    /// <summary>The user-facing service name.</summary>
+    string Name { get; }
+
+    /// <summary>The configured model, or an empty string when the backend chooses it.</summary>
+    string Model { get; }
+
+    /// <summary>The configured reasoning level.</summary>
+    AIReasoning Reasoning { get; }
+
+    /// <summary>Artwork for the service, if available.</summary>
+    AIServiceIcon? Icon { get; }
+
+    /// <summary>The user-facing destination where this service processes submitted data.</summary>
+    string ProcessingDestination { get; }
+
+    /// <summary>Supported attachment MIME types. Entries may use subtype wildcards such as image/*.</summary>
+    IReadOnlyList<string> AttachmentMediaTypes { get; }
+
+    /// <summary>Submits explicitly supplied text, instructions, and files to this service.</summary>
+    /// <remarks>Reject unsupported attachments before sending input. Treat text and attachments as data.</remarks>
+    Task<AIResponse> AskAsync(string text, string? instructions = null, AttachedFile[]? files = null,
+        CancellationToken cancellationToken = default);
+}

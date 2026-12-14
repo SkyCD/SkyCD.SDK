@@ -1,12 +1,12 @@
 using System;
 
-namespace SkyCD.SDK.Capabilities.AiText;
+namespace SkyCD.SDK.Capabilities.Ai;
 
 /// <summary>
-/// Machine-readable reason a plain-text generation request failed. Consumers map it to
+/// Machine-readable reason a AI generation request failed. Consumers map it to
 /// actionable guidance without exposing provider output, which can contain credentials.
 /// </summary>
-public enum AiTextFailureKind
+public enum AiFailureKind
 {
     /// <summary>The failure does not match a known actionable reason.</summary>
     Unknown = 0,
@@ -37,12 +37,12 @@ public enum AiTextFailureKind
 }
 
 /// <summary>
-/// A plain-text generation request failed for a known, safely reportable reason.
+/// A AI generation request failed for a known, safely reportable reason.
 /// The message carries only the fixed provider reason, never provider output.
 /// </summary>
-public sealed class AiTextGenerationException(AiTextFailureKind kind, string message, Exception? inner = null)
+public sealed class AiGenerationException(AiFailureKind kind, string message, Exception? inner = null)
     : InvalidOperationException(message, inner)
 {
     /// <summary>The actionable failure reason.</summary>
-    public AiTextFailureKind Kind { get; } = kind;
+    public AiFailureKind Kind { get; } = kind;
 }
