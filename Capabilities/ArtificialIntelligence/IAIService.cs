@@ -19,6 +19,12 @@ public interface IAIService
     /// <summary>The configured reasoning level.</summary>
     AIReasoningLevel Reasoning { get; }
 
+    /// <summary>Whether the configured model supports thinking, or <see langword="null"/> if unknown.</summary>
+    bool? IsThinking { get; }
+
+    /// <summary>The configured model’s context window in tokens, or zero if unknown.</summary>
+    long ContextWindow { get; }
+
     /// <summary>Encoded PNG or monochrome SVG artwork. An empty array indicates that no artwork is available.</summary>
     byte[] Icon { get; }
 
