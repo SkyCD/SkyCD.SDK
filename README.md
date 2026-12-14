@@ -32,7 +32,7 @@ use a GitHub Actions token from a repository with package read access.
   plugin's service container as an `IPluginServiceContainer`; resolve the provider's contract from it. The
   host hands over `null` when the provider is missing or disabled.
 - AI providers implement `IArtifactIntelligentServicesProvider` to expose configured services.
-  Consumers implement `IAIServiceConsumer` to select a service through the host and call `AskAsync`
+  Consumers receive `IArtifactIntelligentServicesProvider` through their constructor and call `AskAsync`
   with text, optional instructions, and explicit attachments supported by that service.
 - Live sources provide Add to List configuration through `ILiveSource.GetFormFieldsForCreateAsync`.
   Plugins can use the existing remote session types under
