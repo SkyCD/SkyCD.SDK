@@ -11,6 +11,15 @@ public interface IFileWriter : IPluginCapability
     /// <summary>Gets the supported output format.</summary>
     FileFormatDescriptor SupportedFormat { get; }
 
+    /// <summary>Whether property names that differ only by case can both be written.</summary>
+    bool SupportsExactPropertyNames => false;
+
+    /// <summary>Whether the writer preserves a named catalog-wide metadata section.</summary>
+    bool SupportsCatalogMetadata(string name) => false;
+
+    /// <summary>Whether a catalog-wide loss is already handled by this format's import or export policy.</summary>
+    bool HandlesCatalogScopeLoss(FileFormatDataLossItem item) => false;
+
     /// <summary>Reports entry data that this output would lose.</summary>
     Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string fileName,
         IAsyncEnumerable<CatalogRecord> records,
@@ -27,4 +36,9 @@ public interface IFileWriter : IPluginCapability
     /// <param name="cancellationToken">Cancels the write.</param>
     Task<long> WriteAsync(string destinationPath, IAsyncEnumerable<CatalogRecord> records,
         IReadOnlyDictionary<string, object?>? metadata = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Writes records after the caller has accepted any reported data loss.</summary>
+    Task<long> WriteAsync(string destinationPath, IAsyncEnumerable<CatalogRecord> records,
+        IReadOnlyDictionary<string, object?>? metadata, bool allowDataLoss, CancellationToken cancellationToken = default) =>
+        WriteAsync(destinationPath, records, metadata, cancellationToken);
 }
