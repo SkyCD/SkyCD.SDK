@@ -6,5 +6,5 @@ namespace SkyCD.SDK.Capabilities.ArtificialIntelligence;
 public interface IArtifactIntelligentServicesProvider : IPluginCapability
 {
     /// <summary>Reads configured services without contacting their backends.</summary>
-    IReadOnlyList<IAIService> AvailableAIServiceProviders { get; }
+    IReadOnlyList<IArtificialIntelligenceService> AvailableAIServiceProviders { get; }
 }

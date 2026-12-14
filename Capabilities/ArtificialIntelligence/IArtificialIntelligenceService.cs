@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 namespace SkyCD.SDK.Capabilities.ArtificialIntelligence;
 
 /// <summary>A configured AI agent or model that accepts text and optional attachments.</summary>
-public interface IAIService
+public interface IArtificialIntelligenceService
 {
     /// <summary>Stable service identifier. The host qualifies provider-local identifiers for consumers.</summary>
     string Id { get; }
