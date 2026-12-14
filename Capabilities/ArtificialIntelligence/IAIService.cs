@@ -19,8 +19,8 @@ public interface IAIService
     /// <summary>The configured reasoning level.</summary>
     AIReasoning Reasoning { get; }
 
-    /// <summary>Artwork for the service, if available.</summary>
-    AIServiceIcon? Icon { get; }
+    /// <summary>Encoded PNG or monochrome SVG artwork. An empty array indicates that no artwork is available.</summary>
+    byte[] Icon { get; }
 
     /// <summary>The user-facing destination where this service processes submitted data.</summary>
     string ProcessingDestination { get; }
