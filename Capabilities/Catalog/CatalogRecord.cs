@@ -41,7 +41,7 @@ public sealed record CatalogRecord(string Id, string Name, CatalogRecordKind Kin
     /// <summary>An optional physical file produced by a live source and validated by SkyCD before import.</summary>
     public string? SourceFilePath { get; init; }
 
-    /// <summary>The calling plugin's text properties, keyed by their local names.</summary>
+    /// <summary>Shared catalog text properties, keyed by name.</summary>
     /// <remarks>Use the indexer in a catalog predicate or update selector. A missing property compares equal to null.</remarks>
     public IReadOnlyDictionary<string, string?> PluginProperties { get; init; } =
         System.Collections.ObjectModel.ReadOnlyDictionary<string, string?>.Empty;

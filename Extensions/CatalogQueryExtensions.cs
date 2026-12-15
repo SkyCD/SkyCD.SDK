@@ -25,7 +25,7 @@ public static class CatalogQueryExtensions
     public static Task<List<T>> ToListAsync<T>(this IQueryable<T> query, CancellationToken cancellationToken = default) =>
         query.ToAsyncEnumerable().ToListAsync(cancellationToken).AsTask();
 
-    /// <summary>Atomically sets plugin-owned text properties on all matching entries.</summary>
+    /// <summary>Atomically sets shared text properties on all matching entries.</summary>
     /// <remarks>
     /// Use Where to select records and SetProperty with a PluginProperties indexer to assign values.
     /// Filter on the old property value for a conditional write. The operation returns the number of

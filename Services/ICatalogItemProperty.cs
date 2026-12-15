@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 
 namespace SkyCD.SDK.Services;
 
-/// <summary>A snapshot of one plugin-owned property on one entry in the active catalog.</summary>
+/// <summary>A snapshot of one shared property on one entry in the active catalog.</summary>
 public interface ICatalogItemProperty
 {
     /// <summary>The property's value when the snapshot was opened, or null if absent.</summary>

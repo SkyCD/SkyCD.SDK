@@ -5,7 +5,7 @@ using SkyCD.SDK.Capabilities.Catalog;
 
 namespace SkyCD.SDK.Extensions;
 
-/// <summary>Collects assignments to plugin-owned catalog properties.</summary>
+/// <summary>Collects assignments to shared catalog properties.</summary>
 public sealed class CatalogUpdateSetters
 {
     internal CatalogUpdateSetters() { }

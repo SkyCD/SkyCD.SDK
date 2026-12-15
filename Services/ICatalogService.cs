@@ -52,13 +52,13 @@ public interface ICatalogService
     }
 
     /// <summary>
-    /// Opens a plugin-owned text property on an entry in the active catalog, including an unsaved catalog.
+    /// Opens a shared text property on an entry in the active catalog, including an unsaved catalog.
     /// A null result means the entry or a writable catalog is unavailable.
     /// </summary>
     /// <param name="entryId">The catalog entry ID.</param>
-    /// <param name="name">A lower snake case name scoped to the calling plugin.</param>
+    /// <param name="name">A lower snake case name shared by all plugins.</param>
     /// <param name="cancellationToken">Cancels the operation.</param>
-    /// <exception cref="NotSupportedException">This host does not support editing plugin-owned entry properties.</exception>
+    /// <exception cref="NotSupportedException">This host does not support editing shared entry properties.</exception>
     Task<ICatalogItemProperty?> OpenItemPropertyAsync(string entryId, string name, CancellationToken cancellationToken = default) =>
         Task.FromException<ICatalogItemProperty?>(new NotSupportedException());
 
