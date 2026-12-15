@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -7,7 +9,7 @@ using SkyCD.SDK.Capabilities.Configuration;
 namespace SkyCD.SDK.Capabilities.Sources;
 
 /// <summary>Runs a live source for catalog folders assigned to one of its supported source types.</summary>
-public interface ILiveSource : IPluginCapability
+public interface ILiveSource : ICatalogFileSource
 {
     /// <summary>Gets the Add to List category for the source.</summary>
     LiveSourceType Type { get; }
@@ -29,6 +31,17 @@ public interface ILiveSource : IPluginCapability
 
     /// <summary>Starts work for the assigned folder using its host-issued write token.</summary>
     Task RegisterAsync(CatalogRecord folder, ICatalogMediaToken token, CancellationToken cancellationToken);
+
+    /// <summary>Handles explicit Refresh for the current registered folder record and optionally reports progress from 0 to 100.</summary>
+    /// <remarks>Sources that update automatically may keep the default implementation.</remarks>
+    Task RefreshAsync(CatalogRecord folder, ICatalogMediaToken token, IProgress<int>? progress,
+        CancellationToken cancellationToken) => Task.CompletedTask;
+
+    /// <inheritdoc />
+    Task<Stream> ICatalogFileSource.OpenCatalogItemAsStreamAsync(CatalogRecord file, CancellationToken cancellationToken) =>
+        cancellationToken.IsCancellationRequested
+            ? Task.FromCanceled<Stream>(cancellationToken)
+            : Task.FromException<Stream>(new CatalogFileSourceNotSupportedException(file.Name));
 
     /// <summary>Stops work for a folder whose write token has already been revoked.</summary>
     Task UnregisterAsync(ICatalogMediaToken token, CancellationToken cancellationToken);
