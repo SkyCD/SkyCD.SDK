@@ -12,11 +12,11 @@ public interface ITranslationService : ITranslationRegistry
     IReadOnlyList<ConfiguredAutomaticTranslator> ConfiguredAutomaticTranslators { get; }
 
     /// <summary>Translates text using the selected service and automatic source language detection.</summary>
-    Task<string> DoAutomaticTranslationAsync(string serviceId, string text, string langTo,
+    Task<string> DoAutomaticTranslatationAsync(string serviceId, string text, string langTo,
         CancellationToken cancellationToken = default) =>
-        DoAutomaticTranslationAsync(serviceId, text, null, langTo, cancellationToken);
+        DoAutomaticTranslatationAsync(serviceId, text, null, langTo, cancellationToken);
 
     /// <summary>Translates text using the configured service. A null source language requests detection.</summary>
-    Task<string> DoAutomaticTranslationAsync(string serviceId, string text, string? langFrom, string langTo,
+    Task<string> DoAutomaticTranslatationAsync(string serviceId, string text, string? langFrom, string langTo,
         CancellationToken cancellationToken = default);
 }

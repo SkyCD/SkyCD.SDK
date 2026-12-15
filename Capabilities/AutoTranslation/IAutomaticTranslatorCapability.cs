@@ -17,6 +17,9 @@ public interface IAutomaticTranslatorCapability : IPluginCapability
     /// <summary>Supported methods with stable IDs unique within the provider.</summary>
     IReadOnlyList<AutomaticTranslationMethod> Methods { get; }
 
+    /// <summary>Returns the supported method IDs ready to use with the supplied settings.</summary>
+    IReadOnlyList<string> GetConfiguredMethodIds(IReadOnlyDictionary<string, string?> settings);
+
     /// <summary>Creates a configuration draft for a method, or returns null if the method has no fields.</summary>
     /// <remarks>The host owns the page lifetime and persists accepted settings.</remarks>
     Task<PluginConfigurationPage?> GetFormFieldsAsync(string methodId,
