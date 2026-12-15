@@ -69,6 +69,9 @@ public class MetadataGatheringInput : IDisposable
              contentTypes.Contains(mimeType, StringComparer.OrdinalIgnoreCase));
     }
 
+    /// <summary>Catalog property keys specifically requested by the caller, when applicable.</summary>
+    public IReadOnlyList<string> RequestedPropertyKeys { get; init; } = [];
+
     /// <summary>The file name supplied by the host, or null for a non-file invocation.</summary>
     public string? FileName { get; init; }
 
