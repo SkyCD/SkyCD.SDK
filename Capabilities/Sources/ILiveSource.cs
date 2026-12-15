@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,6 +30,11 @@ public interface ILiveSource : IPluginCapability
 
     /// <summary>Starts work for the assigned folder using its host-issued write token.</summary>
     Task RegisterAsync(CatalogRecord folder, ICatalogMediaToken token, CancellationToken cancellationToken);
+
+    /// <summary>Handles explicit Refresh for the registered folder and optionally reports progress from 0 to 100.</summary>
+    /// <remarks>Sources that update automatically may keep the default implementation.</remarks>
+    Task RefreshAsync(string folderId, ICatalogMediaToken token, IProgress<int>? progress,
+        CancellationToken cancellationToken) => Task.CompletedTask;
 
     /// <summary>Stops work for a folder whose write token has already been revoked.</summary>
     Task UnregisterAsync(ICatalogMediaToken token, CancellationToken cancellationToken);
