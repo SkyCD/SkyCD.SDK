@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 
-namespace SkyCD.SDK.Capabilities.ArtificialIntelligence;
+namespace SkyCD.SDK.Services;
 
 /// <summary>Provides the AI services configured in the host to plugin constructors.</summary>
 public interface IArtifactIntelligentService
