@@ -27,8 +27,7 @@ public interface ICatalogService
     /// Unsupported expressions throw <see cref="NotSupportedException"/> when executed.
     /// Use <see cref="CatalogQueryExtensions.ToListAsync{T}"/> for asynchronous materialization.
     /// </remarks>
-    IQueryable<CatalogRecord> QueryDocuments() =>
-        throw new NotSupportedException("This catalog service does not support document queries.");
+    IQueryable<CatalogRecord> QueryDocuments();
 
     /// <summary>Atomically replaces the catalog after the input stream has been consumed and validated.</summary>
     /// <remarks>Only the host's catalog load workflow can replace the catalog.</remarks>
