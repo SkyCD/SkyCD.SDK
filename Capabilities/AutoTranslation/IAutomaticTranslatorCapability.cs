@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Configuration;
 
 namespace SkyCD.SDK.Capabilities.AutoTranslation;
 
 /// <summary>Provides one or more automatic translation methods from the same provider.</summary>
+/// <remarks>Providers can contribute an Options page through <see cref="Configuration.IPluginConfigurationCapability"/>.</remarks>
 public interface IAutomaticTranslatorCapability : IPluginCapability
 {
     /// <summary>The user-facing provider name.</summary>
@@ -19,11 +19,6 @@ public interface IAutomaticTranslatorCapability : IPluginCapability
 
     /// <summary>Returns the supported method IDs ready to use with the supplied settings.</summary>
     IReadOnlyList<string> GetConfiguredMethodIds(IReadOnlyDictionary<string, string?> settings);
-
-    /// <summary>Creates a configuration draft for a method, or returns null if the method has no fields.</summary>
-    /// <remarks>The host owns the page lifetime and persists accepted settings.</remarks>
-    Task<PluginConfigurationPage?> GetFormFieldsAsync(string methodId,
-        IReadOnlyDictionary<string, string?> settings, CancellationToken cancellationToken = default);
 
     /// <summary>Translates text with the supplied method and settings. A null source language requests detection.</summary>
     Task<string> TranslateAsync(string methodId, IReadOnlyDictionary<string, string?> settings,
