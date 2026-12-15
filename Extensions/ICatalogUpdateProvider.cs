@@ -12,6 +12,6 @@ public interface ICatalogUpdateProvider
 {
     /// <summary>Applies assignments to the matches of the query and returns the number of matching entries.</summary>
     Task<int> ExecuteUpdateAsync(Expression query,
-        IReadOnlyList<(Expression<Func<CatalogRecord, string?>> Property, string? Value)> assignments,
+        IReadOnlyList<(Expression<Func<CatalogRecord, object?>> Property, string? Value)> assignments,
         CancellationToken cancellationToken);
 }

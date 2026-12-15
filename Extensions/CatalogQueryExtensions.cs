@@ -27,8 +27,8 @@ public static class CatalogQueryExtensions
 
     /// <summary>Atomically sets shared text properties on all matching entries.</summary>
     /// <remarks>
-    /// Use Where to select records and SetProperty with a PluginProperties indexer to assign values.
-    /// Filter on the old property value for a conditional write. The operation returns the number of
+    /// Use Where to select records and SetProperty with a Properties indexer to assign values.
+    /// Cast the indexed property to string in a predicate to filter on its old text value. The operation returns the number of
     /// matched entries, or zero if the query's catalog is no longer active.
     /// </remarks>
     public static Task<int> ExecuteUpdateAsync(this IQueryable<CatalogRecord> query,
