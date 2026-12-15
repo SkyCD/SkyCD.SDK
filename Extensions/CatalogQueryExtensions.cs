@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SkyCD.SDK.Services;
+namespace SkyCD.SDK.Extensions;
 
 /// <summary>Asynchronous execution helpers for catalog LINQ queries.</summary>
 public static class CatalogQueryExtensions
