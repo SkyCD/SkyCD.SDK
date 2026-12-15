@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading;
 using SkyCD.SDK.Capabilities.Catalog;
 using System.Threading.Tasks;
@@ -37,11 +38,6 @@ public static class CatalogQueryExtensions
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(setProperties);
         cancellationToken.ThrowIfCancellationRequested();
-        if (query.Provider is not ICatalogUpdateProvider provider)
-        {
-            throw new NotSupportedException("The catalog query provider does not support updates.");
-        }
-
         var setters = new CatalogUpdateSetters();
         setProperties(setters);
         if (setters.Assignments.Count == 0)
@@ -49,6 +45,14 @@ public static class CatalogQueryExtensions
             throw new ArgumentException("At least one property assignment is required.", nameof(setProperties));
         }
 
-        return provider.ExecuteUpdateAsync(query.Expression, setters.Assignments.ToArray(), cancellationToken);
+        var operation = Expression.Call(typeof(CatalogQueryExtensions), nameof(ExecuteUpdateAsync), Type.EmptyTypes,
+            query.Expression, Expression.Constant(setters.Assignments.ToArray()), Expression.Constant(cancellationToken));
+        return query.Provider.Execute<Task<int>>(operation);
     }
+
+    // The provider translates this overload from the expression tree.
+    private static Task<int> ExecuteUpdateAsync(IQueryable<CatalogRecord> query,
+        (Expression<Func<CatalogRecord, object?>> Property, string? Value)[] assignments,
+        CancellationToken cancellationToken) =>
+        throw new NotSupportedException("The catalog query provider does not support updates.");
 }
