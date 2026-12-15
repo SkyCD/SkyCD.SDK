@@ -23,9 +23,6 @@ public sealed class MenuCommandContext
     /// </summary>
     public IReadOnlyDictionary<string, string>? Properties { get; init; }
 
-    /// <summary>Whether the user accepted this invocation's host confirmation.</summary>
-    public bool ConfirmationGranted { get; init; }
-
     /// <summary>
     /// Gets host actions that plugins are allowed to invoke.
     /// </summary>
