@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -25,17 +24,11 @@ public interface ICatalogService
             ? provider.Materialize<CatalogRecord>(query.Expression, cancellationToken)
             : query.ToList();
         cancellationToken.ThrowIfCancellationRequested();
-        return Enumerate(snapshot, cancellationToken);
-
-        static async IAsyncEnumerable<CatalogRecord> Enumerate(IReadOnlyList<CatalogRecord> records,
-            [EnumeratorCancellation] CancellationToken cancellationToken)
+        return snapshot.ToAsyncEnumerable().Select(record =>
         {
-            await foreach (var record in records.ToAsyncEnumerable().WithCancellation(cancellationToken))
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                yield return record;
-            }
-        }
+            cancellationToken.ThrowIfCancellationRequested();
+            return record;
+        });
     }
 
     /// <summary>Creates a query whose filters, ordering, and paging run in the catalog store.</summary>
