@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,6 +15,10 @@ public interface ICatalogService
     /// <summary>Captures the current catalog records when called and returns their forward-only stream.</summary>
     /// <remarks>Changes to the active catalog after this call do not affect the returned records.</remarks>
     IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Creates a query whose filters, ordering, and paging run in the catalog store.</summary>
+    ICatalogDocumentQuery QueryDocuments() =>
+        throw new NotSupportedException("This catalog service does not support document queries.");
 
     /// <summary>Atomically replaces the catalog after the input stream has been consumed and validated.</summary>
     /// <remarks>Only the host's catalog load workflow can replace the catalog.</remarks>
