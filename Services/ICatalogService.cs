@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -17,7 +18,15 @@ public interface ICatalogService
     IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Creates a query whose filters, ordering, and paging run in the catalog store.</summary>
-    ICatalogDocumentQuery QueryDocuments() =>
+    /// <remarks>
+    /// Supported fields are Id, Name, ParentId, Status, Size, and ChildrenCount.
+    /// Filter with equality, numeric comparisons, and Boolean combinations using constants or captured fields.
+    /// Text comparisons are case-sensitive. Apply filters and ordering before paging. A final Select can return
+    /// a single supported field. Count, LongCount, and Any execute in the catalog store.
+    /// Unsupported expressions throw <see cref="NotSupportedException"/> when executed.
+    /// Use <see cref="CatalogQueryExtensions.ToListAsync{T}"/> for asynchronous materialization.
+    /// </remarks>
+    IQueryable<CatalogRecord> QueryDocuments() =>
         throw new NotSupportedException("This catalog service does not support document queries.");
 
     /// <summary>Atomically replaces the catalog after the input stream has been consumed and validated.</summary>
