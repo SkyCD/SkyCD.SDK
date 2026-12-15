@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading;
+using SkyCD.SDK.Capabilities.Catalog;
 using System.Threading.Tasks;
 
 namespace SkyCD.SDK.Extensions;
@@ -23,4 +25,34 @@ public static class CatalogQueryExtensions
     /// <exception cref="CatalogQueryAsyncEnumerationNotSupportedException">The query does not support asynchronous enumeration.</exception>
     public static Task<List<T>> ToListAsync<T>(this IQueryable<T> query, CancellationToken cancellationToken = default) =>
         query.ToAsyncEnumerable().ToListAsync(cancellationToken).AsTask();
+
+    /// <summary>Atomically sets shared text properties on all matching entries.</summary>
+    /// <remarks>
+    /// Use Where to select records and SetProperty with a Properties indexer to assign values.
+    /// Cast the indexed property to string in a predicate to filter on its old text value. The operation returns the number of
+    /// matched entries, or zero if the query's catalog is no longer active.
+    /// </remarks>
+    public static Task<int> ExecuteUpdateAsync(this IQueryable<CatalogRecord> query,
+        Action<CatalogUpdateSetters> setProperties, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(setProperties);
+        cancellationToken.ThrowIfCancellationRequested();
+        var setters = new CatalogUpdateSetters();
+        setProperties(setters);
+        if (setters.Assignments.Count == 0)
+        {
+            throw new ArgumentException("At least one property assignment is required.", nameof(setProperties));
+        }
+
+        var operation = Expression.Call(typeof(CatalogQueryExtensions), nameof(ExecuteUpdateAsync), Type.EmptyTypes,
+            query.Expression, Expression.Constant(setters.Assignments.ToArray()), Expression.Constant(cancellationToken));
+        return query.Provider.Execute<Task<int>>(operation);
+    }
+
+    // The provider translates this overload from the expression tree.
+    private static Task<int> ExecuteUpdateAsync(IQueryable<CatalogRecord> query,
+        (Expression<Func<CatalogRecord, object?>> Property, string? Value)[] assignments,
+        CancellationToken cancellationToken) =>
+        throw new NotSupportedException("The catalog query provider does not support updates.");
 }
