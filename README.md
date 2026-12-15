@@ -147,3 +147,15 @@ names as well.
 Apply `[NamedService("service_name")]` to a service class. The service is available
 to required-plugin consumers through `provider.GetService("service_name")`,
 which returns the service instance as an object.
+
+## Metadata migration in 3.0.0-alpha.79
+
+Online gatherers receive a `MetadataTarget`, properties, and a `MetadataGatheringInput`
+through `IMetadataGatherer`. Use `MetadataTarget.MatchesHost` and
+`MetadataTarget.IsAbsoluteHttpUrl` for URL checks. The host owns the orchestration
+that invokes the enabled gatherers and combines their results.
+
+Read description inputs through `ICatalogService` and the catalog record's properties.
+Use `KnownPropertyKeys.PreferredName` and `KnownPropertyKeys.Tags` for the
+catalog fields previously exposed by `MetadataPropertyNames`. Connectors that
+provide a TLS editor own their settings model.

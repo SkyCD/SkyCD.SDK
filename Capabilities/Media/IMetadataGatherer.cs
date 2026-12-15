@@ -33,7 +33,7 @@ public interface IMetadataGatherer : IPluginCapability
     /// <remarks>
     /// The host infers the type from the value:
     /// string, long, double, bool, DateTimeOffset, or an encoded byte array. Use
-    /// <see cref="MetadataPropertyNames"/> for fields with defined catalog behavior.
+    /// <see cref="Properties.KnownPropertyKeys"/> for fields with defined catalog behavior.
     /// Throw an exception if gathering fails. Return <see cref="MetadataGatheringResult.Skip"/>
     /// when the gatherer intentionally declines the input.
     /// </remarks>
