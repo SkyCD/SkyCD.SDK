@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 using IOPath = System.IO.Path;
 using SkyCD.SDK.Capabilities.Indexing;
@@ -69,13 +68,6 @@ public class MetadataGatheringInput : IDisposable
             (MimeType is { } mimeType &&
              contentTypes.Contains(mimeType, StringComparer.OrdinalIgnoreCase));
     }
-
-    /// <summary>Catalog property keys specifically requested by the caller, when applicable.</summary>
-    public IReadOnlyList<string> RequestedPropertyKeys { get; init; } = [];
-
-    /// <summary>Cached payloads available to this request, grouped by media type.</summary>
-    public IReadOnlyDictionary<string, IReadOnlyList<ReadOnlyMemory<byte>>> Artifacts { get; init; } =
-        ReadOnlyDictionary<string, IReadOnlyList<ReadOnlyMemory<byte>>>.Empty;
 
     /// <summary>The file name supplied by the host, or null for a non-file invocation.</summary>
     public string? FileName { get; init; }
