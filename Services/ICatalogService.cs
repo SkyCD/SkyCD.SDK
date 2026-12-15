@@ -19,16 +19,15 @@ public interface ICatalogService
     IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var query = QueryDocuments();
-        var snapshot = query.Provider is ICatalogQueryProvider provider
-            ? provider.Materialize<CatalogRecord>(query.Expression, cancellationToken)
-            : query.ToList();
+        var snapshot = QueryDocuments().AsEnumerable().Select(CheckCancellation).ToList();
         cancellationToken.ThrowIfCancellationRequested();
-        return snapshot.ToAsyncEnumerable().Select(record =>
+        return snapshot.ToAsyncEnumerable().Select(CheckCancellation);
+
+        CatalogRecord CheckCancellation(CatalogRecord record)
         {
             cancellationToken.ThrowIfCancellationRequested();
             return record;
-        });
+        }
     }
 
     /// <summary>Creates a query whose filters, ordering, and paging run in the catalog store.</summary>
