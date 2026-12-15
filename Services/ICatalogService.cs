@@ -14,6 +14,9 @@ public interface ICatalogService
     /// <summary>Gets the path of the active saved catalog, or null if none is available.</summary>
     string? OpenedCatalogPath { get; }
 
+    /// <summary>Gets the editable catalog lifecycle when the host supports it in this context.</summary>
+    ICatalogSession? Session => null;
+
     /// <summary>Captures the current catalog records when called and returns their forward-only stream.</summary>
     /// <remarks>Changes to the active catalog after this call do not affect the returned records.</remarks>
     IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default)
