@@ -11,6 +11,9 @@ public static partial class KnownPropertyKeys
     /// <summary>The detected image or document format.</summary>
     public const string Format = "format";
 
+    /// <summary>A bounded plain-text excerpt of the document body for catalog search.</summary>
+    public const string TextExcerpt = "TextExcerpt";
+
     /// <summary>The detected audio or video container format.</summary>
     public const string Container = "container";
 
