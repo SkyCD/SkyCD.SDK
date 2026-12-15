@@ -11,16 +11,16 @@ public static class CatalogQueryExtensions
 {
     /// <summary>Exposes the query's asynchronous sequence.</summary>
     /// <remarks>Each enumeration runs the query against the active catalog.</remarks>
-    /// <exception cref="NotSupportedException">The query does not support asynchronous enumeration.</exception>
+    /// <exception cref="CatalogQueryAsyncEnumerationNotSupportedException">The query does not support asynchronous enumeration.</exception>
     public static IAsyncEnumerable<T> ToAsyncEnumerable<T>(this IQueryable<T> query)
     {
         ArgumentNullException.ThrowIfNull(query);
         return query as IAsyncEnumerable<T>
-            ?? throw new NotSupportedException("The query does not support asynchronous enumeration.");
+            ?? throw new CatalogQueryAsyncEnumerationNotSupportedException();
     }
 
     /// <summary>Executes a catalog query asynchronously and collects its results.</summary>
-    /// <exception cref="NotSupportedException">The query does not support asynchronous enumeration.</exception>
+    /// <exception cref="CatalogQueryAsyncEnumerationNotSupportedException">The query does not support asynchronous enumeration.</exception>
     public static Task<List<T>> ToListAsync<T>(this IQueryable<T> query, CancellationToken cancellationToken = default) =>
         query.ToAsyncEnumerable().ToListAsync(cancellationToken).AsTask();
 }
