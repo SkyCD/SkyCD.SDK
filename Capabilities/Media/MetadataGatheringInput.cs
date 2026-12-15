@@ -72,6 +72,9 @@ public class MetadataGatheringInput : IDisposable
     /// <summary>Catalog property keys specifically requested by the caller, when applicable.</summary>
     public IReadOnlyList<string> RequestedPropertyKeys { get; init; } = [];
 
+    /// <summary>Cached artifacts available to this metadata request.</summary>
+    public IReadOnlyList<MetadataInputArtifact> Artifacts { get; init; } = [];
+
     /// <summary>The file name supplied by the host, or null for a non-file invocation.</summary>
     public string? FileName { get; init; }
 
