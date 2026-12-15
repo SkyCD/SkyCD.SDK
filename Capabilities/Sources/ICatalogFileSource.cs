@@ -9,8 +9,8 @@ namespace SkyCD.SDK.Capabilities.Sources;
 public interface ICatalogFileSource : IPluginCapability
 {
     /// <summary>
-    /// Opens a readable stream for the file. Return null if this plugin declines the record. Throw when an accepted source fails to open.
-    /// The caller owns the stream. If the record supplies an expected MIME type, validate it before returning the stream.
+    /// Opens a readable stream owned by the caller. Validate the expected MIME type when the record supplies one.
     /// </summary>
-    Task<Stream?> OpenCatalogItemAsStreamAsync(CatalogRecord file, CancellationToken cancellationToken = default);
+    /// <exception cref="CatalogFileSourceNotSupportedException">This plugin does not serve the record.</exception>
+    Task<Stream> OpenCatalogItemAsStreamAsync(CatalogRecord file, CancellationToken cancellationToken = default);
 }
