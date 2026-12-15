@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -16,7 +17,28 @@ public interface ICatalogService
 
     /// <summary>Captures the current catalog records when called and returns their forward-only stream.</summary>
     /// <remarks>Changes to the active catalog after this call do not affect the returned records.</remarks>
-    IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default);
+    IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var snapshot = new List<CatalogRecord>();
+        foreach (var record in QueryDocuments())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            snapshot.Add(record);
+        }
+
+        return Enumerate(snapshot, cancellationToken);
+
+        static async IAsyncEnumerable<CatalogRecord> Enumerate(IReadOnlyList<CatalogRecord> records,
+            [EnumeratorCancellation] CancellationToken cancellationToken)
+        {
+            await foreach (var record in records.ToAsyncEnumerable().WithCancellation(cancellationToken))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                yield return record;
+            }
+        }
+    }
 
     /// <summary>Creates a query whose filters, ordering, and paging run in the catalog store.</summary>
     /// <remarks>
