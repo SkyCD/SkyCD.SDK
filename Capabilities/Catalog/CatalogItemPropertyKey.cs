@@ -14,7 +14,6 @@ public static class CatalogItemPropertyKey
     /// <summary>Gets the catalog record property key for a plugin ID and lower snake case name.</summary>
     public static string ForPlugin(string pluginId, string name)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(pluginId);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         if (!char.IsAsciiLetterLower(name[0]) ||
             name.Any(character => !char.IsAsciiLetterLower(character) && !char.IsAsciiDigit(character) && character != '_'))
@@ -22,7 +21,14 @@ public static class CatalogItemPropertyKey
             throw new ArgumentException("Expected a lower snake case property name.", nameof(name));
         }
 
+        return GetPluginPrefix(pluginId) + name;
+    }
+
+    /// <summary>Gets the prefix for all text properties owned by a plugin.</summary>
+    public static string GetPluginPrefix(string pluginId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(pluginId);
         var owner = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(pluginId.ToUpperInvariant())));
-        return $"{Prefix}{owner}_{name}";
+        return $"{Prefix}{owner}_";
     }
 }
