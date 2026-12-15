@@ -17,7 +17,8 @@ public interface ICatalogService
 
     /// <summary>Gets a single record from the active catalog, or null if the record is unavailable.</summary>
     /// <remarks>The returned record omits protected properties, like the document stream.</remarks>
-    CatalogRecord? GetDocument(string id) => null;
+    Task<CatalogRecord?> GetDocumentAsync(string id, CancellationToken cancellationToken = default) =>
+        Task.FromResult<CatalogRecord?>(null);
 
     /// <summary>Atomically replaces the catalog after the input stream has been consumed and validated.</summary>
     /// <remarks>Only the host's catalog load workflow can replace the catalog.</remarks>

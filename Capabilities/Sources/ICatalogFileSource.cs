@@ -10,7 +10,7 @@ namespace SkyCD.SDK.Capabilities.Sources;
 public interface ICatalogFileSource : IPluginCapability
 {
     /// <summary>Checks whether the record identifies a legacy file the plugin can transfer.</summary>
-    bool CanCopyFile(CatalogRecord file);
+    Task<bool> CanCopyFileAsync(CatalogRecord file, CancellationToken cancellationToken);
 
     /// <summary>Copies an eligible legacy file into the caller-owned destination stream.</summary>
     Task CopyFileAsync(CatalogRecord file, Stream destination, CancellationToken cancellationToken);
