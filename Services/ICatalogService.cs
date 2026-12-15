@@ -20,13 +20,11 @@ public interface ICatalogService
     IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var snapshot = new List<CatalogRecord>();
-        foreach (var record in QueryDocuments())
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            snapshot.Add(record);
-        }
-
+        var query = QueryDocuments();
+        var snapshot = query.Provider is ICatalogQueryProvider provider
+            ? provider.Materialize<CatalogRecord>(query.Expression, cancellationToken)
+            : query.ToList();
+        cancellationToken.ThrowIfCancellationRequested();
         return Enumerate(snapshot, cancellationToken);
 
         static async IAsyncEnumerable<CatalogRecord> Enumerate(IReadOnlyList<CatalogRecord> records,
