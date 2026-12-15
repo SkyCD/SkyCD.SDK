@@ -22,12 +22,6 @@ public interface IMetadataGatherer : IPluginCapability
     /// <summary>Whether this gatherer runs only on explicit metadata requests.</summary>
     bool IsOptIn => false;
 
-    /// <summary>
-    /// Catalog property keys the gatherer can supply in response to a targeted metadata request.
-    /// Gatherers with no declared keys can still participate in general metadata collection.
-    /// </summary>
-    IReadOnlyList<string> OutputPropertyKeys => [];
-
     /// <summary>Quickly checks whether the gatherer accepts the target and the supplied input facts.</summary>
     /// <remarks>
     /// Use the source information on <paramref name="input"/>. Perform I/O during gathering.
