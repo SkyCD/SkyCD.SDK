@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -23,7 +24,7 @@ namespace SkyCD.SDK.Localization;
 /// documents, so nothing leaks into the global zone. The SDK package itself stays dependency-free.
 /// </para>
 /// <para>
-/// Register a catalog with the <see cref="ITranslationRegistry"/> supplied to the
+/// Register a catalog with the <see cref="ITranslationService"/> supplied to the
 /// capability constructor.
 /// </para>
 /// </remarks>

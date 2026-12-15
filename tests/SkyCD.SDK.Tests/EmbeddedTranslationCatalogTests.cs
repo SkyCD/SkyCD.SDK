@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System.Collections.Generic;
 using SkyCD.SDK.Localization;
 using Xunit;
@@ -35,7 +36,7 @@ public sealed class EmbeddedTranslationCatalogTests
     [Fact]
     public void RegistryProvidesScopedLookupOperations()
     {
-        ITranslationRegistry registry = new RecordingRegistry();
+        ITranslationService registry = new RecordingRegistry();
 
         Assert.Equal("dialog.title", registry.Get("dialog.title"));
         Assert.Equal("dialog.title", registry.Format("dialog.title", 1));
@@ -46,15 +47,15 @@ public sealed class EmbeddedTranslationCatalogTests
         private static readonly EmbeddedTranslationCatalog Catalogs =
             new(typeof(StubCapability).Assembly, Prefix);
 
-        public StubCapability(ITranslationRegistry registry) =>
+        public StubCapability(ITranslationService registry) =>
             registry.RegisterCatalog(Catalogs);
     }
 
-    private sealed class RecordingRegistry : ITranslationRegistry
+    private sealed class RecordingRegistry : CatalogTranslationService
     {
         public EmbeddedTranslationCatalog? Registered { get; private set; }
 
-        public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Registered = catalog;
+        public override void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Registered = catalog;
     }
 
     [Fact]

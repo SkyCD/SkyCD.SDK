@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System;
 using System.Linq;
 using System.Text.Json;
@@ -46,7 +47,7 @@ public static class ExceptionTranslationKey
 
     /// <summary>Finds a message in a plugin's catalog using caller-supplied values or the exception's opt-in values.</summary>
     /// <returns>The translated message, or <see langword="null"/> when the provider has no usable entry.</returns>
-    public static string? FindExceptionTranslation(this ITranslationProvider provider, Exception exception,
+    public static string? FindExceptionTranslation(this ITranslationService provider, Exception exception,
         params object[] arguments)
     {
         ArgumentNullException.ThrowIfNull(provider);

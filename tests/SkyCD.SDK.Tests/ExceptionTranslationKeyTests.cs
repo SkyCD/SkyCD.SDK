@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -79,9 +80,9 @@ public sealed class ExceptionTranslationKeyTests
         public IReadOnlyList<object> TranslationArguments => throw new InvalidOperationException();
     }
 
-    private sealed class FileCatalog : ITranslationProvider
+    private sealed class FileCatalog : CatalogTranslationService
     {
-        public string Format(string key, params object[] arguments) =>
+        public override string Format(string key, params object[] arguments) =>
             key switch
             {
                 "exceptions.system.io.file_not_found_exception" => $"Missing {arguments[0]}",
