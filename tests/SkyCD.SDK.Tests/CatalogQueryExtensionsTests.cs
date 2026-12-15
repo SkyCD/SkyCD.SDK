@@ -1,0 +1,18 @@
+using System;
+using System.Linq;
+using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Extensions;
+using Xunit;
+
+namespace SkyCD.SDK.Tests;
+
+public sealed class CatalogQueryExtensionsTests
+{
+    [Fact]
+    public void ToAsyncEnumerableRejectsSynchronousQueries()
+    {
+        var query = Array.Empty<CatalogRecord>().AsQueryable();
+
+        Assert.Throws<CatalogQueryAsyncEnumerationNotSupportedException>(() => query.ToAsyncEnumerable());
+    }
+}
