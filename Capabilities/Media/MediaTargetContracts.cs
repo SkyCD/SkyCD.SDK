@@ -50,4 +50,11 @@ public enum MediaTargetKind
 /// </summary>
 public sealed record MediaTarget(MediaTargetKind Kind, string? Location = null, string? Name = null,
     IReadOnlyDictionary<string, string?>? Facts = null,
-    IReadOnlyDictionary<string, string?>? Settings = null);
+    IReadOnlyDictionary<string, string?>? Settings = null)
+{
+    /// <summary>
+    /// Names of direct file children found in the current catalog scan. An empty list describes a
+    /// scanned root without files. Null indicates a request for immediate root facts.
+    /// </summary>
+    public IReadOnlyList<string>? ScannedChildNames { get; init; }
+}
