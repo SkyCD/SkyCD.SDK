@@ -16,9 +16,6 @@ public sealed record MenuContribution(
 {
     /// <summary>Optional localized status-bar description of what this command does.</summary>
     public string? Description { get; init; }
-    /// <summary>Lets commands that await user interaction run until they finish or the user cancels.</summary>
-    public bool IsInteractive { get; init; }
-
     /// <summary>
     /// Binary-compatibility overload for plugins compiled against the pre-#1139 contract, which declared
     /// only the four leading parameters. Optional record parameters are baked into the call site, so

@@ -14,6 +14,9 @@ public interface IMenuPluginCapability : IPluginCapability
     /// </summary>
     IReadOnlyCollection<MenuContribution> GetMenuContributions();
 
+    /// <summary>Gets an optional host confirmation to show before starting the command.</summary>
+    MenuCommandConfirmation? GetMenuConfirmation(string commandId, MenuCommandContext context) => null;
+
     /// <summary>
     /// Executes a contributed command.
     /// </summary>
