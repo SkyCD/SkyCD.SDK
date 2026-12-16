@@ -3,7 +3,9 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SkyCD.SDK.Capabilities.Cli;
+using SkyCD.SDK.Capabilities.Cli;
+
+namespace SkyCD.SDK.Services;
 
 /// <summary>Provides programmatic access to commands the host makes available for automation.</summary>
 public interface ICliCommandService
@@ -12,6 +14,8 @@ public interface ICliCommandService
     IReadOnlyList<CliCommandDescriptor> AvailableCommands { get; }
 
     /// <summary>Executes an available command with named arguments or an args array.</summary>
-    Task<CliCommandResult> ExecuteAsync(string commandPath,
+    /// <returns>The command's JSON output, or null when it emits no value.</returns>
+    /// <exception cref="CliCommandExecutionException">The command is unavailable, fails, or emits invalid JSON.</exception>
+    Task<JsonNode?> ExecuteAsync(string commandPath,
         IReadOnlyDictionary<string, JsonNode?>? arguments = null, CancellationToken cancellationToken = default);
 }
