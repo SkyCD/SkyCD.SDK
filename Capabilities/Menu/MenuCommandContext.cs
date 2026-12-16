@@ -14,11 +14,6 @@ public sealed class MenuCommandContext
     /// </summary>
     public Guid? ActiveCatalogId { get; init; }
 
-    /// <summary>
-    /// Gets selected node identifier.
-    /// </summary>
-    public long? SelectedNodeId { get; init; }
-
     /// <summary>Gets the catalog records selected in the active pane.</summary>
     public IReadOnlyList<CatalogRecord> Selection { get; init; } = [];
 
