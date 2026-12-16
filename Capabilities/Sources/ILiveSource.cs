@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.Configuration;
+using SkyCD.SDK.Plugins;
 
 namespace SkyCD.SDK.Capabilities.Sources;
 
@@ -32,10 +33,27 @@ public interface ILiveSource : ICatalogFileSource
     /// <summary>Starts work for the assigned folder using its host-issued write token.</summary>
     Task RegisterAsync(CatalogRecord folder, ICatalogMediaToken token, CancellationToken cancellationToken);
 
+    /// <summary>Creates standalone tasks for a registered folder.</summary>
+    /// <remarks>
+    /// The host calls this after <see cref="RegisterAsync"/> and stops the tasks before
+    /// <see cref="UnregisterAsync"/>. By default Internet folders with automatic refresh enabled
+    /// receive an hourly refresh task. Sources can return their own tasks or an empty list.
+    /// </remarks>
+    IReadOnlyList<IBackgroundTask> CreateBackgroundTasks(CatalogRecord folder, ICatalogMediaToken token) =>
+        Type == LiveSourceType.InternetSource && LiveSourceRefreshSettings.IsEnabled(folder.Properties)
+            ? [new LiveSourceRefreshTask(this, folder, token)]
+            : [];
+
     /// <summary>Handles explicit Refresh for the current registered folder record and optionally reports progress from 0 to 100.</summary>
-    /// <remarks>Sources that update automatically may keep the default implementation.</remarks>
+    /// <remarks>
+    /// The default refresh reloads an opted-in Internet folder using its existing registration token.
+    /// Sources can override this to perform a different refresh operation or to report progress.
+    /// </remarks>
     Task RefreshAsync(CatalogRecord folder, ICatalogMediaToken token, IProgress<int>? progress,
-        CancellationToken cancellationToken) => Task.CompletedTask;
+        CancellationToken cancellationToken) =>
+        Type == LiveSourceType.InternetSource && LiveSourceRefreshSettings.IsEnabled(folder.Properties)
+            ? RegisterAsync(folder, token, cancellationToken)
+            : Task.CompletedTask;
 
     /// <inheritdoc />
     Task<Stream> ICatalogFileSource.OpenCatalogItemAsStreamAsync(CatalogRecord file, CancellationToken cancellationToken) =>
