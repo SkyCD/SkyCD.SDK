@@ -27,9 +27,6 @@ public sealed class MenuCommandContext
     /// </summary>
     public IReadOnlyDictionary<string, string>? Properties { get; init; }
 
-    /// <summary>Optional reporter for progress from 0 to 100. The host clears progress when the command ends.</summary>
-    public IProgress<int>? Progress { get; init; }
-
     /// <summary>
     /// Gets host actions that plugins are allowed to invoke.
     /// </summary>
