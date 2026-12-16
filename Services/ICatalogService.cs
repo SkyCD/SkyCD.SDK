@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Capabilities.Catalog.Search;
 using SkyCD.SDK.Extensions;
 
 namespace SkyCD.SDK.Services;
@@ -13,6 +14,14 @@ public interface ICatalogService
 {
     /// <summary>Gets the path of the active saved catalog, or null if none is available.</summary>
     string? OpenedCatalogPath { get; }
+
+    /// <summary>Captures the active catalog for typed search, saved queries, and result navigation.</summary>
+    /// <remarks>Any plugin that receives this service can open a session. Hosts without typed search may return null.</remarks>
+    Task<ICatalogSearchSession?> OpenSearchSessionAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult<ICatalogSearchSession?>(null);
+    }
 
     /// <summary>Captures the current catalog records when called and returns their forward-only stream.</summary>
     /// <remarks>Changes to the active catalog after this call do not affect the returned records.</remarks>

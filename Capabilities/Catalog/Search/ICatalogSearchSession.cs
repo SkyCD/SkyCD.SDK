@@ -4,12 +4,9 @@ using System.Threading.Tasks;
 
 namespace SkyCD.SDK.Capabilities.Catalog.Search;
 
-/// <summary>Catalog access scoped to one Advanced Search dialog.</summary>
-public interface IAdvancedSearchSession
+/// <summary>Searches a snapshot of the active catalog and manages its saved queries.</summary>
+public interface ICatalogSearchSession
 {
-    /// <summary>Modal identifier and payload type for an advanced search session.</summary>
-    public const string ModalId = "skycd.advanced-search";
-
     /// <summary>Selected subtree ID. An empty value identifies the catalog root.</summary>
     string SubtreeId { get; }
 
@@ -25,7 +22,7 @@ public interface IAdvancedSearchSession
     /// <summary>Checks an invariant byte quantity accepted by the search engine.</summary>
     bool IsValidSize(string value);
 
-    /// <summary>Evaluates a query against the dialog's catalog snapshot.</summary>
+    /// <summary>Evaluates all matches against the captured catalog. Paging settings are used when saving the query.</summary>
     Task<IReadOnlyList<AdvancedSearchMatch>> SearchAsync(AdvancedCatalogQuery query, CancellationToken cancellationToken);
 
     /// <summary>Lists saved catalog searches.</summary>
