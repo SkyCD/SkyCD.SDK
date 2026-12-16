@@ -1,77 +1,58 @@
+[![License](https://img.shields.io/github/license/SkyCD/SkyCD.SDK?style=flat-square&label=license&color=blue&logo=opensourceinitiative&logoColor=white)](https://github.com/SkyCD/SkyCD.SDK/blob/main/LICENSE)
+[![Release](https://img.shields.io/github/v/tag/SkyCD/SkyCD.SDK?style=flat-square&sort=semver&logo=github&logoColor=white&label=release&color=brightgreen)](https://github.com/SkyCD/SkyCD.SDK/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/SkyCD/SkyCD.SDK/nuget.yml?style=flat-square&branch=main&logo=github&logoColor=white&label=build)](https://github.com/SkyCD/SkyCD.SDK/actions/workflows/nuget.yml?branch=main)
+[![NuGet downloads](https://img.shields.io/nuget/dt/SkyCD.SDK?style=flat-square&logo=nuget&logoColor=white&label=NuGet%20downloads)](https://www.nuget.org/packages/SkyCD.SDK)
+[![.NET](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSkyCD%2FSkyCD.SDK%2Fmain%2FSkyCD.SDK.csproj&query=%2F%2FTargetFramework%5B1%5D&label=.NET&color=512BD4&logo=dotnet&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/core/versions/)
+
 # SkyCD.SDK
 
-The plugin-authoring contract surface for [SkyCD](https://github.com/SkyCD/SkyCD), the catalog app for
-physical and digital media. Reference this package to build a plugin; the host discovers plugins from
-assembly metadata and the capability interfaces they implement.
+SkyCD catalogs physical and digital media collections, and plugins are the add-ins that give it new file formats,
+online sources, menu entries and settings pages. This package holds the interfaces a plugin implements and the data
+shapes the program and the plugin pass back and forth. It contains no behavior of its own.
 
-## Install
+## Why this library?
 
-Configure the SkyCD NuGet feed at https://nuget.pkg.github.com/SkyCD/index.json.
-Authenticate with a classic GitHub personal access token with read:packages scope, or
-use a GitHub Actions token from a repository with package read access.
+SkyCD decides whether an assembly is a plugin by looking for the capability interfaces and the identity attributes
+defined here, so a plugin built without this package is never found, never loaded, and never called. This package is
+also where the two sides agree in advance on what a plugin may ask the program for and what the program may ask a
+plugin to do, which is why both are built against the same one.
 
-    dotnet add package SkyCD.SDK --version 3.0.0-alpha.2
+## Installation
 
-## What is in the package
+### From the SkyCD NuGet feed
 
-- **Identity and lifecycle** — `IPluginCapability`, `PluginIdAttribute`, `MinHostVersionAttribute`,
-  `MaxHostVersionAttribute`.
-- **Capabilities** under `SkyCD.SDK.Capabilities.*` — file formats, media sources, previews and metadata,
-  online metadata sources, catalog features and imports, menus, modals, configuration pages, CLI commands
-  and capture source factories.
-- **Host services** include `ICatalogService` for catalog records and live sources, and
-  `IPluginDatabaseService` for plugin-owned collections. Request these services in the plugin constructor.
-  Application-scoped collections are available without an open catalog.
-- Implement `IMimeTypeRegistryConsumer` to receive `IMimeTypeRegistry` from the host. Call
-  `GetMimeTypes()` to read a current snapshot of MIME types and their associated file extensions.
-  An extension can belong to more than one MIME type.
-- Declare a required installed plugin with `[assembly: RequiredPlugin("plugin.id")]`.
-- When one plugin builds on another, implement `IRequiredPluginConsumer` under
-  `SkyCD.SDK.Capabilities.Provisioning` through the consumer interface of the provider's contracts
-  package. That interface answers `ProviderId`, and `InitializeRequiredPlugin` receives the provider
-  plugin's service container as an `IPluginServiceContainer`; resolve the provider's contract from it. The
-  host hands over `null` when the provider is missing or disabled.
-- AI providers implement `IArtifactIntelligentServicesProvider` to expose configured services.
-  Consumers receive `IArtifactIntelligentServicesProvider` through their constructor and call `AskAsync`
-  with text, optional instructions, and explicit attachments supported by that service.
-- Live sources provide Add to List configuration through `ILiveSource.GetFormFieldsForCreateAsync`.
-  Plugins can use the existing remote session types under
-  `SkyCD.SDK.Capabilities.Sources.RemoteCatalog` and install an
-  `IRemoteCatalogMessageProvider` to localize remote errors.
-- The request, result and descriptor models exchanged across those contracts.
+Packages go to GitHub Packages at `https://nuget.pkg.github.com/SkyCD/index.json`, conventionally under the source
+name `skycd`; this repository ships no `NuGet.config` of its own. GitHub Packages needs a token with the
+`read:packages` scope even for public packages, so use a classic personal access token or a GitHub Actions token with
+package read access, and map the feed to `SkyCD.*` identifiers with `<packageSourceMapping>`.
 
-The package contains no third-party or host implementation types. Rendering, parsing and persistence stay
-behind host services, so a plugin never takes a dependency on Avalonia, SkiaSharp, XmpCore or database
-libraries.
+```powershell
+dotnet nuget add source https://nuget.pkg.github.com/SkyCD/index.json --name skycd
+dotnet add package SkyCD.SDK --version 3.0.0-alpha.86
+```
 
-Catalog writers may normally use their documented canonical order. When a host sets
-`FileFormatWriteRequest.PreserveInputOrder`, writers should serialize rows in the order supplied if the
-format supports it; this lets independently written catalog parts retain their source order. The option
-defaults to `false` for existing callers.
+### From source
 
-## Migrating plugin document storage
+Clone `https://github.com/SkyCD/SkyCD.SDK`, then name the projects and use the .NET SDK that `global.json` pins; there
+is no solution file and no git submodule.
 
-Use `SkyCD.SDK.Services.IPluginDatabaseService` in the capability constructor for application-wide records.
-Use `ICatalogService` and live-source folder registration for data that belongs to a catalog.
+```sh
+dotnet restore tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --locked-mode
+dotnet pack SkyCD.SDK.csproj --configuration Release --no-restore --output artifacts
+dotnet nuget add source "$PWD/artifacts" --name skycd-sdk-local
+```
 
-Keep the same plugin ID and collection names to read existing application records. No data conversion is required.
+## Usage
 
-## Live-source setup, records, and folder state
+The contract is 182 public types, 63 of them interfaces. A plugin declares identity with assembly attributes and
+implements capability interfaces; the host injects services.
 
-Provide an embedded `PluginConfigurationPage` from `GetFormFieldsForCreateAsync` when a source needs extra fields.
-The host supplies the chosen folder type, catalog path, and target parent. It accepts the page and saves the folder
-before calling `RegisterAsync`. Return null when the standard fields are sufficient.
+### Plugin identity and capabilities
 
-Inject `ICatalogService` through the capability constructor. Use the token supplied with the folder to upsert and
-delete source records. Assign stable IDs to the records and supply their relative catalog path or an authorized
-physical file path. Update the source folder configuration by upserting its original folder ID with the changed
-properties. A property with a null value is removed.
-
-Declare protected folder property names with `IHasSecretProperties`. The host protects those properties when it
-persists them and supplies their values when it registers the folder. Keep credentials out of logs, display labels,
-and ordinary catalog records.
-
-## Minimal plugin
+The six attributes (`PluginIdAttribute`, `MinHostVersionAttribute`, `MaxHostVersionAttribute`,
+`RequiredPluginAttribute`, `RequiresRuntimeAttribute`, `NamedServiceAttribute`) are in
+[`SkyCD.SDK.Attributes`](Attributes), and since SDK `3.0.0-alpha.74` in that namespace rather than the former
+`SkyCD.SDK.Lifecycle`, so a host loading older binaries must recognise both names.
 
 ```csharp
 using SkyCD.SDK.Attributes;
@@ -79,83 +60,133 @@ using SkyCD.SDK.Capabilities.Configuration;
 
 [assembly: PluginId("com.example.myplugin")]
 [assembly: MinHostVersion("3.0.0")]
-
 public sealed class MyPlugin : IPluginConfigurationCapability
 {
-    // Implement the capability interfaces the host should discover.
+    // Implement each capability member the host calls.
 }
 ```
 
-Build the assembly and place it in its own folder under the host's `Plugins` directory. Plugin identity,
-version and capabilities come from assembly metadata — there is no manifest file.
+Capabilities and the models crossing them are grouped by area under `SkyCD.SDK.Capabilities.*`: file formats, media
+and metadata, catalog, sources, menus and modals, configuration, CLI, AI, translation, filtering, indexing, logging,
+networking and storage. The stream given to `IFileWriter.WriteAsync` is forward-only and writers keep its order when
+the format allows. Contract changes follow the [SDK
+versioning policy](https://github.com/SkyCD/SkyCD/blob/main/docs/plugins/sdk-versioning-policy.md), and authoring
+guides are in <https://github.com/SkyCD/SkyCD/tree/main/docs/plugins>.
 
-## Plugin diagnostics
+### Services, storage and diagnostics
 
-Declare a public capability constructor that takes `SkyCD.SDK.Capabilities.Logging.ILogger`.
-SkyCD supplies a logger scoped to the discovered plugin ID and can supply other supported
-services through the same constructor. Use a type alias such as
-`using PluginLogger = SkyCD.SDK.Capabilities.Logging.ILogger;` if the project also uses
-`Microsoft.Extensions.Logging.ILogger`.
+Host services are constructor parameters, which keeps a capability testable with fakes: `ICatalogService` for catalog
+records and live sources, `IPluginDatabaseService` for plugin-owned collections, and
+`SkyCD.SDK.Capabilities.Logging.ILogger` for diagnostics. Application-scoped collections need no open catalog, and
+migrating storage needs only the same plugin ID and collection names.
 
-To migrate from `InitializeLogger`, remove the `IPluginLoggerConsumer` implementation
-and store the constructor argument in a readonly field. Supply a test logger when
-constructing the capability directly. Set the plugin's minimum host version to the
-first host release that supplies this constructor service. Plugins built against the
-legacy callback contract must migrate and be rebuilt before use with this SDK.
+```csharp
+using System.Collections.Generic;
+using SkyCD.SDK.Capabilities;
+using SkyCD.SDK.Capabilities.Logging;
+using SkyCD.SDK.Capabilities.Storage;
+using SkyCD.SDK.Services;
 
-Numeric levels match `--log-level`: 0 None, 1 Critical, 2 Error, 3 Warning,
-4 Information, 5 Debug, and 6 Trace. Read `MinimumLevel` for the host's threshold, and call
-`IsEnabled(PluginLogLevel.Debug)` before building expensive diagnostic messages.
-Use `Log` to report progress and recoverable failures without exposing credentials,
-catalog contents, or sensitive paths.
+public sealed class TrustCapability(IPluginDatabaseService storage, ILogger logger) : IPluginCapability
+{
+    private readonly IPluginCollection trustedHosts = storage.OpenCollection("trusted-hosts");
+    public void Trust(string hostKey, string fingerprint)
+    {
+        logger.Log(PluginLogLevel.Debug, $"Storing a trusted host key for {hostKey}.");
+        trustedHosts.Upsert(hostKey, new Dictionary<string, object?> { ["fingerprint"] = fingerprint });
+    }
+}
+```
 
-## Compatibility
+Log levels match `--log-level`: 0 None, 1 Critical, 2 Error, 3 Warning, 4 Information, 5 Debug, 6 Trace. Read
+`MinimumLevel` for the host's threshold, guard expensive messages with `IsEnabled(PluginLogLevel.Debug)`, alias the
+type when the project also uses `Microsoft.Extensions.Logging.ILogger`, and keep credentials out of the text.
 
-Every plugin declares a minimum host version; an incompatible plugin is skipped instead of crashing the
-host. Contract changes follow the SemVer rules in the
-[SDK versioning policy](https://github.com/SkyCD/SkyCD/blob/main/docs/plugins/sdk-versioning-policy.md).
+### Catalog reads, live sources and metadata
 
-Authoring guides: <https://github.com/SkyCD/SkyCD/tree/main/docs/plugins>
+Queries run in the catalog store, so filter on the supported fields (`Id`, `Name`, `ParentId`, `Status`, `Size`,
+`ChildrenCount`) only, compare text case-sensitively, and materialize asynchronously.
 
-## Releasing
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Extensions;
+using SkyCD.SDK.Services;
 
-Bump the project version on main for each release (3.0.0-alpha.1, 3.0.0-alpha.2,
-and so on). Push a matching tag such as v3.0.0-alpha.3 for that commit. GitHub
-Actions verifies the tag and publishes the package to GitHub Packages.
+public static class Reports
+{
+    public static Task<List<CatalogRecord>> LargeEntriesAsync(ICatalogService catalog, CancellationToken ct) =>
+        catalog.QueryDocuments().Where(record => record.Size > 1_000_000_000).ToListAsync(ct);
+}
+```
 
-## License
+An `ILiveSource` returns an embedded `PluginConfigurationPage` from `GetFormFieldsForCreateAsync` when a source
+needs extra fields; the host supplies the folder type, catalog path and target parent, saves the accepted page
+before `RegisterAsync`, and null means the standard fields suffice. Use the folder's token to upsert and delete
+records with stable IDs and a relative catalog path or an authorized physical path, upsert the folder's own ID
+to change its configuration, and declare credential names with `IHasSecretProperties`. Gatherers implement
+`IMetadataGatherer` with `MetadataTarget` (`MatchesHost`, `IsAbsoluteHttpUrl`) and a `MetadataGatheringInput`,
+return `MetadataGatheringResult.Skip` to decline input, and read description fields from
+`KnownPropertyKeys.PreferredName` and `KnownPropertyKeys.Tags`. `IRemoteCatalogMessageProvider` localizes remote
+errors, and `IUserConfigurationService.OpenPageAsync` opens a contributed Options page by ID.
 
-BSD-2-Clause
+### Depending on another plugin
 
-### Opening a contributed Options page
+Declare the provider with `[assembly: RequiredPlugin("plugin.id")]` and implement `IRequiredPluginConsumer` under
+`SkyCD.SDK.Capabilities.Provisioning`, whose `ProviderId` names the provider and whose `InitializeRequiredPlugin`
+receives the provider's `IPluginServiceContainer` to resolve its contract from; a `[NamedService("name")]` class comes
+back as an `object` from `GetService("name")`. The host passes null when the provider is missing or disabled and never
+falls back to another plugin. AI providers expose services through
+`IArtifactIntelligentServicesProvider.AvailableAIServiceProviders`, or a consumer takes the host's
+`IArtifactIntelligentService` and calls `AskAsync`.
 
-In SDK 3.0.0-alpha.68, request `SkyCD.SDK.Services.IUserConfigurationService` in your capability
-constructor and call `OpenPageAsync` with the ID of a page your plugin contributes through
-`IPluginConfigurationCapability`. Replace any `IOptionsNavigationConsumer` implementation with
-the constructor dependency and rebuild your plugin.
+What a caller has to know: host methods take an optional `CancellationToken`, and most observable members return
+null rather than throwing (`GetDocumentAsync`, `IPluginCollection.Get`); exceptions stay for failures such as
+`PluginIconResolutionException` and the typed `Ai*Exception` types. Ownership is explicit:
+`ICatalogFileSource.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `FileReadResult.Records` is
+forward-only, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and
+`IStatusBarService.ShowMessage` hand back disposables. Property updates use
+`ExecuteUpdateAsync(setters => setters.SetProperty(record => record.Properties[key], value))`, which removes the
+property when the value is null; unsupported query expressions throw `NotSupportedException`, and
+`ITranslationService.Get` returns the key itself when untranslated. No type claims thread safety, and the shared
+`IHttpClient` spaces requests per origin and leaves request, response and body-read cancellation to the caller.
 
-## Plugin attributes
+UI values cross as `object` because the package references no UI framework: `PluginConfigurationPage.Content` is
+an `object` the host puts on screen on its UI thread and disposes with the page, and the `IPluginIconResolver`
+methods return an Avalonia `IImage` that their documentation comments name without the package depending on it.
 
-All plugin attributes are in [`SkyCD.SDK.Attributes`](Attributes).
+## Testing & Quality
 
-Starting with SDK 3.0.0-alpha.74, `PluginId`, `RequiredPlugin`, `MinHostVersion`, and
-`MaxHostVersion` use the `SkyCD.SDK.Attributes` namespace. Update imports and fully
-qualified type names, then rebuild against the new SDK. Hosts that load older
-plugin binaries need to recognize the previous `SkyCD.SDK.Lifecycle` attribute
-names as well.
+```sh
+dotnet restore tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --locked-mode
+dotnet format SkyCD.SDK.csproj --verify-no-changes --no-restore --verbosity minimal
+dotnet format tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --verify-no-changes --no-restore --verbosity minimal
+dotnet test tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --configuration Release --no-restore
+dotnet pack SkyCD.SDK.csproj --configuration Release --no-restore --output artifacts -warnaserror
+```
 
-Apply `[NamedService("service_name")]` to a service class. The service is available
-to required-plugin consumers through `provider.GetService("service_name")`,
-which returns the service instance as an object.
+The `SDK NuGet` workflow (`.github/workflows/nuget.yml`) runs that sequence in its `pack` job on
+`ubuntu-latest` for pull requests, pushes to `main`, and `v*` tags. It installs the .NET SDK version the
+workflow pins, which `global.json` selects with `rollForward: latestFeature`. The project enables
+`Nullable`, disables `ImplicitUsings`, generates an XML documentation file and commits resolved versions,
+and `.editorconfig` keeps style rules at suggestion severity, so the `-warnaserror` pack is the real warning
+gate. `tests/SkyCD.SDK.Tests` runs on xUnit: 61 `[Fact]` and `[Theory]` methods across 21 files.
 
-## Metadata migration in 3.0.0-alpha.79
+## Contributing
 
-Online gatherers receive a `MetadataTarget`, properties, and a `MetadataGatheringInput`
-through `IMetadataGatherer`. Use `MetadataTarget.MatchesHost` and
-`MetadataTarget.IsAbsoluteHttpUrl` for URL checks. The host owns the orchestration
-that invokes the enabled gatherers and combines their results.
+- Report a bug at <https://github.com/SkyCD/SkyCD.SDK/issues/new> with the SDK version, the operating system and a
+  minimal repro; app-level symptoms go to <https://github.com/SkyCD/SkyCD/issues>.
+- Fix something: open an issue first if none covers it, then branch from `main` as `<issue>-<short-slug>`.
+- Commit messages begin with `[<issue-number>]`, as in `[12] Fix relative UNC path handling`.
+- Pull requests target `main`, start with `Fixes #<issue-number>: <issue title>`, and list the commands you ran.
+- Before committing, run the two `dotnet format` checks listed in [Testing & Quality](#testing--quality).
+- New NuGet dependencies must pass the SkyCD license gate, which rejects GPL, LGPL, AGPL, SSPL-1.0 and CC-BY-NC
+  (<https://github.com/SkyCD/SkyCD/blob/main/docs/legal/dependency-policy.md>), and restore runs with `--locked-mode`.
+- Releasing: bump `Version` on `main`, tag that commit with the matching name such as `v3.0.0-alpha.86`, and let the
+  workflow verify the tag against `PackageVersion` before `publish` pushes to GitHub Packages with `--skip-duplicate`.
 
-Read description inputs through `ICatalogService` and the catalog record's properties.
-Use `KnownPropertyKeys.PreferredName` and `KnownPropertyKeys.Tags` for the
-catalog fields previously exposed by `MetadataPropertyNames`. Connectors that
-provide a TLS editor own their settings model.
+Licensed under BSD-2-Clause, copyright MekDrop; see [LICENSE](LICENSE). The package adds no third-party code or
+assets, and the base class library is its only runtime dependency.
