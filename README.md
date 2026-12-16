@@ -188,5 +188,5 @@ gate. `tests/SkyCD.SDK.Tests` runs on xUnit: 61 `[Fact]` and `[Theory]` methods 
 - Releasing: bump `Version` on `main`, tag that commit with the matching name such as `v3.0.0-alpha.86`, and let the
   workflow verify the tag against `PackageVersion` before `publish` pushes to GitHub Packages with `--skip-duplicate`.
 
-Licensed under BSD-2-Clause, copyright MekDrop; see [LICENSE](LICENSE). The package adds no third-party code or
+The package adds no third-party code or
 assets, and the base class library is its only runtime dependency.
