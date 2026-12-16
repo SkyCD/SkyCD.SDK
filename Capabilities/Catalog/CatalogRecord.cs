@@ -20,6 +20,10 @@ public sealed record CatalogRecord(string Id, string Name, CatalogRecordKind Kin
     /// </remarks>
     public string? ParentId { get; init; }
 
+    /// <summary>Original ancestors omitted when this record is exported as a standalone root.</summary>
+    /// <remarks>Ordered from the original catalog root to the immediate parent.</remarks>
+    public IReadOnlyList<CatalogRecordAncestor> OmittedAncestors { get; init; } = [];
+
     /// <summary>The entry size in bytes.</summary>
     public long Size { get; init; }
 
