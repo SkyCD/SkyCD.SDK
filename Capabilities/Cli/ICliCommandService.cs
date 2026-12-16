@@ -8,8 +8,8 @@ namespace SkyCD.SDK.Capabilities.Cli;
 /// <summary>Provides programmatic access to commands the host makes available for automation.</summary>
 public interface ICliCommandService
 {
-    /// <summary>Lists available built-in and plugin commands and their argument schemas.</summary>
-    Task<IReadOnlyList<CliCommandDescriptor>> ListCommandsAsync(CancellationToken cancellationToken = default);
+    /// <summary>Lists built-in and registered plugin commands that implement <see cref="ISupportsJsonOutput"/>, with their argument schemas.</summary>
+    IReadOnlyList<CliCommandDescriptor> AvailableCommands { get; }
 
     /// <summary>Executes an available command with named arguments or an args array.</summary>
     Task<CliCommandResult> ExecuteAsync(string commandPath,
