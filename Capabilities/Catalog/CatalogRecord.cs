@@ -20,6 +20,12 @@ public sealed record CatalogRecord(string Id, string Name, CatalogRecordKind Kin
     /// </remarks>
     public string? ParentId { get; init; }
 
+    /// <summary>
+    /// The original ancestry of a detached export record, ordered from the highest known ancestor
+    /// to the immediate parent. Ancestors are context and are not entries in the export.
+    /// </summary>
+    public IReadOnlyList<CatalogAncestor> SourceAncestors { get; init; } = [];
+
     /// <summary>The entry size in bytes.</summary>
     public long Size { get; init; }
 
