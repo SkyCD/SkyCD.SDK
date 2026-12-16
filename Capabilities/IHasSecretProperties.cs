@@ -7,7 +7,7 @@ namespace SkyCD.SDK.Capabilities;
 public interface IHasSecretProperties
 {
     /// <summary>
-    /// Gets the names of the protected properties.
+    /// Gets the names of protected properties. Use property.field to protect a direct field of an object property.
     /// </summary>
     string[] SecretPropertiesNames { get; }
 }
