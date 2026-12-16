@@ -14,6 +14,14 @@ public interface ICatalogService
     /// <summary>Gets the path of the active saved catalog, or null if none is available.</summary>
     string? OpenedCatalogPath { get; }
 
+    /// <summary>Selects the entry with this ID in its parent folder in the Contents view.</summary>
+    /// <returns>True when the entry was selected. Hosts without a Contents view return false.</returns>
+    Task<bool> SelectItemAsync(string id, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(false);
+    }
+
     /// <summary>Captures the current catalog records when called and returns their forward-only stream.</summary>
     /// <remarks>Changes to the active catalog after this call do not affect the returned records.</remarks>
     IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default)
