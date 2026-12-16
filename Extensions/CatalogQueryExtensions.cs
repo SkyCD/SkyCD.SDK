@@ -52,7 +52,7 @@ public static class CatalogQueryExtensions
 
     // The provider translates this overload from the expression tree.
     private static Task<int> ExecuteUpdateAsync(IQueryable<CatalogRecord> query,
-        (Expression<Func<CatalogRecord, object?>> Property, string? Value)[] assignments,
+        (Expression<Func<CatalogRecord, object?>> Property, object? Value)[] assignments,
         CancellationToken cancellationToken) =>
         throw new NotSupportedException("The catalog query provider does not support updates.");
 }
