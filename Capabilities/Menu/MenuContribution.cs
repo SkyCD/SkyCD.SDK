@@ -17,6 +17,15 @@ public sealed record MenuContribution(
     /// <summary>Optional localized status-bar description of what this command does.</summary>
     public string? Description { get; init; }
 
+    /// <summary>Requires exactly one selected catalog file, regardless of its source.</summary>
+    public bool RequiresCatalogFile { get; init; }
+
+    /// <summary>Requires at least one entry in a loaded or unsaved catalog.</summary>
+    public bool RequiresCatalogEntries { get; init; }
+
+    /// <summary>Lets commands that manage their own progress or wait for user input opt out of the host time limit.</summary>
+    public bool DisableHostTimeout { get; init; }
+
     /// <summary>
     /// Binary-compatibility overload for plugins compiled against the pre-#1139 contract, which declared
     /// only the four leading parameters. Optional record parameters are baked into the call site, so
