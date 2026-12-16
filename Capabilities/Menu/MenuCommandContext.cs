@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SkyCD.SDK.Capabilities.Catalog;
 
 namespace SkyCD.SDK.Capabilities.Menu;
 
@@ -13,10 +14,8 @@ public sealed class MenuCommandContext
     /// </summary>
     public Guid? ActiveCatalogId { get; init; }
 
-    /// <summary>
-    /// Gets selected node identifier.
-    /// </summary>
-    public long? SelectedNodeId { get; init; }
+    /// <summary>Gets the catalog records selected in the active pane.</summary>
+    public IReadOnlyList<CatalogRecord> Selection { get; init; } = [];
 
     /// <summary>
     /// Gets optional extension payload from host.

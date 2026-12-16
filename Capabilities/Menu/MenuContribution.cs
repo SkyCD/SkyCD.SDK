@@ -1,3 +1,5 @@
+using System;
+
 namespace SkyCD.SDK.Capabilities.Menu;
 
 /// <summary>
@@ -16,6 +18,12 @@ public sealed record MenuContribution(
 {
     /// <summary>Optional localized status-bar description of what this command does.</summary>
     public string? Description { get; init; }
+
+    /// <summary>
+    /// Optional synchronous availability check. The host can evaluate it when the selection changes,
+    /// when the menu opens, and before execution. Keep the check fast and free of side effects.
+    /// </summary>
+    public Func<MenuCommandAvailabilityContext, bool>? CanExecute { get; init; }
 
     /// <summary>
     /// Binary-compatibility overload for plugins compiled against the pre-#1139 contract, which declared
