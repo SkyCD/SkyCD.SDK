@@ -6,8 +6,10 @@ namespace SkyCD.SDK.Services;
 public interface IStatusBarService
 {
     /// <summary>Shows text until the returned handle is disposed.</summary>
-    IDisposable ShowText(string text);
+    IDisposable ShowMessage(string text);
 
     /// <summary>Shows a progress bar until the returned handle is disposed.</summary>
-    IStatusBarProgress ShowProgress(string? text = null);
+    /// <param name="maximum">A finite positive total, or null for indeterminate progress.</param>
+    /// <param name="text">Optional text shown beside the progress bar.</param>
+    IStatusBarProgress ShowProgress(double? maximum = null, string? text = null);
 }

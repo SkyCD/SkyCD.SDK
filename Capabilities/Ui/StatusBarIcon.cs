@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
 
 namespace SkyCD.SDK.Capabilities.Ui;
 
@@ -16,21 +14,48 @@ public sealed class StatusBarIcon : INotifyPropertyChanged
     public bool IsVisible
     {
         get => isVisible;
-        set => SetField(ref isVisible, value);
+        set
+        {
+            if (isVisible == value)
+            {
+                return;
+            }
+
+            isVisible = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsVisible)));
+        }
     }
 
     /// <summary>The localized tooltip and accessible name.</summary>
     public string Tooltip
     {
         get => tooltip;
-        set => SetField(ref tooltip, value);
+        set
+        {
+            if (tooltip == value)
+            {
+                return;
+            }
+
+            tooltip = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Tooltip)));
+        }
     }
 
     /// <summary>The encoded image bytes. Assign a new array to change the artwork.</summary>
     public byte[] Icon
     {
         get => icon;
-        set => SetField(ref icon, value);
+        set
+        {
+            if (icon == value)
+            {
+                return;
+            }
+
+            icon = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Icon)));
+        }
     }
 
     /// <summary>Raised after an icon property changes.</summary>
@@ -47,15 +72,4 @@ public sealed class StatusBarIcon : INotifyPropertyChanged
 
     /// <summary>Reports a double click on the icon.</summary>
     public void OnDoubleClick() => DoubleClick?.Invoke(this, EventArgs.Empty);
-
-    private void SetField<T>(ref T field, T value, [CallerMemberName] string? property = null)
-    {
-        if (EqualityComparer<T>.Default.Equals(field, value))
-        {
-            return;
-        }
-
-        field = value;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
-    }
 }
