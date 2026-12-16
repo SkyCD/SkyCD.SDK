@@ -9,14 +9,8 @@ using SkyCD.SDK.Capabilities.Configuration;
 namespace SkyCD.SDK.Capabilities.Sources;
 
 /// <summary>Runs a live source for catalog folders assigned to one of its supported source types.</summary>
-public interface ILiveSource : ICatalogFileSource, IBackgroundService
+public interface ILiveSource : ICatalogFileSource
 {
-    /// <summary>Starts shared source resources before any folder is registered.</summary>
-    Task IBackgroundService.StartAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-
-    /// <summary>Stops shared source resources after the host unregisters its folders.</summary>
-    Task IBackgroundService.StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-
     /// <summary>Gets the Add to List category for the source.</summary>
     LiveSourceType Type { get; }
 
