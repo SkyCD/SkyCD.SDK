@@ -3,6 +3,7 @@ using System.Linq;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Extensions;
 using Xunit;
+using SkyCD.SDK.Extensions.Exceptions;
 
 namespace SkyCD.SDK.Tests;
 

@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
+namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog.Exceptions;
 
 /// <summary>The server rejected the TLS upgrade.</summary>
 /// <param name="target">The server that rejected the upgrade.</param>

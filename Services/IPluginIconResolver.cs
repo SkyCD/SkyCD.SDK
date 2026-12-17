@@ -1,3 +1,5 @@
+using SkyCD.SDK.Services.Exceptions;
+
 namespace SkyCD.SDK.Services;
 
 /// <summary>

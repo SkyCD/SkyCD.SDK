@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
+namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog.Exceptions;
 
 /// <summary>The remote server did not return a usable directory listing.</summary>
 public sealed class RemoteListingNotSupportedException(string path, string stage, string scheme) : IOException(

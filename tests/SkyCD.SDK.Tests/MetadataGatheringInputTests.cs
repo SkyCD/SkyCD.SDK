@@ -1,5 +1,6 @@
 using SkyCD.SDK.Capabilities.Media;
 using Xunit;
+using SkyCD.SDK.Capabilities.Media.Exceptions;
 
 namespace SkyCD.SDK.Tests;
 

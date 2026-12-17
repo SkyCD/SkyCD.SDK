@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
+namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog.Exceptions;
 
 /// <summary>The remote server rejected the supplied credentials.</summary>
 public sealed class RemoteAuthenticationException(string scheme) : IOException(

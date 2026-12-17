@@ -5,6 +5,7 @@ using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Sources;
 using Xunit;
+using SkyCD.SDK.Capabilities.Sources.Exceptions;
 
 namespace SkyCD.SDK.Tests;
 

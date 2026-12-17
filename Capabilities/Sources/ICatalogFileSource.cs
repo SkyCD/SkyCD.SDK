@@ -2,6 +2,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Capabilities.Sources.Exceptions;
 
 namespace SkyCD.SDK.Capabilities.Sources;
 

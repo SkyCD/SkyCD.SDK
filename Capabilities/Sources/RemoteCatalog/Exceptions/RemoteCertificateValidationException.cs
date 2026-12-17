@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
+namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog.Exceptions;
 
 /// <summary>The TLS certificate presented by the server could not be validated.</summary>
 /// <param name="target">The server whose certificate failed validation.</param>

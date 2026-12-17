@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
+namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog.Exceptions;
 
 /// <summary>No connector is registered for the requested URI scheme.</summary>
 public sealed class RemoteSchemeNotSupportedException(string scheme)

@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
+namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog.Exceptions;
 
 /// <summary>
 /// Base of every TLS negotiation failure: the requested protection was not established and the
