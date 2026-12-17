@@ -51,8 +51,7 @@ implements capability interfaces; the host injects services.
 
 The six attributes (`PluginIdAttribute`, `MinHostVersionAttribute`, `MaxHostVersionAttribute`,
 `RequiredPluginAttribute`, `RequiresRuntimeAttribute`, `NamedServiceAttribute`) are in
-[`SkyCD.SDK.Attributes`](Attributes), and since SDK `3.0.0-alpha.74` in that namespace rather than the former
-`SkyCD.SDK.Lifecycle`, so a host loading older binaries must recognise both names.
+[`SkyCD.SDK.Attributes`](Attributes).
 
 ```csharp
 using SkyCD.SDK.Attributes;
