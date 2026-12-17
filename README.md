@@ -28,7 +28,7 @@ package read access, and map the feed to `SkyCD.*` identifiers with `<packageSou
 
 ```powershell
 dotnet nuget add source https://nuget.pkg.github.com/SkyCD/index.json --name skycd
-dotnet add package SkyCD.SDK --version 3.0.0-alpha.86
+dotnet add package SkyCD.SDK --version 3.0.0-alpha.87
 ```
 
 ### From source
@@ -184,7 +184,7 @@ gate. `tests/SkyCD.SDK.Tests` runs on xUnit: 61 `[Fact]` and `[Theory]` methods 
 - Before committing, run the two `dotnet format` checks listed in [Testing & Quality](#testing--quality).
 - New NuGet dependencies must pass the SkyCD license gate, which rejects GPL, LGPL, AGPL, SSPL-1.0 and CC-BY-NC
   (<https://github.com/SkyCD/SkyCD/blob/main/docs/legal/dependency-policy.md>), and restore runs with `--locked-mode`.
-- Releasing: bump `Version` on `main`, tag that commit with the matching name such as `v3.0.0-alpha.86`, and let the
+- Releasing: bump `Version` on `main`, tag that commit with the matching name such as `v3.0.0-alpha.87`, and let the
   workflow verify the tag against `PackageVersion` before `publish` pushes to GitHub Packages with `--skip-duplicate`.
 
 The package adds no third-party code or
