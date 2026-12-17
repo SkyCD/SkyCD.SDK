@@ -15,6 +15,11 @@ public interface IMenuPluginCapability : IPluginCapability
     IReadOnlyCollection<MenuContribution> GetMenuContributions();
 
     /// <summary>
+    /// Gets declarative context-menu contributions for the browser list and catalog tree context menus.
+    /// </summary>
+    IReadOnlyCollection<ContextMenuContribution> GetContextMenuContributions() => [];
+
+    /// <summary>
     /// Executes a contributed command.
     /// </summary>
     Task ExecuteMenuCommandAsync(string commandId, MenuCommandContext context,
