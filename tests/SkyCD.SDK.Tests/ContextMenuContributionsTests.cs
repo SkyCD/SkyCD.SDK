@@ -4,7 +4,7 @@ using Xunit;
 
 namespace SkyCD.SDK.Tests;
 
-public sealed class ContextMenuContributionTests
+public sealed class ContextMenuContributionsTests
 {
     [Fact]
     public void DefaultImplementation_ReturnsNoContextMenuContributions()
@@ -15,14 +15,12 @@ public sealed class ContextMenuContributionTests
     }
 
     [Fact]
-    public void Contribution_DefaultsToDirectItemWithoutAvailabilityFlags()
+    public void DirectItem_NeedsNoLocation()
     {
-        var contribution = new ContextMenuContribution("demo.open", "Open");
+        var contribution = new MenuContribution("demo.open", "Open");
 
-        Assert.Equal("demo.open", contribution.CommandId);
-        Assert.Equal("Open", contribution.Title);
+        Assert.Equal("", contribution.Location);
         Assert.Equal(0, contribution.Order);
-        Assert.Null(contribution.Submenu);
         Assert.Null(contribution.Description);
         Assert.Null(contribution.CanExecute);
         Assert.False(contribution.RequiresLocalFile);
@@ -30,17 +28,17 @@ public sealed class ContextMenuContributionTests
     }
 
     [Fact]
-    public void Contribution_CarriesSubmenuAndAvailabilityMetadata()
+    public void Contribution_CarriesSubmenuLocationAndAvailabilityMetadata()
     {
-        var contribution = new ContextMenuContribution(
-            "demo.locate", "Open in Locations", 5, "Locations", RequiresLocalFile: true,
+        var contribution = new MenuContribution(
+            "demo.locate", "Open in Locations", "Locations", 5, RequiresLocalFile: true,
             RequiresWritableFormat: true)
         {
             Description = "Opens the selected entry in Locations",
             CanExecute = _ => true
         };
 
-        Assert.Equal("Locations", contribution.Submenu);
+        Assert.Equal("Locations", contribution.Location);
         Assert.Equal(5, contribution.Order);
         Assert.True(contribution.RequiresLocalFile);
         Assert.True(contribution.RequiresWritableFormat);

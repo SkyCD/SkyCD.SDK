@@ -16,8 +16,9 @@ public interface IMenuPluginCapability : IPluginCapability
 
     /// <summary>
     /// Gets declarative context-menu contributions for the browser list and catalog tree context menus.
+    /// <see cref="MenuContribution.Location"/> names the submenu; leave it empty to place the item directly.
     /// </summary>
-    IReadOnlyCollection<ContextMenuContribution> GetContextMenuContributions() => [];
+    IReadOnlyCollection<MenuContribution> GetContextMenuContributions() => [];
 
     /// <summary>
     /// Executes a contributed command.
