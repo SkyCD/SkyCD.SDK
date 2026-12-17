@@ -9,22 +9,26 @@ namespace SkyCD.SDK.Services;
 /// <remarks>The inherited repository access represents the active catalog during migration.</remarks>
 public interface ICatalogService : ICatalogRepository
 {
-    /// <summary>Gets the currently displayed catalog, if available.</summary>
-    ICatalog? ActiveCatalog => null;
+    Guid ICatalogRepository.Id => ActiveCatalog?.Id ?? Guid.Empty;
+    string? ICatalogRepository.Path => OpenedCatalogPath;
+    bool ICatalogRepository.IsTemporary => false;
 
-    /// <summary>Gets the catalogs accessible to this caller.</summary>
-    IReadOnlyList<ICatalog> Catalogs => ActiveCatalog is { } catalog ? [catalog] : [];
+    /// <summary>Gets the repository bound to the currently displayed catalog, if available.</summary>
+    ICatalogRepository? ActiveCatalog => null;
 
-    /// <summary>Opens a catalog file without changing the displayed catalog.</summary>
-    Task<ICatalog> OpenCatalogAsync(string path, CancellationToken cancellationToken = default) =>
-        Task.FromException<ICatalog>(new NotSupportedException("Opening additional catalogs is not supported by this host."));
+    /// <summary>Gets the catalog repositories accessible to this caller.</summary>
+    IReadOnlyList<ICatalogRepository> Catalogs => ActiveCatalog is { } catalog ? [catalog] : [];
 
-    /// <summary>Creates an isolated temporary catalog owned by the caller.</summary>
-    Task<ICatalog> CreateTemporaryCatalogAsync(CancellationToken cancellationToken = default) =>
-        Task.FromException<ICatalog>(new NotSupportedException("Temporary catalogs are not supported by this host."));
+    /// <summary>Opens a catalog file and returns its repository without changing the displayed catalog.</summary>
+    Task<ICatalogRepository> OpenCatalogAsync(string path, CancellationToken cancellationToken = default) =>
+        Task.FromException<ICatalogRepository>(new NotSupportedException("Opening additional catalogs is not supported by this host."));
 
-    /// <summary>Releases a catalog opened or created by this caller.</summary>
-    Task CloseCatalogAsync(ICatalog catalog, CancellationToken cancellationToken = default) =>
+    /// <summary>Creates an isolated temporary catalog owned by the caller and returns its repository.</summary>
+    Task<ICatalogRepository> CreateTemporaryCatalogAsync(CancellationToken cancellationToken = default) =>
+        Task.FromException<ICatalogRepository>(new NotSupportedException("Temporary catalogs are not supported by this host."));
+
+    /// <summary>Releases the catalog associated with a repository opened or created by this caller.</summary>
+    Task CloseCatalogAsync(ICatalogRepository catalog, CancellationToken cancellationToken = default) =>
         Task.FromException(new NotSupportedException("Closing additional catalogs is not supported by this host."));
 
     /// <summary>Gets the path of the active saved catalog, or null if none is available.</summary>

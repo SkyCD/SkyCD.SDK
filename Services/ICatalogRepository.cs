@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -8,6 +9,15 @@ namespace SkyCD.SDK.Services;
 /// <summary>Provides document access and authorized mutations for a specific catalog.</summary>
 public interface ICatalogRepository : ICatalogReadRepository
 {
+    /// <summary>Gets the identity of the catalog bound to this repository.</summary>
+    Guid Id { get; }
+
+    /// <summary>Gets the saved catalog path, if one is associated with this repository.</summary>
+    string? Path { get; }
+
+    /// <summary>Gets whether this repository contains temporary catalog working storage.</summary>
+    bool IsTemporary { get; }
+
     /// <summary>Atomically replaces the catalog after the input stream has been consumed and validated.</summary>
     /// <remarks>The host authorizes replacement according to catalog ownership. Plugins may replace temporary catalogs they own.</remarks>
     Task ReplaceDocumentsAsync(IAsyncEnumerable<CatalogRecord> documents,
