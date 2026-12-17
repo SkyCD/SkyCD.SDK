@@ -33,8 +33,8 @@ dotnet add package SkyCD.SDK --version 3.0.0-alpha.86
 
 ### From source
 
-Clone `https://github.com/SkyCD/SkyCD.SDK`, then name the projects and use the .NET SDK that `global.json` pins; there
-is no solution file and no git submodule.
+Clone `https://github.com/SkyCD/SkyCD.SDK`, then restore and build the project files directly using the .NET SDK that
+`global.json` pins; there is no solution file and no git submodule.
 
 ```sh
 dotnet restore tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --locked-mode
