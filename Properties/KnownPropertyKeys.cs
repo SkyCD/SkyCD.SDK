@@ -12,6 +12,9 @@ public static partial class KnownPropertyKeys
     /// <summary>A catalog description.</summary>
     public const string Description = "description";
 
+    /// <summary>A copyright, license or usage-rights statement.</summary>
+    public const string Rights = "rights";
+
     /// <summary>A normalized one-to-five star rating.</summary>
     public const string Rating = "rating";
 
