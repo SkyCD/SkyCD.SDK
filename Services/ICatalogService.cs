@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -24,9 +23,6 @@ public interface ICatalogService : ICatalogRepository
     /// <summary>Creates a temporary catalog repository whose working storage is deleted on disposal.</summary>
     ICatalogRepository CreateTemporaryCatalogRepository() =>
         throw new NotSupportedException("Temporary catalogs are not supported by this host.");
-
-    /// <summary>Gets the catalog repositories accessible to this caller.</summary>
-    IReadOnlyList<ICatalogRepository> CatalogRepositories => [GetCatalogRepository()];
 
     /// <summary>Selects the entry with this ID in its parent folder in the Contents view.</summary>
     /// <returns>True when the entry was selected. Hosts without a Contents view return false.</returns>
