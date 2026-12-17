@@ -7,16 +7,11 @@ using SkyCD.SDK.Capabilities.Catalog;
 namespace SkyCD.SDK.Services;
 
 /// <summary>Provides document access and authorized mutations for a specific catalog.</summary>
-public interface ICatalogRepository : ICatalogReadRepository
+/// <remarks>Dispose the repository to release access to its catalog. Temporary catalog storage is deleted on disposal.</remarks>
+public interface ICatalogRepository : ICatalogReadRepository, IDisposable
 {
-    /// <summary>Gets the identity of the catalog bound to this repository.</summary>
-    Guid Id { get; }
-
-    /// <summary>Gets the saved catalog path, if one is associated with this repository.</summary>
-    string? Path { get; }
-
-    /// <summary>Gets whether this repository contains temporary catalog working storage.</summary>
-    bool IsTemporary { get; }
+    /// <summary>Gets the opaque identifier of the catalog bound to this repository.</summary>
+    string Id { get; }
 
     /// <summary>Atomically replaces the catalog after the input stream has been consumed and validated.</summary>
     /// <remarks>The host authorizes replacement according to catalog ownership. Plugins may replace temporary catalogs they own.</remarks>

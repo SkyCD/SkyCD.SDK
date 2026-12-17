@@ -5,34 +5,28 @@ using System.Threading.Tasks;
 
 namespace SkyCD.SDK.Services;
 
-/// <summary>Manages access to independently opened catalogs.</summary>
-/// <remarks>The inherited repository access represents the active catalog during migration.</remarks>
+/// <summary>Provides access to the catalog repositories available to a plugin.</summary>
+/// <remarks>The inherited repository access represents the application catalog during migration.</remarks>
 public interface ICatalogService : ICatalogRepository
 {
-    Guid ICatalogRepository.Id => ActiveCatalog?.Id ?? Guid.Empty;
-    string? ICatalogRepository.Path => OpenedCatalogPath;
-    bool ICatalogRepository.IsTemporary => false;
+    string ICatalogRepository.Id => string.Empty;
+    void IDisposable.Dispose() { }
 
-    /// <summary>Gets the repository bound to the currently displayed catalog, if available.</summary>
-    ICatalogRepository? ActiveCatalog => null;
+    /// <summary>Gets the catalog repository bound to the supplied identifier.</summary>
+    /// <remarks>
+    /// Omit the identifier to obtain the application's current catalog. A named identifier opens or creates
+    /// isolated working storage. Reusing an identifier opens the same catalog; disposing a named repository retains its data.
+    /// </remarks>
+    ICatalogRepository GetCatalogRepository(string? catalogId = null) => catalogId is null
+        ? this
+        : throw new NotSupportedException("Named catalogs are not supported by this host.");
+
+    /// <summary>Creates a temporary catalog repository whose working storage is deleted on disposal.</summary>
+    ICatalogRepository CreateTemporaryCatalogRepository() =>
+        throw new NotSupportedException("Temporary catalogs are not supported by this host.");
 
     /// <summary>Gets the catalog repositories accessible to this caller.</summary>
-    IReadOnlyList<ICatalogRepository> Catalogs => ActiveCatalog is { } catalog ? [catalog] : [];
-
-    /// <summary>Opens a catalog file and returns its repository without changing the displayed catalog.</summary>
-    Task<ICatalogRepository> OpenCatalogAsync(string path, CancellationToken cancellationToken = default) =>
-        Task.FromException<ICatalogRepository>(new NotSupportedException("Opening additional catalogs is not supported by this host."));
-
-    /// <summary>Creates an isolated temporary catalog owned by the caller and returns its repository.</summary>
-    Task<ICatalogRepository> CreateTemporaryCatalogAsync(CancellationToken cancellationToken = default) =>
-        Task.FromException<ICatalogRepository>(new NotSupportedException("Temporary catalogs are not supported by this host."));
-
-    /// <summary>Releases the catalog associated with a repository opened or created by this caller.</summary>
-    Task CloseCatalogAsync(ICatalogRepository catalog, CancellationToken cancellationToken = default) =>
-        Task.FromException(new NotSupportedException("Closing additional catalogs is not supported by this host."));
-
-    /// <summary>Gets the path of the active saved catalog, or null if none is available.</summary>
-    string? OpenedCatalogPath { get; }
+    IReadOnlyList<ICatalogRepository> CatalogRepositories => [GetCatalogRepository()];
 
     /// <summary>Selects the entry with this ID in its parent folder in the Contents view.</summary>
     /// <returns>True when the entry was selected. Hosts without a Contents view return false.</returns>
