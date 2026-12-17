@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
+namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog.Exceptions;
 
 /// <summary>A connection to a remote catalog server could not be established.</summary>
 public sealed class RemoteConnectionException(

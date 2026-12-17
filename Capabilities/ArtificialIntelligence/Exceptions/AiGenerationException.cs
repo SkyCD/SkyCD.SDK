@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Capabilities.ArtificialIntelligence;
+namespace SkyCD.SDK.Capabilities.ArtificialIntelligence.Exceptions;
 
 /// <summary>Base class for failures reported by an AI service.</summary>
 public abstract class AiGenerationException : InvalidOperationException

@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Extensions;
+namespace SkyCD.SDK.Extensions.Exceptions;
 
 /// <summary>The query does not expose an asynchronous sequence.</summary>
 public sealed class CatalogQueryAsyncEnumerationNotSupportedException()

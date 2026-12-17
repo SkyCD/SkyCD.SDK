@@ -1,7 +1,7 @@
 using System;
 using System.Text.Json.Nodes;
 
-namespace SkyCD.SDK.Capabilities.Cli;
+namespace SkyCD.SDK.Capabilities.Cli.Exceptions;
 
 /// <summary>A command could not return successful JSON output.</summary>
 public sealed class CliCommandExecutionException(string commandPath, int exitCode, string diagnostic,

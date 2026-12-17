@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
+namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog.Exceptions;
 
 /// <summary>The SSH host key is unknown or changed and must be confirmed before connecting.</summary>
 public sealed class RemoteHostKeyException(string target, string fingerprint, bool changed) : IOException(

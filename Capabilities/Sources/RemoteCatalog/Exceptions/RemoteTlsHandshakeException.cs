@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
+namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog.Exceptions;
 
 /// <summary>The TLS handshake with the server failed.</summary>
 /// <param name="target">The server whose handshake failed.</param>

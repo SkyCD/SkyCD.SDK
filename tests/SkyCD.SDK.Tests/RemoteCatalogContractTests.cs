@@ -1,5 +1,6 @@
 using SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
 using Xunit;
+using SkyCD.SDK.Capabilities.Sources.RemoteCatalog.Exceptions;
 
 namespace SkyCD.SDK.Tests;
 

@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Capabilities.Media;
+namespace SkyCD.SDK.Capabilities.Media.Exceptions;
 
 /// <summary>The metadata gathering input has no file stream available.</summary>
 public sealed class MetadataInputStreamUnavailableException : InvalidOperationException

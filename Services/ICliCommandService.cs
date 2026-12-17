@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using SkyCD.SDK.Capabilities.Cli;
+using SkyCD.SDK.Capabilities.Cli.Exceptions;
 
 namespace SkyCD.SDK.Services;
 

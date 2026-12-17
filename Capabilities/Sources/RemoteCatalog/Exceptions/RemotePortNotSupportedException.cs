@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog;
+namespace SkyCD.SDK.Capabilities.Sources.RemoteCatalog.Exceptions;
 
 /// <summary>The connector does not support the requested port.</summary>
 public sealed class RemotePortNotSupportedException(string scheme, int requestedPort, int defaultPort)

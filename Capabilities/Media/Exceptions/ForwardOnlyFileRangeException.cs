@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Capabilities.Media;
+namespace SkyCD.SDK.Capabilities.Media.Exceptions;
 
 /// <summary>A range on a forward-only file stream requested a nonzero offset.</summary>
 public sealed class ForwardOnlyFileRangeException : NotSupportedException

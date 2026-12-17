@@ -5,6 +5,7 @@ using System.Linq.Expressions;
 using System.Threading;
 using SkyCD.SDK.Capabilities.Catalog;
 using System.Threading.Tasks;
+using SkyCD.SDK.Extensions.Exceptions;
 
 namespace SkyCD.SDK.Extensions;
 

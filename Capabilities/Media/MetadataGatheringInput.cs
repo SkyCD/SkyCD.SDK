@@ -5,6 +5,7 @@ using System.Linq;
 using IOPath = System.IO.Path;
 using SkyCD.SDK.Capabilities.Indexing;
 using SkyCD.SDK.Internal.IO;
+using SkyCD.SDK.Capabilities.Media.Exceptions;
 
 namespace SkyCD.SDK.Capabilities.Media;
 
