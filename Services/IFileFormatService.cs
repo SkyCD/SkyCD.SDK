@@ -5,8 +5,8 @@ namespace SkyCD.SDK.Services;
 
 /// <summary>Finds file-format readers and routes partial catalog writes to file-format plugins.</summary>
 /// <remarks>
-/// Pass the original records from a single <see cref="ICatalogReadRepository.ReadDocumentsAsync"/> snapshot.
-/// Each part can contain any subset of that snapshot. The host retains private catalog properties.
+/// Supply the repository for the desired output. Temporary catalog repositories allow callers to prepare parts
+/// without changing the catalog displayed by the application.
 /// </remarks>
 public interface IFileFormatService
 {
@@ -18,6 +18,9 @@ public interface IFileFormatService
 
     /// <summary>Gets the formats intended only for exporting.</summary>
     IReadOnlyList<FileFormatDescriptor> ExportOnlyFormats { get; }
+
+    /// <summary>Gets the current saved catalog file path to initialize file-oriented workflows, if available.</summary>
+    string? CurrentCatalogFilePath => null;
 
     /// <summary>Gets the active catalog's format when available in Save As, or the highest-priority Save As format.</summary>
     string? DefaultWritingFormatId { get; }
