@@ -8,10 +8,10 @@ namespace SkyCD.SDK.Tests;
 public sealed class CatalogRepositoryWriterTests
 {
     [Fact]
-    public async Task LegacyWriterOnlyReadsTheRepositoryWhenItEnumeratesRecords()
+    public async Task DefaultAssessmentDoesNotReadTheRepository()
     {
         var repository = new Repository();
-        IFileWriter writer = new StreamWriter();
+        IFileWriter writer = new TestWriter();
         Assert.Empty(await writer.AssessDataLossAsync("catalog.test", repository));
         Assert.Equal(0, repository.Queries);
         Assert.Equal(1, await writer.WriteAsync("catalog.test", repository));
@@ -29,12 +29,12 @@ public sealed class CatalogRepositoryWriterTests
         }
     }
 
-    private sealed class StreamWriter : IFileWriter
+    private sealed class TestWriter : IFileWriter
     {
         public FileFormatDescriptor SupportedFormat { get; } = new("test", "Test", [".test"], [], false, true);
 
-        public async Task<long> WriteAsync(string destinationPath, IAsyncEnumerable<CatalogRecord> records,
+        public async Task<long> WriteAsync(string destinationPath, ICatalogReadRepository catalog,
             IReadOnlyDictionary<string, object?>? metadata = null, CancellationToken cancellationToken = default) =>
-            await records.LongCountAsync(cancellationToken);
+            await catalog.ReadDocumentsAsync(cancellationToken).LongCountAsync(cancellationToken);
     }
 }
