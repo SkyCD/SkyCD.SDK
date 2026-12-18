@@ -14,7 +14,7 @@ public static class LiveSourceConfiguration
     };
 
     /// <summary>The required configuration field controlling whether the source is enabled.</summary>
-    public const string IsEnabledProperty = "isEnabled";
+    public static readonly string IsEnabledProperty = JsonNamingPolicy.CamelCase.ConvertName(nameof(ILiveSourceConfigurationModel.IsEnabled));
 
     /// <summary>Returns whether the configuration enables its live source.</summary>
     public static bool IsEnabled(IReadOnlyDictionary<string, object?> configuration) =>
