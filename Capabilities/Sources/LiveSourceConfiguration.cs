@@ -9,6 +9,11 @@ namespace SkyCD.SDK.Capabilities.Sources;
 /// <summary>Reads the nested configuration of a live source folder.</summary>
 public static class LiveSourceConfiguration
 {
+    private static readonly JsonSerializerOptions ModelOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+    };
+
     /// <summary>The required configuration field controlling whether the source is enabled.</summary>
     public const string IsEnabledProperty = "is_enabled";
 
@@ -44,7 +49,7 @@ public static class LiveSourceConfiguration
         }
 
         return (ILiveSourceConfigurationModel)JsonSerializer.Deserialize(
-            JsonSerializer.SerializeToElement(Read(properties)), modelType)!;
+            JsonSerializer.SerializeToElement(Read(properties)), modelType, ModelOptions)!;
     }
 
     private static IReadOnlyDictionary<string, object?> ReadJson(JsonElement json)

@@ -77,7 +77,6 @@ public sealed class LiveSourceContractTests
 
     private sealed class TestConfiguration : ILiveSourceConfigurationModel
     {
-        [JsonPropertyName(LiveSourceConfiguration.IsEnabledProperty)]
         public bool IsEnabled { get; init; } = true;
 
         [JsonPropertyName("endpoint")]
