@@ -8,7 +8,7 @@ public interface IHasSecretProperties
 {
     /// <summary>
     /// Gets the names of protected properties. Use dotted paths for fields of an object property.
-    /// A live source may declare configuration field names and relative paths inside its configuration model.
+    /// For a live source model, prefix the configuration field path with the live-source configuration property key.
     /// </summary>
     string[] SecretPropertiesNames { get; }
 }
