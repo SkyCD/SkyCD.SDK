@@ -7,6 +7,7 @@ using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Plugins;
 using SkyCD.SDK.Capabilities.Sources.Exceptions;
+using SkyCD.SDK.Properties;
 
 namespace SkyCD.SDK.Capabilities.Sources;
 
@@ -35,6 +36,7 @@ public interface ILiveSource : ICatalogFileSource
         string? catalogParentId, CancellationToken cancellationToken = default);
 
     /// <summary>Starts work for the assigned folder using its host-issued write token.</summary>
+    /// <remarks>The folder's live-source configuration property contains an instance of <see cref="ConfigurationModelType"/>.</remarks>
     Task RegisterAsync(CatalogRecord folder, ICatalogMediaToken token, CancellationToken cancellationToken);
 
     /// <summary>Creates standalone tasks for a registered folder.</summary>
@@ -45,8 +47,7 @@ public interface ILiveSource : ICatalogFileSource
     /// </remarks>
     IReadOnlyList<IBackgroundTask> CreateBackgroundTasks(CatalogRecord folder, ICatalogMediaToken token) =>
         Type == LiveSourceType.InternetSource &&
-        LiveSourceConfiguration.IsEnabled(LiveSourceConfiguration.Read(folder.Properties)) &&
-        LiveSourceRefreshSettings.IsEnabled(LiveSourceConfiguration.Read(folder.Properties))
+        LiveSourceRefreshSettings.IsEnabled(folder.Properties.GetValueOrDefault(KnownPropertyKeys.LiveSourceConfiguration) as ILiveSourceConfigurationModel)
             ? [new LiveSourceRefreshTask(this, folder, token)]
             : [];
 
@@ -58,8 +59,7 @@ public interface ILiveSource : ICatalogFileSource
     Task RefreshAsync(CatalogRecord folder, ICatalogMediaToken token, IProgress<int>? progress,
         CancellationToken cancellationToken) =>
         Type == LiveSourceType.InternetSource &&
-        LiveSourceConfiguration.IsEnabled(LiveSourceConfiguration.Read(folder.Properties)) &&
-        LiveSourceRefreshSettings.IsEnabled(LiveSourceConfiguration.Read(folder.Properties))
+        LiveSourceRefreshSettings.IsEnabled(folder.Properties.GetValueOrDefault(KnownPropertyKeys.LiveSourceConfiguration) as ILiveSourceConfigurationModel)
             ? RegisterAsync(folder, token, cancellationToken)
             : Task.CompletedTask;
 

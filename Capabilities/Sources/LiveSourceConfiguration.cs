@@ -33,6 +33,7 @@ public static class LiveSourceConfiguration
         return properties.GetValueOrDefault(KnownPropertyKeys.LiveSourceConfiguration) switch
         {
             IReadOnlyDictionary<string, object?> configuration => configuration,
+            ILiveSourceConfigurationModel model => ReadJson(JsonSerializer.SerializeToElement(model, model.GetType(), ModelOptions)),
             JsonElement { ValueKind: JsonValueKind.Object } json => ReadJson(json),
             _ => ReadOnlyDictionary<string, object?>.Empty
         };
@@ -48,8 +49,16 @@ public static class LiveSourceConfiguration
             throw new ArgumentException("Expected a concrete live source configuration model.", nameof(modelType));
         }
 
+        if (properties.GetValueOrDefault(KnownPropertyKeys.LiveSourceConfiguration) is ILiveSourceConfigurationModel model &&
+            modelType.IsInstanceOfType(model))
+        {
+            return model;
+        }
+
+        var configuration = new Dictionary<string, object?>(Read(properties), StringComparer.Ordinal);
+        configuration[IsEnabledProperty] = IsEnabled(configuration);
         return (ILiveSourceConfigurationModel)JsonSerializer.Deserialize(
-            JsonSerializer.SerializeToElement(Read(properties)), modelType, ModelOptions)!;
+            JsonSerializer.SerializeToElement(configuration), modelType, ModelOptions)!;
     }
 
     private static IReadOnlyDictionary<string, object?> ReadJson(JsonElement json)

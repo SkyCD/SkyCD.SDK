@@ -36,10 +36,7 @@ public sealed class LiveSourceContractTests
         {
             Properties = new Dictionary<string, object?>
             {
-                [KnownPropertyKeys.LiveSourceConfiguration] = new Dictionary<string, object?>
-                {
-                    [LiveSourceRefreshSettings.AutomaticRefreshProperty] = "True"
-                }
+                [KnownPropertyKeys.LiveSourceConfiguration] = new TestConfiguration { IsEnabled = true }
             }
         };
         var token = new TestToken();
@@ -73,6 +70,10 @@ public sealed class LiveSourceContractTests
         Assert.Equal("https://example.test/", configuration.Endpoint);
         Assert.True(configuration.InitialScanComplete);
         Assert.False(configuration.IsEnabled);
+        Assert.Empty(source.CreateBackgroundTasks(folder with
+        {
+            Properties = new Dictionary<string, object?> { [KnownPropertyKeys.LiveSourceConfiguration] = configuration }
+        }, new TestToken()));
     }
 
     private sealed class TestConfiguration : ILiveSourceConfigurationModel
