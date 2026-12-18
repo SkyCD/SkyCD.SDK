@@ -62,6 +62,7 @@ public sealed class LiveSourceContractTests
             {
                 [KnownPropertyKeys.LiveSourceConfiguration] = JsonSerializer.SerializeToElement(new Dictionary<string, object?>
                 {
+                    [LiveSourceConfiguration.IsEnabledProperty] = false,
                     ["endpoint"] = "https://example.test/",
                     ["initial_scan_complete"] = true
                 })
@@ -71,10 +72,14 @@ public sealed class LiveSourceContractTests
         var configuration = Assert.IsType<TestConfiguration>(LiveSourceConfiguration.Parse(folder.Properties, source.ConfigurationModelType));
         Assert.Equal("https://example.test/", configuration.Endpoint);
         Assert.True(configuration.InitialScanComplete);
+        Assert.False(configuration.IsEnabled);
     }
 
     private sealed class TestConfiguration : ILiveSourceConfigurationModel
     {
+        [JsonPropertyName(LiveSourceConfiguration.IsEnabledProperty)]
+        public bool IsEnabled { get; init; } = true;
+
         [JsonPropertyName("endpoint")]
         public string? Endpoint { get; init; }
 

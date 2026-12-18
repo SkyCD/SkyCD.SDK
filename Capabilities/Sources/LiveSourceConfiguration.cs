@@ -9,6 +9,19 @@ namespace SkyCD.SDK.Capabilities.Sources;
 /// <summary>Reads the nested configuration of a live source folder.</summary>
 public static class LiveSourceConfiguration
 {
+    /// <summary>The required configuration field controlling whether the source is enabled.</summary>
+    public const string IsEnabledProperty = "is_enabled";
+
+    /// <summary>Returns whether the configuration enables its live source.</summary>
+    public static bool IsEnabled(IReadOnlyDictionary<string, object?> configuration) =>
+        configuration.GetValueOrDefault(IsEnabledProperty) switch
+        {
+            false => false,
+            string value when bool.TryParse(value, out var enabled) => enabled,
+            JsonElement { ValueKind: JsonValueKind.False } => false,
+            _ => true
+        };
+
     /// <summary>Returns the configured fields from the catalog property object.</summary>
     public static IReadOnlyDictionary<string, object?> Read(IReadOnlyDictionary<string, object?> properties)
     {
