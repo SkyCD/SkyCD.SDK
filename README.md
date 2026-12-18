@@ -59,7 +59,7 @@ using SkyCD.SDK.Capabilities.Configuration;
 
 [assembly: PluginId("com.example.myplugin")]
 [assembly: MinHostVersion("3.0.0")]
-public sealed class MyPlugin : IPluginConfigurationCapability
+public sealed class MyPlugin : IPluginConfigurationCapability<MySettings>
 {
     // Implement each capability member the host calls.
 }
@@ -75,27 +75,51 @@ guides are in <https://github.com/SkyCD/SkyCD/tree/main/docs/plugins>.
 ### Services, storage and diagnostics
 
 Host services are constructor parameters, which keeps a capability testable with fakes: `ICatalogService` for catalog
-records and live sources, `IPluginDatabaseService` for plugin-owned collections, and
-`SkyCD.SDK.Capabilities.Logging.ILogger` for diagnostics. Application-scoped collections need no open catalog, and
-migrating storage needs only the same plugin ID and collection names.
+records and live sources, `IPluginDatabaseService` for typed plugin settings and data tables, and
+`SkyCD.SDK.Capabilities.Logging.ILogger` for diagnostics. Application-scoped storage needs no open catalog, and
+migrating storage needs only the same plugin ID and table names.
 
 ```csharp
-using System.Collections.Generic;
+using System.Linq;
 using SkyCD.SDK.Capabilities;
 using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.SDK.Capabilities.Storage;
 using SkyCD.SDK.Services;
 
+public sealed class PluginSettings
+{
+    public bool Enabled { get; set; }
+    public string? DefaultFolder { get; set; }
+}
+
+public sealed class TrustedHost : IPluginRecord
+{
+    public string Id { get; set; } = string.Empty;
+    public string Fingerprint { get; set; } = string.Empty;
+}
+
 public sealed class TrustCapability(IPluginDatabaseService storage, ILogger logger) : IPluginCapability
 {
-    private readonly IPluginCollection trustedHosts = storage.OpenCollection("trusted-hosts");
+    private readonly IPluginSettingsRepository<PluginSettings> settings = storage.OpenMainTable<PluginSettings>();
+    private readonly IPluginTableRepository<TrustedHost> trustedHosts = storage.OpenTable<TrustedHost>("trusted-hosts");
+
     public void Trust(string hostKey, string fingerprint)
     {
         logger.Log(PluginLogLevel.Debug, $"Storing a trusted host key for {hostKey}.");
-        trustedHosts.Upsert(hostKey, new Dictionary<string, object?> { ["fingerprint"] = fingerprint });
+        trustedHosts.Upsert(new TrustedHost { Id = hostKey, Fingerprint = fingerprint });
     }
+
+    public bool IsTrusted(string hostKey) =>
+        trustedHosts.Query().Any(host => host.Id == hostKey);
 }
 ```
+
+All plugins share the main settings table, but each plugin only reads and writes its own record through
+`OpenMainTable<TSettings>()`. Lists and advanced data use plugin-owned tables opened by name through
+`OpenTable<TRecord>(name)`; each table is isolated to the owning plugin, keeps records typed through
+`IPluginRecord`, and runs filters, ordering, paging, scalar projections, `Count`, `LongCount` and `Any` in the
+storage host. Unsupported query expressions throw `NotSupportedException`. Use `CreateTemporaryTable<TRecord>` for
+short-lived data that is removed when the returned repository is disposed.
 
 Log levels match `--log-level`: 0 None, 1 Critical, 2 Error, 3 Warning, 4 Information, 5 Debug, 6 Trace. Read
 `MinimumLevel` for the host's threshold, guard expensive messages with `IsEnabled(PluginLogLevel.Debug)`, alias the
@@ -122,9 +146,9 @@ public static class Reports
 }
 ```
 
-An `ILiveSource` returns an embedded `PluginConfigurationPage` from `GetFormFieldsForCreateAsync` when a source
-needs extra fields; the host supplies the folder type, catalog path and target parent, saves the accepted page
-before `RegisterAsync`, and null means the standard fields suffice. Use the folder's token to upsert and delete
+An `ILiveSource` returns an embedded `PluginFormPage` from `GetFormFieldsForCreateAsync` when a source needs
+extra fields; the host supplies the folder type, catalog path and target parent, saves the accepted
+`PluginFormResult.Values` before `RegisterAsync`, and null means the standard fields suffice. Use the folder's token to upsert and delete
 records with stable IDs and a relative catalog path or an authorized physical path, upsert the folder's own ID
 to change its configuration, and declare credential names with `IHasSecretProperties`. Gatherers implement
 `IMetadataGatherer` with `MetadataTarget` (`MatchesHost`, `IsAbsoluteHttpUrl`) and a `MetadataGatheringInput`,
@@ -143,7 +167,7 @@ falls back to another plugin. AI providers expose services through
 `IArtifactIntelligentService` and calls `AskAsync`.
 
 What a caller has to know: host methods take an optional `CancellationToken`, and most observable members return
-null rather than throwing (`GetDocumentAsync`, `IPluginCollection.Get`); exceptions stay for failures such as
+null rather than throwing (`GetDocumentAsync`, `IPluginTableRepository.Get`); exceptions stay for failures such as
 `PluginIconResolutionException` and the typed `Ai*Exception` types. Ownership is explicit:
 `ICatalogFileSource.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `FileReadResult.Records` is
 forward-only, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and
@@ -153,8 +177,9 @@ property when the value is null; unsupported query expressions throw `NotSupport
 `ITranslationService.Get` returns the key itself when untranslated. No type claims thread safety, and the shared
 `IHttpClient` spaces requests per origin and leaves request, response and body-read cancellation to the caller.
 
-UI values cross as `object` because the package references no UI framework: `PluginConfigurationPage.Content` is
-an `object` the host puts on screen on its UI thread and disposes with the page, and the `IPluginIconResolver`
+UI values cross as `object` because the package references no UI framework: `PluginConfigurationPage<TSettings>.Content`
+and `PluginFormPage.Content` are `object` values the host puts on screen on its UI thread and disposes with the page,
+and the `IPluginIconResolver`
 methods return an Avalonia `IImage` that their documentation comments name without the package depending on it.
 
 ## Testing & Quality

@@ -1,12 +1,11 @@
-using System;
-using System.Collections.Generic;
-
 namespace SkyCD.SDK.Capabilities.Configuration;
 
 /// <summary>
 /// Request payload for opening a plugin configuration surface.
 /// </summary>
-public sealed class PluginConfigurationRequest
+/// <typeparam name="TSettings">The typed settings model persisted for this plugin.</typeparam>
+public sealed class PluginConfigurationRequest<TSettings>
+    where TSettings : class, new()
 {
     /// <summary>
     /// Gets the configuration identifier the plugin is expected to handle.
@@ -14,8 +13,7 @@ public sealed class PluginConfigurationRequest
     public required string ConfigurationId { get; init; }
 
     /// <summary>
-    /// Gets the settings currently persisted for the plugin.
+    /// Gets the settings currently persisted for the plugin, or defaults when none exist.
     /// </summary>
-    public IReadOnlyDictionary<string, string?> CurrentSettings { get; init; } =
-        new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+    public TSettings CurrentSettings { get; init; } = new();
 }

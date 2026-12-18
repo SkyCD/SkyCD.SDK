@@ -3,16 +3,28 @@ using SkyCD.SDK.Capabilities.Storage;
 namespace SkyCD.SDK.Services;
 
 /// <summary>
-/// Application-wide database collections available only through the owning plugin identity. Accept this interface in a capability
-/// constructor to access plugin data independently of the open catalog.
+/// Application-scoped plugin data repositories available only through the owning plugin identity. Accept this interface
+/// in a capability constructor to access plugin data independently of the open catalog.
 /// </summary>
 public interface IPluginDatabaseService
 {
-    /// <summary>Opens a persistent collection in the application database, creating it on first use.</summary>
-    /// <param name="name">The collection name as seen by the owning plugin, without host namespacing.</param>
-    IPluginCollection OpenCollection(string name);
+    /// <summary>
+    /// Opens the plugin's typed settings record in the shared main plugin table, creating defaults on first read.
+    /// </summary>
+    /// <remarks>
+    /// The main table is shared physically by every plugin, while the host isolates each plugin to its own record.
+    /// </remarks>
+    /// <typeparam name="TSettings">The plugin-defined settings model.</typeparam>
+    IPluginSettingsRepository<TSettings> OpenMainTable<TSettings>() where TSettings : class, new();
 
-    /// <summary>Creates an operation-scoped collection that is deleted when disposed.</summary>
-    /// <remarks>Each call creates a fresh collection, even when the name is reused.</remarks>
-    IPluginTemporaryCollection CreateTemporaryCollection(string name);
+    /// <summary>Opens a typed table owned by this plugin, creating it on first use.</summary>
+    /// <param name="name">The table name as seen by the owning plugin, without host namespacing.</param>
+    /// <typeparam name="TRecord">The plugin-defined record model.</typeparam>
+    IPluginTableRepository<TRecord> OpenTable<TRecord>(string name) where TRecord : class, IPluginRecord;
+
+    /// <summary>Creates an operation-scoped typed table that is deleted when disposed.</summary>
+    /// <remarks>Each call creates a fresh table, even when the name is reused.</remarks>
+    /// <param name="name">The table name as seen by the owning plugin.</param>
+    /// <typeparam name="TRecord">The plugin-defined record model.</typeparam>
+    IPluginTemporaryTableRepository<TRecord> CreateTemporaryTable<TRecord>(string name) where TRecord : class, IPluginRecord;
 }

@@ -9,10 +9,12 @@ namespace SkyCD.SDK.Capabilities.Configuration;
 /// can read the draft without creating UI. Neither creation nor acceptance may persist settings
 /// or mutate running capabilities. The host owns persistence and disposes the page on close.
 /// </summary>
-public sealed class PluginConfigurationPage(
+/// <typeparam name="TSettings">The typed settings model persisted for this plugin.</typeparam>
+public sealed class PluginConfigurationPage<TSettings>(
     Func<object> createContent,
-    Func<CancellationToken, Task<PluginConfigurationResult>> acceptAsync,
+    Func<CancellationToken, Task<PluginConfigurationResult<TSettings>>> acceptAsync,
     Action? dispose = null) : IDisposable
+    where TSettings : class, new()
 {
     private object? content;
     private bool disposed;
@@ -28,7 +30,7 @@ public sealed class PluginConfigurationPage(
     }
 
     /// <summary>Validates and snapshots the draft without saving it. May be called again after a failed Save.</summary>
-    public Task<PluginConfigurationResult> AcceptAsync(CancellationToken cancellationToken = default)
+    public Task<PluginConfigurationResult<TSettings>> AcceptAsync(CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         cancellationToken.ThrowIfCancellationRequested();
