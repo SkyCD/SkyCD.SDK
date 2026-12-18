@@ -47,7 +47,7 @@ public interface ILiveSource : ICatalogFileSource
     /// </remarks>
     IReadOnlyList<IBackgroundTask> CreateBackgroundTasks(CatalogRecord folder, ICatalogMediaToken token) =>
         Type == LiveSourceType.InternetSource &&
-        LiveSourceRefreshSettings.IsEnabled(folder.Properties.GetValueOrDefault(KnownPropertyKeys.LiveSourceConfiguration) as ILiveSourceConfigurationModel)
+        folder.Properties.GetValueOrDefault(KnownPropertyKeys.LiveSourceConfiguration) is ILiveSourceConfigurationModel { IsEnabled: true }
             ? [new LiveSourceRefreshTask(this, folder, token)]
             : [];
 
@@ -59,7 +59,7 @@ public interface ILiveSource : ICatalogFileSource
     Task RefreshAsync(CatalogRecord folder, ICatalogMediaToken token, IProgress<int>? progress,
         CancellationToken cancellationToken) =>
         Type == LiveSourceType.InternetSource &&
-        LiveSourceRefreshSettings.IsEnabled(folder.Properties.GetValueOrDefault(KnownPropertyKeys.LiveSourceConfiguration) as ILiveSourceConfigurationModel)
+        folder.Properties.GetValueOrDefault(KnownPropertyKeys.LiveSourceConfiguration) is ILiveSourceConfigurationModel { IsEnabled: true }
             ? RegisterAsync(folder, token, cancellationToken)
             : Task.CompletedTask;
 
