@@ -17,6 +17,8 @@ public sealed class PropertiesCollectionTests
             ["empty"] = null
         };
         var snapshot = new PropertiesCollection(values);
+        var insensitive = new PropertiesCollection(new System.Collections.Generic.Dictionary<string, object?>(System.StringComparer.OrdinalIgnoreCase) { ["Title"] = "Test" });
+        Assert.Equal("Test", insensitive.GetValue<string>("title"));
         Assert.Same(model, snapshot.GetValue<object>("model"));
         Assert.Equal(4, snapshot.GetValue<int>("count"));
         Assert.Null(snapshot.GetValue<string>("model"));

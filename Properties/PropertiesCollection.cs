@@ -21,8 +21,13 @@ public sealed class PropertiesCollection : IPropertiesCollection, IReadOnlyDicti
         values = new Dictionary<string, object?>(comparer);
     }
 
-    /// <summary>Copies an existing property bag into an ordinal property collection.</summary>
-    public PropertiesCollection(IEnumerable<KeyValuePair<string, object?>> properties) : this(properties, StringComparer.Ordinal)
+    /// <summary>Copies an existing property bag, preserving its key comparer when available.</summary>
+    public PropertiesCollection(IEnumerable<KeyValuePair<string, object?>> properties) : this(properties, properties switch
+    {
+        PropertiesCollection collection => collection.values.Comparer,
+        Dictionary<string, object?> dictionary => dictionary.Comparer,
+        _ => StringComparer.Ordinal
+    })
     {
     }
 
