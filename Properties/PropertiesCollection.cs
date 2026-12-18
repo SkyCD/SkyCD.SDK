@@ -40,6 +40,9 @@ public sealed class PropertiesCollection : IPropertiesCollection
     bool ICollection<KeyValuePair<string, object?>>.IsReadOnly => false;
 
     /// <inheritdoc/>
+    public T? GetValue<T>(string key) => values.GetValue<T>(key);
+
+    /// <inheritdoc/>
     public void Add(string key, object? value) => values.Add(key, value);
 
     /// <inheritdoc/>

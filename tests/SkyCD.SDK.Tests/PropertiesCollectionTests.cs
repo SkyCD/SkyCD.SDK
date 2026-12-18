@@ -7,6 +7,28 @@ namespace SkyCD.SDK.Tests;
 public sealed class PropertiesCollectionTests
 {
     [Fact]
+    public void TypedLookupReturnsTheStoredInstanceOrDefault()
+    {
+        var model = new object();
+        var values = new System.Collections.Generic.Dictionary<string, object?>
+        {
+            ["model"] = model,
+            ["count"] = 4,
+            ["empty"] = null
+        };
+        System.Collections.Generic.IReadOnlyDictionary<string, object?> snapshot = values;
+        Assert.Same(model, snapshot.GetValue<object>("model"));
+        Assert.Equal(4, snapshot.GetValue<int>("count"));
+        Assert.Null(snapshot.GetValue<string>("model"));
+        Assert.Null(snapshot.GetValue<object>("empty"));
+        Assert.Null(snapshot.GetValue<object>("missing"));
+
+        IPropertiesCollection editable = new PropertiesCollection { ["model"] = model };
+        Assert.Same(model, editable.GetValue<object>("model"));
+        Assert.Null(editable.GetValue<string>("model"));
+    }
+
+    [Fact]
     public void EditingWritesAndJsonRoundTripPreserveExplicitNull()
     {
         IPropertiesCollection properties = new PropertiesCollection
