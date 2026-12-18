@@ -22,9 +22,10 @@ public interface ICatalogRepository : ICatalogReadRepository, IDisposable
     /// <remarks>
     /// SkyCD controls the resulting catalog ID and parent. Committed inserts enter the metadata pipeline
     /// when collection is enabled.
-    /// Upserting the registered folder's own ID as a folder record updates its supplied plugin properties.
+    /// Upserting the registered folder's own ID as a folder record updates the supplied fields within
+    /// its nested live source configuration.
     /// SkyCD protects declared secrets and preserves the folder's placement and host-managed settings.
-    /// A null property value removes that property.
+    /// A null configuration field value removes that field.
     /// </remarks>
     Task UpsertAsync(ICatalogMediaToken token, CatalogRecord record, CancellationToken cancellationToken = default);
 

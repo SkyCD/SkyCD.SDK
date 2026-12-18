@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using SkyCD.SDK.Capabilities.Sources;
 
 namespace SkyCD.SDK.Capabilities.Catalog;
@@ -40,6 +41,7 @@ public sealed record CatalogRecord(string Id, string Name, CatalogRecordKind Kin
     public string? SourceType { get; init; }
 
     /// <summary>The configuration stored on this live source folder.</summary>
+    [JsonIgnore]
     public IReadOnlyDictionary<string, object?> SourceConfiguration =>
         LiveSourceConfiguration.Read(Properties);
 
