@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text.Json;
-using SkyCD.SDK.Properties;
 
 namespace SkyCD.SDK.Capabilities.Sources;
 
@@ -28,9 +27,9 @@ public static class LiveSourceConfiguration
         };
 
     /// <summary>Returns the configured fields from the catalog property object.</summary>
-    public static IReadOnlyDictionary<string, object?> Read(IReadOnlyDictionary<string, object?> properties)
+    public static IReadOnlyDictionary<string, object?> Read(object? configurationValue)
     {
-        return properties.GetValueOrDefault(KnownPropertyKeys.LiveSourceConfiguration) switch
+        return configurationValue switch
         {
             IReadOnlyDictionary<string, object?> configuration => configuration,
             ILiveSourceConfigurationModel model => ReadJson(JsonSerializer.SerializeToElement(model, model.GetType(), ModelOptions)),
@@ -40,22 +39,21 @@ public static class LiveSourceConfiguration
     }
 
     /// <summary>Deserializes the folder's configuration into the model declared by its live source.</summary>
-    public static ILiveSourceConfigurationModel Parse(IReadOnlyDictionary<string, object?> properties, Type modelType)
+    public static ILiveSourceConfigurationModel Parse(object? configurationValue, Type modelType)
     {
-        ArgumentNullException.ThrowIfNull(properties);
         ArgumentNullException.ThrowIfNull(modelType);
         if (!typeof(ILiveSourceConfigurationModel).IsAssignableFrom(modelType) || modelType.IsAbstract)
         {
             throw new ArgumentException("Expected a concrete live source configuration model.", nameof(modelType));
         }
 
-        if (properties.GetValueOrDefault(KnownPropertyKeys.LiveSourceConfiguration) is ILiveSourceConfigurationModel model &&
+        if (configurationValue is ILiveSourceConfigurationModel model &&
             modelType.IsInstanceOfType(model))
         {
             return model;
         }
 
-        var configuration = new Dictionary<string, object?>(Read(properties), StringComparer.Ordinal);
+        var configuration = new Dictionary<string, object?>(Read(configurationValue), StringComparer.Ordinal);
         configuration[IsEnabledProperty] = IsEnabled(configuration);
         return (ILiveSourceConfigurationModel)JsonSerializer.Deserialize(
             JsonSerializer.SerializeToElement(configuration), modelType, ModelOptions)!;
