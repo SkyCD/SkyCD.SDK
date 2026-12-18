@@ -28,7 +28,7 @@ package read access, and map the feed to `SkyCD.*` identifiers with `<packageSou
 
 ```powershell
 dotnet nuget add source https://nuget.pkg.github.com/SkyCD/index.json --name skycd
-dotnet add package SkyCD.SDK --version 3.0.0-alpha.87
+dotnet add package SkyCD.SDK --version 3.0.0-alpha.94
 ```
 
 ### From source
@@ -44,7 +44,7 @@ dotnet nuget add source "$PWD/artifacts" --name skycd-sdk-local
 
 ## Usage
 
-The contract is 182 public types, 63 of them interfaces. A plugin declares identity with assembly attributes and
+The contract is 183 public types, 64 of them interfaces. A plugin declares identity with assembly attributes and
 implements capability interfaces; the host injects services.
 
 ### Plugin identity and capabilities
@@ -172,7 +172,7 @@ The `SDK NuGet` workflow (`.github/workflows/nuget.yml`) runs that sequence in i
 workflow pins, which `global.json` selects with `rollForward: latestFeature`. The project enables
 `Nullable`, disables `ImplicitUsings`, generates an XML documentation file and commits resolved versions,
 and `.editorconfig` keeps style rules at suggestion severity, so the `-warnaserror` pack is the real warning
-gate. `tests/SkyCD.SDK.Tests` runs on xUnit: 61 `[Fact]` and `[Theory]` methods across 21 files.
+gate. `tests/SkyCD.SDK.Tests` runs on xUnit: 72 `[Fact]` and `[Theory]` methods across 26 files.
 
 ## Contributing
 
@@ -184,7 +184,7 @@ gate. `tests/SkyCD.SDK.Tests` runs on xUnit: 61 `[Fact]` and `[Theory]` methods 
 - Before committing, run the two `dotnet format` checks listed in [Testing & Quality](#testing--quality).
 - New NuGet dependencies must pass the SkyCD license gate, which rejects GPL, LGPL, AGPL, SSPL-1.0 and CC-BY-NC
   (<https://github.com/SkyCD/SkyCD/blob/main/docs/legal/dependency-policy.md>), and restore runs with `--locked-mode`.
-- Releasing: bump `Version` on `main`, tag that commit with the matching name such as `v3.0.0-alpha.87`, and let the
+- Releasing: bump `Version` on `main`, tag that commit with the matching name such as `v3.0.0-alpha.94`, and let the
   workflow verify the tag against `PackageVersion` before `publish` pushes to GitHub Packages with `--skip-duplicate`.
 
 The package adds no third-party code or
