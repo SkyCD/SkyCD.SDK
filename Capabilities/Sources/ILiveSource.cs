@@ -32,7 +32,7 @@ public interface ILiveSource : ICatalogFileSource
     /// <param name="catalogPath">The current catalog path, or null if the catalog has no saved path.</param>
     /// <param name="catalogParentId">The target parent ID, or null for the catalog root.</param>
     /// <param name="cancellationToken">Cancels creation of the setup page.</param>
-    Task<PluginConfigurationPage?> GetFormFieldsForCreateAsync(string folderType, string? catalogPath,
+    Task<PluginFormPage?> GetFormFieldsForCreateAsync(string folderType, string? catalogPath,
         string? catalogParentId, CancellationToken cancellationToken = default);
 
     /// <summary>Starts work for the assigned folder using its host-issued write token.</summary>

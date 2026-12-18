@@ -6,8 +6,8 @@ namespace SkyCD.SDK.Capabilities.AutoTranslation;
 
 /// <summary>Provides one or more automatic translation methods from the same provider.</summary>
 /// <remarks>
-/// Providers can contribute an Options page through <see cref="Configuration.IPluginConfigurationCapability"/>
-/// and receive persisted settings through <see cref="Configuration.IPluginSettingsConsumer"/>.
+/// Providers can contribute an Options page through <c>IPluginConfigurationCapability&lt;TSettings&gt;</c>
+/// and receive persisted settings through <c>IPluginSettingsConsumer&lt;TSettings&gt;</c>.
 /// </remarks>
 public interface IAutomaticTranslatorCapability : IPluginCapability
 {
