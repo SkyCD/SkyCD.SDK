@@ -5,11 +5,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Extensions;
+using SkyCD.SDK.Models;
+using SkyCD.SDK.Repositories;
 
 namespace SkyCD.SDK.Services;
 
 /// <summary>Read-only access to the documents of a specific catalog.</summary>
-public interface ICatalogReadRepository
+public interface ICatalogReadRepository : IRepository<CatalogRecord>
 {
     /// <summary>Captures the records of this catalog when called and returns their forward-only stream.</summary>
     /// <remarks>Changes to the catalog after this call do not affect the returned records.</remarks>
@@ -37,6 +39,8 @@ public interface ICatalogReadRepository
     /// Use <see cref="CatalogQueryExtensions.ToListAsync{T}"/> for asynchronous materialization.
     /// </remarks>
     IQueryable<CatalogRecord> QueryDocuments();
+
+    IQueryable<CatalogRecord> IRepository<CatalogRecord>.Query() => QueryDocuments();
 
     /// <summary>Gets a single record from the catalog, or null if the record is unavailable.</summary>
     /// <remarks>The returned record omits protected properties, like the document stream.</remarks>

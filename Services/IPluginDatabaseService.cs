@@ -1,4 +1,5 @@
 using SkyCD.SDK.Capabilities.Storage;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Services;
 
@@ -15,7 +16,7 @@ public interface IPluginDatabaseService
     /// The main table is shared physically by every plugin, while the host isolates each plugin to its own record.
     /// </remarks>
     /// <typeparam name="TSettings">The plugin-defined settings model.</typeparam>
-    IPluginSettingsRepository<TSettings> OpenMainTable<TSettings>() where TSettings : class, new();
+    IPluginSettingsRepository<TSettings> OpenMainTable<TSettings>() where TSettings : class, IModel, new();
 
     /// <summary>Opens a typed table owned by this plugin, creating it on first use.</summary>
     /// <param name="name">The table name as seen by the owning plugin, without host namespacing.</param>

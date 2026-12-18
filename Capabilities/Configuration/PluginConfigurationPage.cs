@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Capabilities.Configuration;
 
@@ -14,7 +15,7 @@ public sealed class PluginConfigurationPage<TSettings>(
     Func<object> createContent,
     Func<CancellationToken, Task<PluginConfigurationResult<TSettings>>> acceptAsync,
     Action? dispose = null) : IDisposable
-    where TSettings : class, new()
+    where TSettings : class, IModel, new()
 {
     private object? content;
     private bool disposed;

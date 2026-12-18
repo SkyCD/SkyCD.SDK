@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Capabilities.Configuration;
 
@@ -9,7 +10,7 @@ namespace SkyCD.SDK.Capabilities.Configuration;
 /// </summary>
 /// <typeparam name="TSettings">The typed settings model persisted for this plugin.</typeparam>
 public interface IPluginConfigurationCapability<TSettings> : IPluginCapability
-    where TSettings : class, new()
+    where TSettings : class, IModel, new()
 {
     /// <summary>
     /// Gets the descriptors of the contributed configuration pages in sidebar order.

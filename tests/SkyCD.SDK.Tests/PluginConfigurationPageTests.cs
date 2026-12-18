@@ -2,13 +2,14 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Configuration;
+using SkyCD.SDK.Models;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;
 
 public sealed class PluginConfigurationPageTests
 {
-    private sealed class SampleSettings
+    private sealed class SampleSettings : IModel
     {
         public string Value { get; set; } = "default";
     }

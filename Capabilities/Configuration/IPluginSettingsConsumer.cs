@@ -1,3 +1,5 @@
+using SkyCD.SDK.Models;
+
 namespace SkyCD.SDK.Capabilities.Configuration;
 
 /// <summary>
@@ -11,7 +13,7 @@ namespace SkyCD.SDK.Capabilities.Configuration;
 /// Implementations must tolerate repeated calls and must publish nothing when collection is disabled.
 /// </remarks>
 public interface IPluginSettingsConsumer<TSettings> : IPluginCapability
-    where TSettings : class, new()
+    where TSettings : class, IModel, new()
 {
     /// <summary>Applies the persisted settings of the owning plugin.</summary>
     void ApplySettings(TSettings settings);

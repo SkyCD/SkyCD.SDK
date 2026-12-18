@@ -1,9 +1,10 @@
+using SkyCD.SDK.Models;
 using SkyCD.SDK.Properties;
 
 namespace SkyCD.SDK.Capabilities.Catalog;
 
 /// <summary>A record in a catalog snapshot, an import stream, or a live source mutation.</summary>
-public sealed record CatalogRecord(string Id, string Name, CatalogRecordKind Kind)
+public sealed record CatalogRecord(string Id, string Name, CatalogRecordKind Kind) : IModel
 {
     /// <summary>The virtual path of a record.</summary>
     /// <remarks>

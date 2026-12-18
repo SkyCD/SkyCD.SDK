@@ -1,3 +1,4 @@
+using SkyCD.SDK.Models;
 namespace SkyCD.SDK.Capabilities.Configuration;
 
 /// <summary>
@@ -5,7 +6,7 @@ namespace SkyCD.SDK.Capabilities.Configuration;
 /// </summary>
 /// <typeparam name="TSettings">The typed settings model persisted for this plugin.</typeparam>
 public sealed class PluginConfigurationRequest<TSettings>
-    where TSettings : class, new()
+    where TSettings : class, IModel, new()
 {
     /// <summary>
     /// Gets the configuration identifier the plugin is expected to handle.

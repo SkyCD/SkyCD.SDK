@@ -44,7 +44,7 @@ dotnet nuget add source "$PWD/artifacts" --name skycd-sdk-local
 
 ## Usage
 
-The contract is 182 public types, 63 of them interfaces. A plugin declares identity with assembly attributes and
+The contract is 184 public types, 65 of them interfaces. A plugin declares identity with assembly attributes and
 implements capability interfaces; the host injects services.
 
 ### Plugin identity and capabilities
@@ -84,9 +84,10 @@ using System.Linq;
 using SkyCD.SDK.Capabilities;
 using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.SDK.Capabilities.Storage;
+using SkyCD.SDK.Models;
 using SkyCD.SDK.Services;
 
-public sealed class PluginSettings
+public sealed class PluginSettings : IModel
 {
     public bool Enabled { get; set; }
     public string? DefaultFolder { get; set; }

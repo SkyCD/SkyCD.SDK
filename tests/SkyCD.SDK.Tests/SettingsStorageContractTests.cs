@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using SkyCD.SDK.Capabilities;
+using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.Storage;
+using SkyCD.SDK.Models;
+using SkyCD.SDK.Repositories;
 using SkyCD.SDK.Services;
 using Xunit;
 
@@ -16,7 +19,7 @@ public sealed class SettingsStorageContractTests
         public string Fingerprint { get; set; } = string.Empty;
     }
 
-    private sealed class PluginSettings
+    private sealed class PluginSettings : IModel
     {
         public string Greeting { get; set; } = "Default greeting";
         public bool Enabled { get; set; }
@@ -36,6 +39,21 @@ public sealed class SettingsStorageContractTests
         var persisted = capability.Settings.Get();
         Assert.Equal("Hello", persisted.Greeting);
         Assert.True(persisted.Enabled);
+    }
+
+    [Fact]
+    public void ModelsAndRepositoriesShareTheCommonContracts()
+    {
+        var capability = new SettingsCapability(new InMemorySettingsStorage());
+
+        Assert.IsAssignableFrom<IModel>(new CatalogRecord("entry", "Entry", CatalogRecordKind.File));
+        Assert.IsAssignableFrom<IModel>(new PluginSettings());
+        Assert.IsAssignableFrom<IModel>(new TrustedHost());
+        Assert.IsAssignableFrom<IRepository<PluginSettings>>(capability.Settings);
+        Assert.IsAssignableFrom<IRepository<TrustedHost>>(capability.TrustedHosts);
+        Assert.True(typeof(IRepository<CatalogRecord>).IsAssignableFrom(typeof(ICatalogReadRepository)));
+        var queried = Assert.Single(((IRepository<PluginSettings>)capability.Settings).Query().ToList());
+        Assert.Equal("Default greeting", queried.Greeting);
     }
 
     [Fact]
@@ -71,7 +89,7 @@ public sealed class SettingsStorageContractTests
         private object? settings;
 
         public IPluginSettingsRepository<TSettings> OpenMainTable<TSettings>()
-            where TSettings : class, new() =>
+            where TSettings : class, IModel, new() =>
             new InMemorySettingsRepository<TSettings>(() => settings as TSettings ?? new TSettings(),
                 value => settings = value);
 
@@ -92,7 +110,7 @@ public sealed class SettingsStorageContractTests
 
     private sealed class InMemorySettingsRepository<TSettings>(Func<TSettings> get, Action<TSettings> save)
         : IPluginSettingsRepository<TSettings>
-        where TSettings : class, new()
+        where TSettings : class, IModel, new()
     {
         public TSettings Get() => get();
 
