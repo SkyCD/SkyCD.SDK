@@ -16,7 +16,7 @@ public sealed class PropertiesCollectionTests
             ["count"] = 4,
             ["empty"] = null
         };
-        System.Collections.Generic.IReadOnlyDictionary<string, object?> snapshot = values;
+        var snapshot = new PropertiesCollection(values);
         Assert.Same(model, snapshot.GetValue<object>("model"));
         Assert.Equal(4, snapshot.GetValue<int>("count"));
         Assert.Null(snapshot.GetValue<string>("model"));

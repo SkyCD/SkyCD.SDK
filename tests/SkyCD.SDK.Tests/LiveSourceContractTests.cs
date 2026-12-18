@@ -33,7 +33,7 @@ public sealed class LiveSourceContractTests
 
         folder = folder with
         {
-            Properties = new Dictionary<string, object?>
+            Properties = new PropertiesCollection
             {
                 [KnownPropertyKeys.LiveSourceConfiguration] = new TestConfiguration { IsEnabled = true }
             }
@@ -54,7 +54,7 @@ public sealed class LiveSourceContractTests
         ILiveSource source = new TestLiveSource();
         var folder = new CatalogRecord("folder", "Folder", CatalogRecordKind.Folder)
         {
-            Properties = new Dictionary<string, object?>
+            Properties = new PropertiesCollection
             {
                 [KnownPropertyKeys.LiveSourceConfiguration] = JsonSerializer.SerializeToElement(new Dictionary<string, object?>
                 {
@@ -76,7 +76,7 @@ public sealed class LiveSourceContractTests
         Assert.False(serialized.TryGetProperty(nameof(TestConfiguration.IsEnabled), out _));
         Assert.Empty(source.CreateBackgroundTasks(folder with
         {
-            Properties = new Dictionary<string, object?> { [KnownPropertyKeys.LiveSourceConfiguration] = configuration }
+            Properties = new PropertiesCollection { [KnownPropertyKeys.LiveSourceConfiguration] = configuration }
         }, new TestToken()));
     }
 
