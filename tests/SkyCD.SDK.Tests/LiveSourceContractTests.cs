@@ -58,22 +58,22 @@ public sealed class LiveSourceContractTests
             {
                 [KnownPropertyKeys.LiveSourceConfiguration] = JsonSerializer.SerializeToElement(new Dictionary<string, object?>
                 {
-                    [LiveSourceConfiguration.IsEnabledProperty] = false,
+                    ["isEnabled"] = false,
                     ["endpoint"] = "https://example.test/",
                     ["initialScanComplete"] = true
                 })
             }
         };
 
-        var configuration = Assert.IsType<TestConfiguration>(LiveSourceConfiguration.Parse(folder.Properties[KnownPropertyKeys.LiveSourceConfiguration], source.ConfigurationModelType));
+        var configuration = Assert.IsType<TestConfiguration>(folder.Properties.GetValue<JsonElement>(KnownPropertyKeys.LiveSourceConfiguration).Deserialize(source.ConfigurationModelType, JsonSerializerOptions.Web));
         Assert.Equal("https://example.test/", configuration.Endpoint);
         Assert.True(configuration.InitialScanComplete);
         Assert.False(configuration.IsEnabled);
-        var serialized = LiveSourceConfiguration.Read(configuration);
-        Assert.Equal(false, serialized["isEnabled"]);
-        Assert.Equal("https://example.test/", serialized["endpoint"]);
-        Assert.Equal(true, serialized["initialScanComplete"]);
-        Assert.False(serialized.ContainsKey(nameof(TestConfiguration.IsEnabled)));
+        var serialized = JsonSerializer.SerializeToElement(configuration, JsonSerializerOptions.Web);
+        Assert.False(serialized.GetProperty("isEnabled").GetBoolean());
+        Assert.Equal("https://example.test/", serialized.GetProperty("endpoint").GetString());
+        Assert.True(serialized.GetProperty("initialScanComplete").GetBoolean());
+        Assert.False(serialized.TryGetProperty(nameof(TestConfiguration.IsEnabled), out _));
         Assert.Empty(source.CreateBackgroundTasks(folder with
         {
             Properties = new Dictionary<string, object?> { [KnownPropertyKeys.LiveSourceConfiguration] = configuration }
