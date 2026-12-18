@@ -10,11 +10,11 @@ public static class LiveSourceConfiguration
 {
     private static readonly JsonSerializerOptions ModelOptions = new()
     {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
     /// <summary>The required configuration field controlling whether the source is enabled.</summary>
-    public const string IsEnabledProperty = "is_enabled";
+    public const string IsEnabledProperty = "isEnabled";
 
     /// <summary>Returns whether the configuration enables its live source.</summary>
     public static bool IsEnabled(IReadOnlyDictionary<string, object?> configuration) =>
@@ -56,7 +56,7 @@ public static class LiveSourceConfiguration
         var configuration = new Dictionary<string, object?>(Read(configurationValue), StringComparer.Ordinal);
         configuration[IsEnabledProperty] = IsEnabled(configuration);
         return (ILiveSourceConfigurationModel)JsonSerializer.Deserialize(
-            JsonSerializer.SerializeToElement(configuration), modelType, ModelOptions)!;
+            JsonSerializer.SerializeToElement(configuration, ModelOptions), modelType, ModelOptions)!;
     }
 
     private static IReadOnlyDictionary<string, object?> ReadJson(JsonElement json)

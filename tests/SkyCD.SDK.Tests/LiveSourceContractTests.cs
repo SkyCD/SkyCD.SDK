@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.Configuration;
@@ -61,7 +60,7 @@ public sealed class LiveSourceContractTests
                 {
                     [LiveSourceConfiguration.IsEnabledProperty] = false,
                     ["endpoint"] = "https://example.test/",
-                    ["initial_scan_complete"] = true
+                    ["initialScanComplete"] = true
                 })
             }
         };
@@ -80,10 +79,8 @@ public sealed class LiveSourceContractTests
     {
         public bool IsEnabled { get; init; } = true;
 
-        [JsonPropertyName("endpoint")]
         public string? Endpoint { get; init; }
 
-        [JsonPropertyName("initial_scan_complete")]
         public bool InitialScanComplete { get; init; }
     }
 
