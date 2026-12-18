@@ -7,6 +7,7 @@ using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Plugins;
 using SkyCD.SDK.Capabilities.Sources.Exceptions;
+using SkyCD.SDK.Properties;
 
 namespace SkyCD.SDK.Capabilities.Sources;
 
@@ -15,6 +16,9 @@ public interface ILiveSource : ICatalogFileSource
 {
     /// <summary>Gets the Add to List category for the source.</summary>
     LiveSourceType Type { get; }
+
+    /// <summary>The concrete configuration model that describes this source's persisted settings.</summary>
+    Type ConfigurationModelType { get; }
 
     /// <summary>Gets the stable source type IDs this plugin handles.</summary>
     IReadOnlyCollection<string> SupportedFolderTypes { get; }
@@ -32,6 +36,7 @@ public interface ILiveSource : ICatalogFileSource
         string? catalogParentId, CancellationToken cancellationToken = default);
 
     /// <summary>Starts work for the assigned folder using its host-issued write token.</summary>
+    /// <remarks>The folder's live-source configuration property contains an instance of <see cref="ConfigurationModelType"/>.</remarks>
     Task RegisterAsync(CatalogRecord folder, ICatalogMediaToken token, CancellationToken cancellationToken);
 
     /// <summary>Creates standalone tasks for a registered folder.</summary>
@@ -41,7 +46,8 @@ public interface ILiveSource : ICatalogFileSource
     /// receive an hourly refresh task. Sources can return their own tasks or an empty list.
     /// </remarks>
     IReadOnlyList<IBackgroundTask> CreateBackgroundTasks(CatalogRecord folder, ICatalogMediaToken token) =>
-        Type == LiveSourceType.InternetSource && LiveSourceRefreshSettings.IsEnabled(folder.Properties)
+        Type == LiveSourceType.InternetSource &&
+        folder.Properties.GetValue<ILiveSourceConfigurationModel>(KnownPropertyKeys.LiveSourceConfiguration)?.IsEnabled == true
             ? [new LiveSourceRefreshTask(this, folder, token)]
             : [];
 
@@ -52,7 +58,8 @@ public interface ILiveSource : ICatalogFileSource
     /// </remarks>
     Task RefreshAsync(CatalogRecord folder, ICatalogMediaToken token, IProgress<int>? progress,
         CancellationToken cancellationToken) =>
-        Type == LiveSourceType.InternetSource && LiveSourceRefreshSettings.IsEnabled(folder.Properties)
+        Type == LiveSourceType.InternetSource &&
+        folder.Properties.GetValue<ILiveSourceConfigurationModel>(KnownPropertyKeys.LiveSourceConfiguration)?.IsEnabled == true
             ? RegisterAsync(folder, token, cancellationToken)
             : Task.CompletedTask;
 

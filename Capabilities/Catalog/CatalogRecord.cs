@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using SkyCD.SDK.Properties;
 
 namespace SkyCD.SDK.Capabilities.Catalog;
 
@@ -42,6 +42,5 @@ public sealed record CatalogRecord(string Id, string Name, CatalogRecordKind Kin
     public string? SourceFilePath { get; init; }
 
     /// <summary>The persisted metadata and configuration values available to this operation.</summary>
-    public IReadOnlyDictionary<string, object?> Properties { get; init; } =
-        System.Collections.ObjectModel.ReadOnlyDictionary<string, object?>.Empty;
+    public PropertiesCollection Properties { get; init; } = new();
 }

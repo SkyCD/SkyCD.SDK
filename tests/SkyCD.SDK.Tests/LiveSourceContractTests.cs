@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using System.Threading;
+using System.Text.Json;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Sources;
 using Xunit;
+using SkyCD.SDK.Properties;
 using SkyCD.SDK.Capabilities.Sources.Exceptions;
 
 namespace SkyCD.SDK.Tests;
@@ -31,9 +33,9 @@ public sealed class LiveSourceContractTests
 
         folder = folder with
         {
-            Properties = new Dictionary<string, object?>
+            Properties = new PropertiesCollection
             {
-                [LiveSourceRefreshSettings.AutomaticRefreshProperty] = "True"
+                [KnownPropertyKeys.LiveSourceConfiguration] = new TestConfiguration { IsEnabled = true }
             }
         };
         var token = new TestToken();
@@ -46,10 +48,52 @@ public sealed class LiveSourceContractTests
         Assert.Same(token, Assert.Single(implementation.RefreshTokens));
     }
 
+    [Fact]
+    public void StoredConfigurationParsesIntoTheDeclaredModel()
+    {
+        ILiveSource source = new TestLiveSource();
+        var folder = new CatalogRecord("folder", "Folder", CatalogRecordKind.Folder)
+        {
+            Properties = new PropertiesCollection
+            {
+                [KnownPropertyKeys.LiveSourceConfiguration] = JsonSerializer.SerializeToElement(new Dictionary<string, object?>
+                {
+                    ["isEnabled"] = false,
+                    ["endpoint"] = "https://example.test/",
+                    ["initialScanComplete"] = true
+                })
+            }
+        };
+
+        var configuration = Assert.IsType<TestConfiguration>(folder.Properties.GetValue<JsonElement>(KnownPropertyKeys.LiveSourceConfiguration).Deserialize(source.ConfigurationModelType, JsonSerializerOptions.Web));
+        Assert.Equal("https://example.test/", configuration.Endpoint);
+        Assert.True(configuration.InitialScanComplete);
+        Assert.False(configuration.IsEnabled);
+        var serialized = JsonSerializer.SerializeToElement(configuration, JsonSerializerOptions.Web);
+        Assert.False(serialized.GetProperty("isEnabled").GetBoolean());
+        Assert.Equal("https://example.test/", serialized.GetProperty("endpoint").GetString());
+        Assert.True(serialized.GetProperty("initialScanComplete").GetBoolean());
+        Assert.False(serialized.TryGetProperty(nameof(TestConfiguration.IsEnabled), out _));
+        Assert.Empty(source.CreateBackgroundTasks(folder with
+        {
+            Properties = new PropertiesCollection { [KnownPropertyKeys.LiveSourceConfiguration] = configuration }
+        }, new TestToken()));
+    }
+
+    private sealed class TestConfiguration : ILiveSourceConfigurationModel
+    {
+        public bool IsEnabled { get; init; } = true;
+
+        public string? Endpoint { get; init; }
+
+        public bool InitialScanComplete { get; init; }
+    }
+
     private sealed class TestToken : ICatalogMediaToken;
 
     private sealed class TestLiveSource : ILiveSource
     {
+        public System.Type ConfigurationModelType => typeof(TestConfiguration);
         public LiveSourceType Type => LiveSourceType.InternetSource;
         public IReadOnlyCollection<string> SupportedFolderTypes => [];
 
