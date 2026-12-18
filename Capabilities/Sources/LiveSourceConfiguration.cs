@@ -1,0 +1,55 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Text.Json;
+using SkyCD.SDK.Properties;
+using SkyCD.SDK.Capabilities.Catalog;
+
+namespace SkyCD.SDK.Capabilities.Sources;
+
+/// <summary>Reads the nested configuration of a live source folder.</summary>
+public static class LiveSourceConfiguration
+{
+    /// <summary>Returns the configured fields from the catalog property object.</summary>
+    public static IReadOnlyDictionary<string, object?> Read(IReadOnlyDictionary<string, object?> properties)
+    {
+        return properties.GetValueOrDefault(KnownPropertyKeys.LiveSourceConfiguration) switch
+        {
+            IReadOnlyDictionary<string, object?> configuration => configuration,
+            JsonElement { ValueKind: JsonValueKind.Object } json => ReadJson(json),
+            _ => ReadOnlyDictionary<string, object?>.Empty
+        };
+    }
+
+    /// <summary>Deserializes the folder's configuration into the model declared by its live source.</summary>
+    public static ILiveSourceConfigurationModel Parse(CatalogRecord folder, Type modelType)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        ArgumentNullException.ThrowIfNull(modelType);
+        if (!typeof(ILiveSourceConfigurationModel).IsAssignableFrom(modelType) || modelType.IsAbstract)
+        {
+            throw new ArgumentException("Expected a concrete live source configuration model.", nameof(modelType));
+        }
+
+        return (ILiveSourceConfigurationModel)JsonSerializer.Deserialize(
+            JsonSerializer.SerializeToElement(folder.SourceConfiguration), modelType)!;
+    }
+
+    private static IReadOnlyDictionary<string, object?> ReadJson(JsonElement json)
+    {
+        var configuration = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (var field in json.EnumerateObject())
+        {
+            configuration[field.Name] = field.Value.ValueKind switch
+            {
+                JsonValueKind.String => field.Value.GetString(),
+                JsonValueKind.True => true,
+                JsonValueKind.False => false,
+                JsonValueKind.Null => null,
+                _ => field.Value.Clone()
+            };
+        }
+
+        return configuration;
+    }
+}

@@ -1,10 +1,13 @@
 using System.Collections.Generic;
 using System.Threading;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Sources;
 using Xunit;
+using SkyCD.SDK.Properties;
 using SkyCD.SDK.Capabilities.Sources.Exceptions;
 
 namespace SkyCD.SDK.Tests;
@@ -33,7 +36,10 @@ public sealed class LiveSourceContractTests
         {
             Properties = new Dictionary<string, object?>
             {
-                [LiveSourceRefreshSettings.AutomaticRefreshProperty] = "True"
+                [KnownPropertyKeys.LiveSourceConfiguration] = new Dictionary<string, object?>
+                {
+                    [LiveSourceRefreshSettings.AutomaticRefreshProperty] = "True"
+                }
             }
         };
         var token = new TestToken();
@@ -46,10 +52,41 @@ public sealed class LiveSourceContractTests
         Assert.Same(token, Assert.Single(implementation.RefreshTokens));
     }
 
+    [Fact]
+    public void StoredConfigurationParsesIntoTheDeclaredModel()
+    {
+        ILiveSource source = new TestLiveSource();
+        var folder = new CatalogRecord("folder", "Folder", CatalogRecordKind.Folder)
+        {
+            Properties = new Dictionary<string, object?>
+            {
+                [KnownPropertyKeys.LiveSourceConfiguration] = JsonSerializer.SerializeToElement(new Dictionary<string, object?>
+                {
+                    ["endpoint"] = "https://example.test/",
+                    ["initial_scan_complete"] = true
+                })
+            }
+        };
+
+        var configuration = Assert.IsType<TestConfiguration>(LiveSourceConfiguration.Parse(folder, source.ConfigurationModelType));
+        Assert.Equal("https://example.test/", configuration.Endpoint);
+        Assert.True(configuration.InitialScanComplete);
+    }
+
+    private sealed class TestConfiguration : ILiveSourceConfigurationModel
+    {
+        [JsonPropertyName("endpoint")]
+        public string? Endpoint { get; init; }
+
+        [JsonPropertyName("initial_scan_complete")]
+        public bool InitialScanComplete { get; init; }
+    }
+
     private sealed class TestToken : ICatalogMediaToken;
 
     private sealed class TestLiveSource : ILiveSource
     {
+        public System.Type ConfigurationModelType => typeof(TestConfiguration);
         public LiveSourceType Type => LiveSourceType.InternetSource;
         public IReadOnlyCollection<string> SupportedFolderTypes => [];
 

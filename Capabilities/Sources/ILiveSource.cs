@@ -16,6 +16,9 @@ public interface ILiveSource : ICatalogFileSource
     /// <summary>Gets the Add to List category for the source.</summary>
     LiveSourceType Type { get; }
 
+    /// <summary>The concrete configuration model that describes this source's persisted settings.</summary>
+    Type ConfigurationModelType { get; }
+
     /// <summary>Gets the stable source type IDs this plugin handles.</summary>
     IReadOnlyCollection<string> SupportedFolderTypes { get; }
 
@@ -41,7 +44,7 @@ public interface ILiveSource : ICatalogFileSource
     /// receive an hourly refresh task. Sources can return their own tasks or an empty list.
     /// </remarks>
     IReadOnlyList<IBackgroundTask> CreateBackgroundTasks(CatalogRecord folder, ICatalogMediaToken token) =>
-        Type == LiveSourceType.InternetSource && LiveSourceRefreshSettings.IsEnabled(folder.Properties)
+        Type == LiveSourceType.InternetSource && LiveSourceRefreshSettings.IsEnabled(folder.SourceConfiguration)
             ? [new LiveSourceRefreshTask(this, folder, token)]
             : [];
 
@@ -52,7 +55,7 @@ public interface ILiveSource : ICatalogFileSource
     /// </remarks>
     Task RefreshAsync(CatalogRecord folder, ICatalogMediaToken token, IProgress<int>? progress,
         CancellationToken cancellationToken) =>
-        Type == LiveSourceType.InternetSource && LiveSourceRefreshSettings.IsEnabled(folder.Properties)
+        Type == LiveSourceType.InternetSource && LiveSourceRefreshSettings.IsEnabled(folder.SourceConfiguration)
             ? RegisterAsync(folder, token, cancellationToken)
             : Task.CompletedTask;
 

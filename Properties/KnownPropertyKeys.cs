@@ -6,14 +6,17 @@ public static partial class KnownPropertyKeys
     /// <summary>A typed catalog item location.</summary>
     public const string ItemLocation = "skycd.item_location";
 
-    /// <summary>The provider identifier for an account license record.</summary>
-    public const string AccountProvider = "skycd.account_provider";
+    /// <summary>The plugin-defined type of a live source folder.</summary>
+    public const string LiveSourceType = "skycd.live_source_type";
 
-    /// <summary>The stable provider-issued identifier for an account record.</summary>
-    public const string AccountRecordId = "skycd.account_record_id";
+    /// <summary>The object containing a live source folder's plugin configuration.</summary>
+    public const string LiveSourceConfiguration = "skycd.live_source_configuration";
 
-    /// <summary>The licensed product represented by an account record.</summary>
-    public const string AccountProduct = "skycd.account_product";
+    /// <summary>The ID assigned by a live source to one of its records.</summary>
+    public const string LiveSourceRecordId = "skycd.live_source_record_id";
+
+    /// <summary>The plugin ID of the live source that owns a record.</summary>
+    public const string LiveSourceOwner = "skycd.live_source_owner";
 
     /// <summary>A catalog comment.</summary>
     public const string Comment = "comment";
