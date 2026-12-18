@@ -13,8 +13,8 @@ public sealed class CatalogPropertyModelContractTests
     {
         ICatalogPropertyModelProvider provider = new TestPropertyModelProvider();
         var registration = Assert.Single(provider.PropertyModels);
-        Assert.Equal("skycd.item_location", registration.PropertyName);
-        Assert.Equal(typeof(TestLocationModel), registration.ModelType);
+        Assert.Equal("skycd.item_location", registration.Key);
+        Assert.Equal(typeof(TestLocationModel), registration.Value);
     }
 
     [Fact]
@@ -33,10 +33,11 @@ public sealed class CatalogPropertyModelContractTests
 
     private sealed class TestPropertyModelProvider : ICatalogPropertyModelProvider
     {
-        public IReadOnlyCollection<CatalogPropertyModel> PropertyModels { get; } =
-        [
-            new("skycd.item_location", typeof(TestLocationModel))
-        ];
+        public IDictionary<string, Type> PropertyModels { get; } =
+            new Dictionary<string, Type>
+            {
+                ["skycd.item_location"] = typeof(TestLocationModel)
+            };
     }
 
     private sealed class TestLocationModel
