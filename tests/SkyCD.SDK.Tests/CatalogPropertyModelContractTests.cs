@@ -13,14 +13,14 @@ public sealed class CatalogPropertyModelContractTests
     {
         ICatalogPropertyModelProvider provider = new TestPropertyModelProvider();
         var registration = Assert.Single(provider.PropertyModels);
-        Assert.Equal("skycd.item_location", registration.Key);
-        Assert.Equal(typeof(TestLocationModel), registration.Value);
+        Assert.Equal("skycd.example_model", registration.Key);
+        Assert.Equal(typeof(TestExampleModel), registration.Value);
     }
 
     [Fact]
     public void ModelReadHookUsesTheDocumentedSignature()
     {
-        var method = typeof(TestLocationModel).GetMethod(
+        var method = typeof(TestExampleModel).GetMethod(
             "TryParse",
             System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
         Assert.NotNull(method);
@@ -28,7 +28,7 @@ public sealed class CatalogPropertyModelContractTests
         var parameters = method.GetParameters();
         Assert.Equal(2, parameters.Length);
         Assert.Equal(typeof(object), parameters[0].ParameterType);
-        Assert.Equal(typeof(TestLocationModel).MakeByRefType(), parameters[1].ParameterType);
+        Assert.Equal(typeof(TestExampleModel).MakeByRefType(), parameters[1].ParameterType);
     }
 
     private sealed class TestPropertyModelProvider : ICatalogPropertyModelProvider
@@ -36,17 +36,17 @@ public sealed class CatalogPropertyModelContractTests
         public IDictionary<string, Type> PropertyModels { get; } =
             new Dictionary<string, Type>
             {
-                ["skycd.item_location"] = typeof(TestLocationModel)
+                ["skycd.example_model"] = typeof(TestExampleModel)
             };
     }
 
-    private sealed class TestLocationModel
+    private sealed class TestExampleModel
     {
         public string? Name { get; init; }
 
-        public static bool TryParse(object? stored, out TestLocationModel model)
+        public static bool TryParse(object? stored, out TestExampleModel model)
         {
-            model = new TestLocationModel();
+            model = new TestExampleModel();
             return stored is null;
         }
     }

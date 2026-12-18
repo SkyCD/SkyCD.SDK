@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -24,4 +25,36 @@ public interface ICatalogImportPluginCapability : IPluginCapability
     Task<ImportOutcome?> OnEntriesImportedAsync(
         IReadOnlyList<CatalogRecord> entries,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Converts freshly imported entries and plugin-owned metadata sections into the plugin's storage.
+    /// </summary>
+    /// <param name="entries">The entries written by the import.</param>
+    /// <param name="metadata">Catalog-level metadata sections from the imported file, keyed by section name.</param>
+    /// <param name="cancellationToken">Cancels the pass; the host still isolates and bounds each plugin.</param>
+    /// <returns>The import outcome, or null when the plugin had nothing to do.</returns>
+    /// <remarks>The default implementation forwards to <see cref="OnEntriesImportedAsync"/>.</remarks>
+    Task<ImportOutcome?> OnCatalogImportedAsync(
+        IReadOnlyList<CatalogRecord> entries,
+        IReadOnlyDictionary<string, JsonElement> metadata,
+        CancellationToken cancellationToken = default) =>
+        OnEntriesImportedAsync(entries, cancellationToken);
+
+    /// <summary>
+    /// Converts freshly imported entries and plugin-owned metadata sections for one catalog into the
+    /// plugin's storage. The catalog id names the catalog being loaded or converted and is the id the host
+    /// later passes to <see cref="ICatalogMetadataProvider.GetCatalogMetadata"/> when saving it again.
+    /// </summary>
+    /// <param name="entries">The entries written by the import.</param>
+    /// <param name="metadata">Catalog-level metadata sections from the imported file, keyed by section name.</param>
+    /// <param name="catalogId">The catalog identity the imported entries belong to.</param>
+    /// <param name="cancellationToken">Cancels the pass; the host still isolates and bounds each plugin.</param>
+    /// <returns>The import outcome, or null when the plugin had nothing to do.</returns>
+    /// <remarks>The default implementation forwards to the metadata overload.</remarks>
+    Task<ImportOutcome?> OnCatalogImportedAsync(
+        IReadOnlyList<CatalogRecord> entries,
+        IReadOnlyDictionary<string, JsonElement> metadata,
+        string catalogId,
+        CancellationToken cancellationToken = default) =>
+        OnCatalogImportedAsync(entries, metadata, cancellationToken);
 }

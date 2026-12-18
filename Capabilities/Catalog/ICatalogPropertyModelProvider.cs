@@ -9,7 +9,7 @@ namespace SkyCD.SDK.Capabilities.Catalog;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Each entry maps a catalog property key, for example <c>skycd.item_location</c>, to a CLR model type.
+/// Each entry maps a catalog property key, for example <c>skycd.example_model</c>, to a CLR model type.
 /// The model type must have a public parameterless constructor and be serializable with the host's default
 /// JSON conventions (camel-case member names). It may optionally declare the read hook
 /// <c>public static bool TryParse(object? stored, out TModel model)</c>. The host calls the hook first with
