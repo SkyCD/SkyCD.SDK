@@ -69,6 +69,11 @@ public sealed class LiveSourceContractTests
         Assert.Equal("https://example.test/", configuration.Endpoint);
         Assert.True(configuration.InitialScanComplete);
         Assert.False(configuration.IsEnabled);
+        var serialized = LiveSourceConfiguration.Read(configuration);
+        Assert.Equal(false, serialized["isEnabled"]);
+        Assert.Equal("https://example.test/", serialized["endpoint"]);
+        Assert.Equal(true, serialized["initialScanComplete"]);
+        Assert.False(serialized.ContainsKey(nameof(TestConfiguration.IsEnabled)));
         Assert.Empty(source.CreateBackgroundTasks(folder with
         {
             Properties = new Dictionary<string, object?> { [KnownPropertyKeys.LiveSourceConfiguration] = configuration }
