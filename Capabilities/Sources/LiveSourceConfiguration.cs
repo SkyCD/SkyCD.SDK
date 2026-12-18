@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text.Json;
 using SkyCD.SDK.Properties;
-using SkyCD.SDK.Capabilities.Catalog;
 
 namespace SkyCD.SDK.Capabilities.Sources;
 
@@ -22,9 +21,9 @@ public static class LiveSourceConfiguration
     }
 
     /// <summary>Deserializes the folder's configuration into the model declared by its live source.</summary>
-    public static ILiveSourceConfigurationModel Parse(CatalogRecord folder, Type modelType)
+    public static ILiveSourceConfigurationModel Parse(IReadOnlyDictionary<string, object?> properties, Type modelType)
     {
-        ArgumentNullException.ThrowIfNull(folder);
+        ArgumentNullException.ThrowIfNull(properties);
         ArgumentNullException.ThrowIfNull(modelType);
         if (!typeof(ILiveSourceConfigurationModel).IsAssignableFrom(modelType) || modelType.IsAbstract)
         {
@@ -32,7 +31,7 @@ public static class LiveSourceConfiguration
         }
 
         return (ILiveSourceConfigurationModel)JsonSerializer.Deserialize(
-            JsonSerializer.SerializeToElement(folder.SourceConfiguration), modelType)!;
+            JsonSerializer.SerializeToElement(Read(properties)), modelType)!;
     }
 
     private static IReadOnlyDictionary<string, object?> ReadJson(JsonElement json)

@@ -44,7 +44,7 @@ public interface ILiveSource : ICatalogFileSource
     /// receive an hourly refresh task. Sources can return their own tasks or an empty list.
     /// </remarks>
     IReadOnlyList<IBackgroundTask> CreateBackgroundTasks(CatalogRecord folder, ICatalogMediaToken token) =>
-        Type == LiveSourceType.InternetSource && LiveSourceRefreshSettings.IsEnabled(folder.SourceConfiguration)
+        Type == LiveSourceType.InternetSource && LiveSourceRefreshSettings.IsEnabled(LiveSourceConfiguration.Read(folder.Properties))
             ? [new LiveSourceRefreshTask(this, folder, token)]
             : [];
 
@@ -55,7 +55,7 @@ public interface ILiveSource : ICatalogFileSource
     /// </remarks>
     Task RefreshAsync(CatalogRecord folder, ICatalogMediaToken token, IProgress<int>? progress,
         CancellationToken cancellationToken) =>
-        Type == LiveSourceType.InternetSource && LiveSourceRefreshSettings.IsEnabled(folder.SourceConfiguration)
+        Type == LiveSourceType.InternetSource && LiveSourceRefreshSettings.IsEnabled(LiveSourceConfiguration.Read(folder.Properties))
             ? RegisterAsync(folder, token, cancellationToken)
             : Task.CompletedTask;
 

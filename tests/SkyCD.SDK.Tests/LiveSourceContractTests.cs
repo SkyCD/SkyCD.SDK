@@ -68,7 +68,7 @@ public sealed class LiveSourceContractTests
             }
         };
 
-        var configuration = Assert.IsType<TestConfiguration>(LiveSourceConfiguration.Parse(folder, source.ConfigurationModelType));
+        var configuration = Assert.IsType<TestConfiguration>(LiveSourceConfiguration.Parse(folder.Properties, source.ConfigurationModelType));
         Assert.Equal("https://example.test/", configuration.Endpoint);
         Assert.True(configuration.InitialScanComplete);
     }
