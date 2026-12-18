@@ -6,6 +6,15 @@ public static partial class KnownPropertyKeys
     /// <summary>A typed catalog item location.</summary>
     public const string ItemLocation = "skycd.item_location";
 
+    /// <summary>The provider identifier for an account license record.</summary>
+    public const string AccountProvider = "skycd.account_provider";
+
+    /// <summary>The stable provider-issued identifier for an account record.</summary>
+    public const string AccountRecordId = "skycd.account_record_id";
+
+    /// <summary>The licensed product represented by an account record.</summary>
+    public const string AccountProduct = "skycd.account_product";
+
     /// <summary>A catalog comment.</summary>
     public const string Comment = "comment";
 
