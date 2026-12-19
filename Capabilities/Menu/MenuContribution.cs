@@ -5,7 +5,7 @@ namespace SkyCD.SDK.Capabilities.Menu;
 /// <summary>
 /// Describes a host menu contribution exposed by a plugin. For main-menu contributions,
 /// <paramref name="Location"/> names the host menu or context-menu group; for contributions returned by
-/// <see cref="IMenuPluginCapability.GetContextMenuContributions"/>, it names the submenu and an empty value
+/// <see cref="IMenuPluginCapability.ContextMenuContributions"/>, it names the submenu and an empty value
 /// places the item directly in the context menu. <paramref name="RequiresLocalFile"/> marks a contribution
 /// that only makes sense for one selected local file; the host keeps it disabled for folders, network
 /// entries, media entries and links. <paramref name="RequiresWritableFormat"/> marks a contribution that
