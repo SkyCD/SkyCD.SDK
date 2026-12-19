@@ -54,7 +54,7 @@ public sealed class CatalogCollectionTests
     {
         ICatalogCollection catalogs = new TestCatalogCollection(new TestCatalog("active"));
 
-        var temporary = catalogs.CreateTemporaryCatalog();
+        var temporary = catalogs.CreateTemporary();
 
         Assert.Same(temporary, catalogs[temporary.Id]);
         Assert.Contains(temporary, await catalogs.GetAll().ToArrayAsync());
@@ -111,7 +111,7 @@ public sealed class CatalogCollectionTests
             return catalogs.FirstOrDefault(catalog => catalog.Id == id);
         }
 
-        public ICatalog CreateTemporaryCatalog()
+        public ICatalog CreateTemporary()
         {
             var catalog = new TestCatalog("temp-" + Guid.NewGuid().ToString("N"));
             catalogs.Add(catalog);

@@ -55,7 +55,7 @@ public interface ICatalogCollection : ICatalogQueryableCollection<ICatalog>, ICo
         throw new NotSupportedException("The catalog collection is read-only.");
 
     /// <summary>Creates a temporary catalog whose working storage is deleted on disposal.</summary>
-    ICatalog CreateTemporaryCatalog();
+    ICatalog CreateTemporary();
 
     /// <summary>Selects the entry with this ID in its parent folder in the Contents view.</summary>
     /// <returns>True when the entry was selected. Hosts without a Contents view return false.</returns>
