@@ -8,10 +8,10 @@ using SkyCD.SDK.Extensions;
 
 namespace SkyCD.SDK.Services;
 
-/// <summary>Read-only access to the documents of a specific catalog.</summary>
-public interface ICatalogReadRepository
+/// <summary>Read-only access to the items of a specific catalog.</summary>
+public interface ICatalogItemReadRepository
 {
-    /// <summary>Captures the records of this catalog when called and returns their forward-only stream.</summary>
+    /// <summary>Captures the items of this catalog when called and returns their forward-only stream.</summary>
     /// <remarks>Changes to the catalog after this call do not affect the returned records.</remarks>
     IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default)
     {
@@ -38,8 +38,8 @@ public interface ICatalogReadRepository
     /// </remarks>
     IQueryable<CatalogRecord> QueryDocuments();
 
-    /// <summary>Gets a single record from the catalog, or null if the record is unavailable.</summary>
-    /// <remarks>The returned record omits protected properties, like the document stream.</remarks>
+    /// <summary>Gets a single item from the catalog, or null if the item is unavailable.</summary>
+    /// <remarks>The returned item omits protected properties, like the document stream.</remarks>
     async Task<CatalogRecord?> GetDocumentAsync(string id, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
