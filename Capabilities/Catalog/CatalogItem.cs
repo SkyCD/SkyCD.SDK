@@ -2,20 +2,20 @@ using SkyCD.SDK.Properties;
 
 namespace SkyCD.SDK.Capabilities.Catalog;
 
-/// <summary>A record in a catalog snapshot, an import stream, or a live source mutation.</summary>
-public sealed record CatalogRecord(string Id, string Name, CatalogRecordKind Kind)
+/// <summary>An item in a catalog snapshot, an import stream, or a live source mutation.</summary>
+public sealed record CatalogItem(string Id, string Name, CatalogItemKind Kind)
 {
-    /// <summary>The virtual path of a record.</summary>
+    /// <summary>The virtual path of an item.</summary>
     /// <remarks>
-    /// When a live source writes a record without a physical file, this may be a slash-separated path
+    /// When a live source writes an item without a physical file, this may be a slash-separated path
     /// relative to the registered folder. Its last segment must match <see cref="Name"/>.
     /// </remarks>
     public string? Path { get; init; }
 
-    /// <summary>The parent record ID, or null for a root-level record.</summary>
+    /// <summary>The parent item ID, or null for a root-level item.</summary>
     /// <remarks>
-    /// A root-level record may represent real catalog data; a null parent does not identify a
-    /// synthetic record. A catalog can contain multiple root-level records. The host chooses
+    /// A root-level item may represent real catalog data; a null parent does not identify a
+    /// synthetic item. A catalog can contain multiple root-level items. The host chooses
     /// the parent for live source mutations.
     /// </remarks>
     public string? ParentId { get; init; }
@@ -27,7 +27,7 @@ public sealed record CatalogRecord(string Id, string Name, CatalogRecordKind Kin
     public long ChildrenCount { get; init; }
 
     /// <summary>Whether the original contents have been fully enumerated.</summary>
-    public CatalogRecordContentsState ContentsState { get; init; }
+    public CatalogItemContentsState ContentsState { get; init; }
 
     /// <summary>The catalog status assigned to the entry.</summary>
     public string? Status { get; init; }

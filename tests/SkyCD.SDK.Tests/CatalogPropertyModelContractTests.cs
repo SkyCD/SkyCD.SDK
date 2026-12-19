@@ -12,15 +12,18 @@ public sealed class CatalogPropertyModelContractTests
     public void ProviderExposesRegisteredPropertyModels()
     {
         ICatalogPropertyModelProvider provider = new TestPropertyModelProvider();
-        var registration = Assert.Single(provider.PropertyModels);
-        Assert.Equal("skycd.item_location", registration.Key);
-        Assert.Equal(typeof(TestLocationModel), registration.Value);
+        var itemRegistration = Assert.Single(provider.ItemPropertyModels);
+        Assert.Equal("skycd.example_model", itemRegistration.Key);
+        Assert.Equal(typeof(TestExampleModel), itemRegistration.Value);
+        var catalogRegistration = Assert.Single(provider.CatalogPropertyModels);
+        Assert.Equal("skycd.example_catalog_model", catalogRegistration.Key);
+        Assert.Equal(typeof(TestExampleModel), catalogRegistration.Value);
     }
 
     [Fact]
     public void ModelReadHookUsesTheDocumentedSignature()
     {
-        var method = typeof(TestLocationModel).GetMethod(
+        var method = typeof(TestExampleModel).GetMethod(
             "TryParse",
             System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
         Assert.NotNull(method);
@@ -28,25 +31,31 @@ public sealed class CatalogPropertyModelContractTests
         var parameters = method.GetParameters();
         Assert.Equal(2, parameters.Length);
         Assert.Equal(typeof(object), parameters[0].ParameterType);
-        Assert.Equal(typeof(TestLocationModel).MakeByRefType(), parameters[1].ParameterType);
+        Assert.Equal(typeof(TestExampleModel).MakeByRefType(), parameters[1].ParameterType);
     }
 
     private sealed class TestPropertyModelProvider : ICatalogPropertyModelProvider
     {
-        public IDictionary<string, Type> PropertyModels { get; } =
+        public IDictionary<string, Type> ItemPropertyModels { get; } =
             new Dictionary<string, Type>
             {
-                ["skycd.item_location"] = typeof(TestLocationModel)
+                ["skycd.example_model"] = typeof(TestExampleModel)
+            };
+
+        public IDictionary<string, Type> CatalogPropertyModels { get; } =
+            new Dictionary<string, Type>
+            {
+                ["skycd.example_catalog_model"] = typeof(TestExampleModel)
             };
     }
 
-    private sealed class TestLocationModel
+    private sealed class TestExampleModel
     {
         public string? Name { get; init; }
 
-        public static bool TryParse(object? stored, out TestLocationModel model)
+        public static bool TryParse(object? stored, out TestExampleModel model)
         {
-            model = new TestLocationModel();
+            model = new TestExampleModel();
             return stored is null;
         }
     }

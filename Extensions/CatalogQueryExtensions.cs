@@ -29,11 +29,11 @@ public static class CatalogQueryExtensions
 
     /// <summary>Atomically sets shared catalog properties on all matching entries.</summary>
     /// <remarks>
-    /// Use Where to select records and SetProperty with a Properties indexer to assign JSON-compatible values.
+    /// Use Where to select items and SetProperty with a Properties indexer to assign JSON-compatible values.
     /// Cast the indexed property to string in a predicate to filter on its old text value. The operation returns the number of
     /// updated entries, or zero if the query's catalog is no longer active.
     /// </remarks>
-    public static Task<int> ExecuteUpdateAsync(this IQueryable<CatalogRecord> query,
+    public static Task<int> ExecuteUpdateAsync(this IQueryable<CatalogItem> query,
         Action<CatalogUpdateSetters> setProperties, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(query);
@@ -52,8 +52,8 @@ public static class CatalogQueryExtensions
     }
 
     // The provider translates this overload from the expression tree.
-    private static Task<int> ExecuteUpdateAsync(IQueryable<CatalogRecord> query,
-        (Expression<Func<CatalogRecord, object?>> Property, object? Value)[] assignments,
+    private static Task<int> ExecuteUpdateAsync(IQueryable<CatalogItem> query,
+        (Expression<Func<CatalogItem, object?>> Property, object? Value)[] assignments,
         CancellationToken cancellationToken) =>
         throw new NotSupportedException("The catalog query provider does not support updates.");
 }

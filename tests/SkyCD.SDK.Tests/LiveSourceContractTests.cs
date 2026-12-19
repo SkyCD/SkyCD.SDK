@@ -17,7 +17,7 @@ public sealed class LiveSourceContractTests
     public async Task LiveSourceWithoutAFileImplementationDeclinesTheFile()
     {
         ILiveSource source = new TestLiveSource();
-        var record = new CatalogRecord("file", "File", CatalogRecordKind.File);
+        var record = new CatalogItem("file", "File", CatalogItemKind.File);
 
         await Assert.ThrowsAsync<CatalogFileSourceNotSupportedException>(() =>
             source.OpenCatalogItemAsStreamAsync(record));
@@ -28,7 +28,7 @@ public sealed class LiveSourceContractTests
     {
         var implementation = new TestLiveSource();
         ILiveSource source = implementation;
-        var folder = new CatalogRecord("folder", "Folder", CatalogRecordKind.Folder);
+        var folder = new CatalogItem("folder", "Folder", CatalogItemKind.Folder);
         Assert.Empty(source.CreateBackgroundTasks(folder, new TestToken()));
 
         folder = folder with
@@ -52,7 +52,7 @@ public sealed class LiveSourceContractTests
     public void StoredConfigurationParsesIntoTheDeclaredModel()
     {
         ILiveSource source = new TestLiveSource();
-        var folder = new CatalogRecord("folder", "Folder", CatalogRecordKind.Folder)
+        var folder = new CatalogItem("folder", "Folder", CatalogItemKind.Folder)
         {
             Properties = new PropertiesCollection
             {
@@ -103,7 +103,7 @@ public sealed class LiveSourceContractTests
 
         public List<ICatalogMediaToken> RefreshTokens { get; } = [];
 
-        public Task RegisterAsync(CatalogRecord folder, ICatalogMediaToken token, CancellationToken cancellationToken)
+        public Task RegisterAsync(CatalogItem folder, ICatalogMediaToken token, CancellationToken cancellationToken)
         {
             RefreshTokens.Add(token);
             return Task.CompletedTask;

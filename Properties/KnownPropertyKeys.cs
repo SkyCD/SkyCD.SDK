@@ -3,9 +3,6 @@ namespace SkyCD.SDK.Properties;
 /// <summary>Stable keys for properties shared by catalog and metadata readers and writers.</summary>
 public static partial class KnownPropertyKeys
 {
-    /// <summary>A typed catalog item location.</summary>
-    public const string ItemLocation = "skycd.item_location";
-
     /// <summary>The plugin-defined type of a live source folder.</summary>
     public const string LiveSourceType = "skycd.live_source_type";
 

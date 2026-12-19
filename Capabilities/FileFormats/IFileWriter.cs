@@ -5,18 +5,18 @@ using SkyCD.SDK.Services;
 
 namespace SkyCD.SDK.Capabilities.FileFormats;
 
-/// <summary>Encodes catalog records in a file format.</summary>
+/// <summary>Encodes catalog items in a file format.</summary>
 public interface IFileWriter : IPluginCapability
 {
     /// <summary>Gets the supported output format.</summary>
     FileFormatDescriptor SupportedFormat { get; }
 
-    /// <summary>Reports entry data that this output would lose.</summary>
+    /// <summary>Reports item and catalog-wide data that this output would lose, including catalog properties.</summary>
     /// <param name="fileName">The intended output file name.</param>
-    /// <param name="catalog">The read-only repository for this output.</param>
+    /// <param name="catalog">The catalog scoped to this output, including catalog-level properties and items. Query only the data the format requires.</param>
     /// <param name="cancellationToken">Cancels the assessment.</param>
     Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string fileName,
-        ICatalogReadRepository catalog, CancellationToken cancellationToken = default)
+        ICatalog catalog, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult<IReadOnlyList<FileFormatDataLossItem>>([]);
@@ -24,9 +24,8 @@ public interface IFileWriter : IPluginCapability
 
     /// <summary>Creates and closes a fresh output file and returns its size in bytes.</summary>
     /// <param name="destinationPath">The path at which to create the file.</param>
-    /// <param name="catalog">The read-only repository scoped to this output. Query only the data the format requires.</param>
-    /// <param name="metadata">Optional named catalog-wide metadata to include in the file.</param>
+    /// <param name="catalog">The catalog scoped to this output, including catalog-level properties and items. Query only the data the format requires.</param>
     /// <param name="cancellationToken">Cancels the write.</param>
-    Task<long> WriteAsync(string destinationPath, ICatalogReadRepository catalog,
-        IReadOnlyDictionary<string, object?>? metadata = null, CancellationToken cancellationToken = default);
+    Task<long> WriteAsync(string destinationPath, ICatalog catalog,
+        CancellationToken cancellationToken = default);
 }
