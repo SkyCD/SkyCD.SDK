@@ -19,11 +19,10 @@ public interface ICatalog : IDisposable
     /// <summary>Gets the queryable collection of items in this catalog.</summary>
     ICatalogItems Items { get; }
 
-    /// <summary>Replaces the catalog-level properties with a snapshot.</summary>
+    /// <summary>Persists the current catalog-level properties.</summary>
     /// <remarks>
     /// The host protects declared secrets and preserves values with no active model provider.
-    /// Plugins may update properties on the catalogs they own.
+    /// Plugins may save properties on the catalogs they own.
     /// </remarks>
-    Task SavePropertiesAsync(PropertiesCollection properties,
-        CancellationToken cancellationToken = default);
+    Task SaveAsync(CancellationToken cancellationToken = default);
 }

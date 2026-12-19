@@ -63,8 +63,7 @@ public sealed class CatalogRepositoryWriterTests
             }
         }
 
-        public Task SavePropertiesAsync(PropertiesCollection properties,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task SaveAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task ReplaceDocumentsAsync(IAsyncEnumerable<CatalogRecord> documents,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
