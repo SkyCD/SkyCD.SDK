@@ -146,8 +146,8 @@ falls back to another plugin. AI providers expose services through
 What a caller has to know: host methods take an optional `CancellationToken`, and most observable members return
 null rather than throwing (`FindByIdAsync`, `IPluginCollection.Get`); exceptions stay for failures such as
 `PluginIconResolutionException` and the typed `Ai*Exception` types. Ownership is explicit:
-`ICatalogFileSource.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `FileReadResult.Records` is
-forward-only, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and
+`ICatalogFileSource.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `IFileReader.ReadAsync` populates
+the supplied `ICatalog`, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and
 `IStatusBarService.ShowMessage` hand back disposables. Property updates use
 `ExecuteUpdateAsync(setters => setters.SetProperty(record => record.Properties[key], value))`, which removes the
 property when the value is null; unsupported query expressions throw `NotSupportedException`, and
