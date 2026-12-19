@@ -1,10 +1,16 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using SkyCD.SDK.Properties;
 
 namespace SkyCD.SDK.Models;
 
 /// <summary>An item in a catalog snapshot, an import stream, or a live source mutation.</summary>
-public sealed record CatalogItem(string Id, string Name, CatalogItemKind Kind)
+public sealed record CatalogItem(string Id, string Name, CatalogItemKind Kind) : ICatalogObject
 {
+    private Func<CatalogItem, CancellationToken, Task>? saveAsync;
+
     /// <summary>The virtual path of an item.</summary>
     /// <remarks>
     /// When a live source writes an item without a physical file, this may be a slash-separated path
@@ -43,4 +49,56 @@ public sealed record CatalogItem(string Id, string Name, CatalogItemKind Kind)
 
     /// <summary>The persisted metadata and configuration values available to this operation.</summary>
     public PropertiesCollection Properties { get; init; } = new();
+
+    /// <summary>Persists property changes for this item.</summary>
+    /// <remarks>The item must come from a writable host catalog.</remarks>
+    public Task SaveAsync(CancellationToken cancellationToken = default)
+    {
+        var save = saveAsync ?? throw new NotSupportedException("The catalog item is not bound to a writable catalog.");
+        return save(this, cancellationToken);
+    }
+
+    internal CatalogItem BindSave(Func<CatalogItem, CancellationToken, Task> saveAsync)
+    {
+        ArgumentNullException.ThrowIfNull(saveAsync);
+        this.saveAsync = saveAsync;
+        return this;
+    }
+
+    /// <inheritdoc/>
+    public bool Equals(CatalogItem? other) =>
+        other is not null &&
+        string.Equals(Id, other.Id, StringComparison.Ordinal) &&
+        string.Equals(Name, other.Name, StringComparison.Ordinal) &&
+        Kind == other.Kind &&
+        string.Equals(Path, other.Path, StringComparison.Ordinal) &&
+        string.Equals(ParentId, other.ParentId, StringComparison.Ordinal) &&
+        Size == other.Size &&
+        ChildrenCount == other.ChildrenCount &&
+        ContentsState == other.ContentsState &&
+        string.Equals(Status, other.Status, StringComparison.Ordinal) &&
+        string.Equals(UnresolvedStatusName, other.UnresolvedStatusName, StringComparison.Ordinal) &&
+        string.Equals(SourceType, other.SourceType, StringComparison.Ordinal) &&
+        string.Equals(SourceFilePath, other.SourceFilePath, StringComparison.Ordinal) &&
+        EqualityComparer<PropertiesCollection>.Default.Equals(Properties, other.Properties);
+
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(Id, StringComparer.Ordinal);
+        hash.Add(Name, StringComparer.Ordinal);
+        hash.Add(Kind);
+        hash.Add(Path, StringComparer.Ordinal);
+        hash.Add(ParentId, StringComparer.Ordinal);
+        hash.Add(Size);
+        hash.Add(ChildrenCount);
+        hash.Add(ContentsState);
+        hash.Add(Status, StringComparer.Ordinal);
+        hash.Add(UnresolvedStatusName, StringComparer.Ordinal);
+        hash.Add(SourceType, StringComparer.Ordinal);
+        hash.Add(SourceFilePath, StringComparer.Ordinal);
+        hash.Add(Properties);
+        return hash.ToHashCode();
+    }
 }

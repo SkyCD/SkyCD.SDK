@@ -22,5 +22,7 @@
     <ItemGroup>
         <Compile Remove="tests/**/*.cs" />
         <None Update="README.md;LICENSE" Pack="true" PackagePath="\" />
+        <InternalsVisibleTo Include="SkyCD.Presentation" />
+        <InternalsVisibleTo Include="SkyCD.SDK.Tests" />
     </ItemGroup>
 </Project>
