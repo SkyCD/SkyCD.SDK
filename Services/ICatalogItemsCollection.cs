@@ -31,7 +31,7 @@ public interface ICatalogItemsCollection : IQueryable<CatalogItem>
 
     /// <summary>Captures the items of this catalog when called and returns their forward-only stream.</summary>
     /// <remarks>Changes to the catalog after this call do not affect the returned items.</remarks>
-    IAsyncEnumerable<CatalogItem> ReadDocumentsAsync(CancellationToken cancellationToken = default)
+    IAsyncEnumerable<CatalogItem> GetAll(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var snapshot = this.AsEnumerable().Select(CheckCancellation).ToList();
@@ -47,7 +47,7 @@ public interface ICatalogItemsCollection : IQueryable<CatalogItem>
 
     /// <summary>Atomically replaces the catalog items after the input stream has been consumed and validated.</summary>
     /// <remarks>The host authorizes replacement according to catalog ownership. Plugins may replace temporary catalogs they own.</remarks>
-    Task ReplaceDocumentsAsync(IAsyncEnumerable<CatalogItem> documents,
+    Task ReplaceAsync(IAsyncEnumerable<CatalogItem> documents,
         CancellationToken cancellationToken = default);
 
     /// <summary>Inserts or updates the source item with the supplied ID within the token's folder.</summary>

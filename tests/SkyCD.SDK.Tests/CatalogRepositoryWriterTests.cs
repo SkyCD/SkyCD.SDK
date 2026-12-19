@@ -65,7 +65,7 @@ public sealed class CatalogRepositoryWriterTests
 
         public Task SaveAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task ReplaceDocumentsAsync(IAsyncEnumerable<CatalogItem> documents,
+        public Task ReplaceAsync(IAsyncEnumerable<CatalogItem> documents,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task UpsertAsync(ICatalogMediaToken token, CatalogItem record,
@@ -85,7 +85,7 @@ public sealed class CatalogRepositoryWriterTests
 
         public async Task<long> WriteAsync(string destinationPath, ICatalog catalog,
             CancellationToken cancellationToken = default) =>
-            await catalog.Items.ReadDocumentsAsync(cancellationToken).LongCountAsync(cancellationToken);
+            await catalog.Items.GetAll(cancellationToken).LongCountAsync(cancellationToken);
     }
 
     private sealed class MetadataWriter : IFileWriter
