@@ -118,7 +118,7 @@ using SkyCD.SDK.Services;
 public static class Reports
 {
     public static Task<List<CatalogRecord>> LargeEntriesAsync(ICatalogService catalog, CancellationToken ct) =>
-        catalog.GetCatalogRepository().Items.QueryDocuments()
+        catalog.GetCatalog().Items
             .Where(record => record.Size > 1_000_000_000).ToListAsync(ct);
 }
 ```
@@ -144,7 +144,7 @@ falls back to another plugin. AI providers expose services through
 `IArtifactIntelligentService` and calls `AskAsync`.
 
 What a caller has to know: host methods take an optional `CancellationToken`, and most observable members return
-null rather than throwing (`GetDocumentAsync`, `IPluginCollection.Get`); exceptions stay for failures such as
+null rather than throwing (`FindByIdAsync`, `IPluginCollection.Get`); exceptions stay for failures such as
 `PluginIconResolutionException` and the typed `Ai*Exception` types. Ownership is explicit:
 `ICatalogFileSource.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `FileReadResult.Records` is
 forward-only, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and

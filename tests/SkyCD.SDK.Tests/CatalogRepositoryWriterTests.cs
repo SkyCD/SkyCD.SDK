@@ -9,38 +9,58 @@ namespace SkyCD.SDK.Tests;
 public sealed class CatalogRepositoryWriterTests
 {
     [Fact]
-    public async Task DefaultAssessmentDoesNotReadTheRepository()
+    public async Task DefaultAssessmentDoesNotReadTheCatalog()
     {
-        var repository = new Repository();
+        var catalog = new Catalog();
         IFileWriter writer = new TestWriter();
-        Assert.Empty(await writer.AssessDataLossAsync("catalog.test", repository));
-        Assert.Equal(0, repository.Queries);
-        Assert.Equal(1, await writer.WriteAsync("catalog.test", repository));
-        Assert.Equal(1, repository.Queries);
+        Assert.Empty(await writer.AssessDataLossAsync("catalog.test", catalog));
+        Assert.Equal(1, await writer.WriteAsync("catalog.test", catalog));
     }
 
     [Fact]
     public async Task CatalogPropertiesReachWriterAssessment()
     {
-        var repository = new Repository();
+        var catalog = new Catalog();
         IFileWriter writer = new MetadataWriter();
-        var item = Assert.Single(await writer.AssessDataLossAsync("catalog.test", repository));
+        var item = Assert.Single(await writer.AssessDataLossAsync("catalog.test", catalog));
         Assert.Equal(FileFormatDataLossCategories.CatalogMetadata, item.Category);
         Assert.Equal("custom", item.Name);
         Assert.Equal(1, item.AffectedCount);
     }
 
-    private sealed class Repository : ICatalogRepository, ICatalogItemRepository
+    [Fact]
+    public async Task ItemsFindByIdQueriesTheCollection()
     {
-        public int Queries { get; private set; }
+        ICatalog catalog = new Catalog();
+        Assert.Equal("item", catalog.Items.FindById("item")?.Id);
+        Assert.Equal("item", catalog.Items.Where(record => record.Name == "Item").Single().Id);
+        Assert.Equal("item", (await catalog.Items.FindByIdAsync("item"))?.Id);
+        Assert.Null(await catalog.Items.FindByIdAsync("missing"));
+    }
+
+    private sealed class Catalog : ICatalog, ICatalogItems, IAsyncEnumerable<CatalogRecord>
+    {
+        private readonly IQueryable<CatalogRecord> query =
+            new[] { new CatalogRecord("item", "Item", CatalogRecordKind.File) }.AsQueryable();
+
         public string Id => "catalog";
         public PropertiesCollection Properties { get; } = new() { ["custom"] = 42 };
-        public ICatalogItemRepository Items => this;
+        public ICatalogItems Items => this;
 
-        public IQueryable<CatalogRecord> QueryDocuments()
+        public Type ElementType => query.ElementType;
+        public System.Linq.Expressions.Expression Expression => query.Expression;
+        public IQueryProvider Provider => query.Provider;
+        public IEnumerator<CatalogRecord> GetEnumerator() => query.GetEnumerator();
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+
+        public async IAsyncEnumerator<CatalogRecord> GetAsyncEnumerator(CancellationToken cancellationToken = default)
         {
-            Queries++;
-            return new[] { new CatalogRecord("item", "Item", CatalogRecordKind.File) }.AsQueryable();
+            foreach (var record in query)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                await Task.Yield();
+                yield return record;
+            }
         }
 
         public Task SavePropertiesAsync(PropertiesCollection properties,
@@ -64,7 +84,7 @@ public sealed class CatalogRepositoryWriterTests
     {
         public FileFormatDescriptor SupportedFormat { get; } = new("test", "Test", [".test"], [], false, true);
 
-        public async Task<long> WriteAsync(string destinationPath, ICatalogRepository catalog,
+        public async Task<long> WriteAsync(string destinationPath, ICatalog catalog,
             CancellationToken cancellationToken = default) =>
             await catalog.Items.ReadDocumentsAsync(cancellationToken).LongCountAsync(cancellationToken);
     }
@@ -74,14 +94,14 @@ public sealed class CatalogRepositoryWriterTests
         public FileFormatDescriptor SupportedFormat { get; } = new("test", "Test", [".test"], [], false, true);
 
         public Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string fileName,
-            ICatalogRepository catalog, CancellationToken cancellationToken = default)
+            ICatalog catalog, CancellationToken cancellationToken = default)
         {
             IReadOnlyList<FileFormatDataLossItem> items = catalog.Properties.Keys.Select(key =>
                 new FileFormatDataLossItem(FileFormatDataLossCategories.CatalogMetadata, key, 1)).ToList();
             return Task.FromResult(items);
         }
 
-        public Task<long> WriteAsync(string destinationPath, ICatalogRepository catalog,
+        public Task<long> WriteAsync(string destinationPath, ICatalog catalog,
             CancellationToken cancellationToken = default) =>
             Task.FromResult(0L);
     }

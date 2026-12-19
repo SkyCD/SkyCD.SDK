@@ -16,7 +16,7 @@ public interface IFileWriter : IPluginCapability
     /// <param name="catalog">The catalog scoped to this output, including catalog-level properties and items. Query only the data the format requires.</param>
     /// <param name="cancellationToken">Cancels the assessment.</param>
     Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string fileName,
-        ICatalogRepository catalog, CancellationToken cancellationToken = default)
+        ICatalog catalog, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult<IReadOnlyList<FileFormatDataLossItem>>([]);
@@ -26,6 +26,6 @@ public interface IFileWriter : IPluginCapability
     /// <param name="destinationPath">The path at which to create the file.</param>
     /// <param name="catalog">The catalog scoped to this output, including catalog-level properties and items. Query only the data the format requires.</param>
     /// <param name="cancellationToken">Cancels the write.</param>
-    Task<long> WriteAsync(string destinationPath, ICatalogRepository catalog,
+    Task<long> WriteAsync(string destinationPath, ICatalog catalog,
         CancellationToken cancellationToken = default);
 }

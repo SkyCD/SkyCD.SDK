@@ -6,18 +6,18 @@ using SkyCD.SDK.Properties;
 namespace SkyCD.SDK.Services;
 
 /// <summary>Provides catalog-level access and authorized mutations for a specific catalog.</summary>
-/// <remarks>Dispose the repository to release access to its catalog and items. Temporary catalog storage is deleted on disposal.</remarks>
-public interface ICatalogRepository : IDisposable
+/// <remarks>Dispose the catalog to release access to its properties and items. Temporary catalog storage is deleted on disposal.</remarks>
+public interface ICatalog : IDisposable
 {
-    /// <summary>Gets the opaque identifier of the catalog bound to this repository.</summary>
+    /// <summary>Gets the opaque identifier of the catalog.</summary>
     string Id { get; }
 
     /// <summary>Gets a snapshot of the catalog-level properties.</summary>
     /// <remarks>Catalog properties travel with the catalog and are distinct from each item's properties.</remarks>
     PropertiesCollection Properties { get; }
 
-    /// <summary>Gets the repository for the items in this catalog.</summary>
-    ICatalogItemRepository Items { get; }
+    /// <summary>Gets the queryable collection of items in this catalog.</summary>
+    ICatalogItems Items { get; }
 
     /// <summary>Replaces the catalog-level properties with a snapshot.</summary>
     /// <remarks>
