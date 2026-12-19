@@ -7,7 +7,7 @@ using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Extensions;
 using SkyCD.SDK.Models;
 
-namespace SkyCD.SDK.Services;
+namespace SkyCD.SDK.Collections;
 
 /// <summary>Queryable collection of items belonging to a catalog.</summary>
 public interface ICatalogItemsCollection : IQueryable<CatalogItem>

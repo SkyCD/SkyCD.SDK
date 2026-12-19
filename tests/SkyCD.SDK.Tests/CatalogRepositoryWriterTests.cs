@@ -1,5 +1,6 @@
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.FileFormats;
+using SkyCD.SDK.Collections;
 using SkyCD.SDK.Properties;
 using SkyCD.SDK.Services;
 using Xunit;
