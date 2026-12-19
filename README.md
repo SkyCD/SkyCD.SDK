@@ -50,7 +50,7 @@ implements capability interfaces; the host injects services.
 ### Plugin identity and capabilities
 
 The six attributes (`PluginIdAttribute`, `MinHostVersionAttribute`, `MaxHostVersionAttribute`,
-`RequiredPluginAttribute`, `RequiresRuntimeAttribute`, `NamedServiceAttribute`) are in
+`RequiredPluginAttribute`, `NamedServiceAttribute`) are in
 [`SkyCD.SDK.Attributes`](Attributes).
 
 ```csharp
@@ -188,3 +188,5 @@ gate. `tests/SkyCD.SDK.Tests` runs on xUnit: 72 `[Fact]` and `[Theory]` methods 
 
 The package adds no third-party code or
 assets, and the base class library is its only runtime dependency.
+
+Runtime providers and requirement declarations are available in the separate [SkyCD.Runtime.Environments](https://github.com/SkyCD/SkyCD.Runtime.Environments) package.
