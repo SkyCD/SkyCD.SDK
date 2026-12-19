@@ -38,14 +38,14 @@ public sealed class CatalogRepositoryWriterTests
         Assert.Null(await catalog.Items.FindByIdAsync("missing"));
     }
 
-    private sealed class Catalog : ICatalog, ICatalogItems, IAsyncEnumerable<CatalogRecord>
+    private sealed class Catalog : ICatalog, ICatalogItemsCollection, IAsyncEnumerable<CatalogRecord>
     {
         private readonly IQueryable<CatalogRecord> query =
             new[] { new CatalogRecord("item", "Item", CatalogRecordKind.File) }.AsQueryable();
 
         public string Id => "catalog";
         public PropertiesCollection Properties { get; } = new() { ["custom"] = 42 };
-        public ICatalogItems Items => this;
+        public ICatalogItemsCollection Items => this;
 
         public Type ElementType => query.ElementType;
         public System.Linq.Expressions.Expression Expression => query.Expression;

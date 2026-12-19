@@ -17,7 +17,7 @@ public interface ICatalog : IDisposable
     PropertiesCollection Properties { get; }
 
     /// <summary>Gets the queryable collection of items in this catalog.</summary>
-    ICatalogItems Items { get; }
+    ICatalogItemsCollection Items { get; }
 
     /// <summary>Persists the current catalog-level properties.</summary>
     /// <remarks>

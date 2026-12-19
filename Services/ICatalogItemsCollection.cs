@@ -9,7 +9,7 @@ using SkyCD.SDK.Extensions;
 namespace SkyCD.SDK.Services;
 
 /// <summary>Queryable collection of items belonging to a catalog.</summary>
-public interface ICatalogItems : IQueryable<CatalogRecord>
+public interface ICatalogItemsCollection : IQueryable<CatalogRecord>
 {
     /// <summary>Finds a single item by catalog ID.</summary>
     /// <remarks>The lookup runs in the catalog store and does not load the full catalog.</remarks>
