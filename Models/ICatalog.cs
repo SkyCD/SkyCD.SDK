@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using SkyCD.SDK.Collections;
 using SkyCD.SDK.Properties;
 
-namespace SkyCD.SDK.Services;
+namespace SkyCD.SDK.Models;
 
 /// <summary>Provides catalog-level access and authorized mutations for a specific catalog.</summary>
 /// <remarks>Dispose the catalog to release access to its properties and items. Temporary catalog storage is deleted on disposal.</remarks>
