@@ -10,8 +10,74 @@ using SkyCD.SDK.Models;
 namespace SkyCD.SDK.Collections;
 
 /// <summary>Queryable collection of items belonging to a catalog.</summary>
-public interface ICatalogItemsCollection : IQueryable<CatalogItem>
+public interface ICatalogItemsCollection : IQueryable<CatalogItem>, ICollection<CatalogItem>
 {
+    /// <summary>Gets or replaces the item with the supplied catalog ID.</summary>
+    /// <remarks>Reading returns the item found by <see cref="FindById"/>; assigning replaces the existing item or inserts a new one.</remarks>
+    CatalogItem? this[string id]
+    {
+        get => FindById(id);
+        set
+        {
+            ArgumentNullException.ThrowIfNull(id);
+            ArgumentNullException.ThrowIfNull(value);
+            if (!string.Equals(id, value.Id, StringComparison.Ordinal))
+            {
+                throw new ArgumentException("The item ID must match the index key.", nameof(value));
+            }
+
+            ReplaceItemAsync(this, value).GetAwaiter().GetResult();
+        }
+    }
+
+    int ICollection<CatalogItem>.Count => Queryable.Count(this);
+
+    bool ICollection<CatalogItem>.IsReadOnly => false;
+
+    bool ICollection<CatalogItem>.Contains(CatalogItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return FindById(item.Id) is not null;
+    }
+
+    void ICollection<CatalogItem>.CopyTo(CatalogItem[] array, int arrayIndex)
+    {
+        ArgumentNullException.ThrowIfNull(array);
+        ArgumentOutOfRangeException.ThrowIfNegative(arrayIndex);
+        var index = arrayIndex;
+        foreach (var record in this)
+        {
+            if (index >= array.Length)
+            {
+                throw new ArgumentException("The destination array is too small.", nameof(array));
+            }
+
+            array[index++] = record;
+        }
+    }
+
+    void ICollection<CatalogItem>.Add(CatalogItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ReplaceItemAsync(this, item).GetAwaiter().GetResult();
+    }
+
+    void ICollection<CatalogItem>.Clear() =>
+        ReplaceAsync(Array.Empty<CatalogItem>().ToAsyncEnumerable()).GetAwaiter().GetResult();
+
+    bool ICollection<CatalogItem>.Remove(CatalogItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        var existing = ReadItemsAsync(this, CancellationToken.None).GetAwaiter().GetResult();
+        if (existing.RemoveAll(record => string.Equals(record.Id, item.Id, StringComparison.Ordinal)) == 0)
+        {
+            return false;
+        }
+
+        ReplaceAsync(existing.ToAsyncEnumerable()).GetAwaiter().GetResult();
+        return true;
+    }
+
     /// <summary>Finds a single item by catalog ID.</summary>
     /// <remarks>The lookup runs in the catalog store and does not load the full catalog.</remarks>
     CatalogItem? FindById(string id)
@@ -65,4 +131,35 @@ public interface ICatalogItemsCollection : IQueryable<CatalogItem>
     /// <summary>Removes the source item with the supplied ID from the token's folder.</summary>
     Task DeleteAsync(ICatalogMediaToken token, string sourceRecordId,
         CancellationToken cancellationToken = default);
+
+    private static async Task ReplaceItemAsync(ICatalogItemsCollection items, CatalogItem item,
+        CancellationToken cancellationToken = default)
+    {
+        var records = await ReadItemsAsync(items, cancellationToken).ConfigureAwait(false);
+        var index = records.FindIndex(record => string.Equals(record.Id, item.Id, StringComparison.Ordinal));
+        if (index < 0)
+        {
+            records.Add(item);
+        }
+        else
+        {
+            records[index] = item;
+        }
+
+        await items.ReplaceAsync(records.ToAsyncEnumerable(), cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task<List<CatalogItem>> ReadItemsAsync(ICatalogItemsCollection items,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var records = new List<CatalogItem>();
+        await foreach (var record in items.GetAll(cancellationToken).ConfigureAwait(false))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            records.Add(record);
+        }
+
+        return records;
+    }
 }

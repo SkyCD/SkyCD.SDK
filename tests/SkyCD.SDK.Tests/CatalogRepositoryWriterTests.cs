@@ -48,6 +48,7 @@ public sealed class CatalogRepositoryWriterTests
         public string Id => "catalog";
         public PropertiesCollection Properties { get; } = new() { ["custom"] = 42 };
         public ICatalogItemsCollection Items => this;
+        bool System.Collections.Generic.ICollection<CatalogItem>.IsReadOnly => true;
 
         public Type ElementType => query.ElementType;
         public System.Linq.Expressions.Expression Expression => query.Expression;
