@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SkyCD.SDK.Capabilities.FileFormats;
 
 namespace SkyCD.SDK.Capabilities.Catalog;
 
@@ -9,5 +10,5 @@ namespace SkyCD.SDK.Capabilities.Catalog;
 public interface ICatalogAuxiliaryDataProvider : IPluginCapability
 {
     /// <summary>Gets a snapshot of the plugin-owned catalog data currently present in the open catalog.</summary>
-    IReadOnlyList<CatalogAuxiliaryDataGroup> GetAuxiliaryData();
+    IReadOnlyList<FileFormatDataLossItem> GetAuxiliaryData();
 }
