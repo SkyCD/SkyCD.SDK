@@ -14,6 +14,10 @@ public interface ICatalogRepository : ICatalogReadRepository, IDisposable
     /// <summary>Gets the opaque identifier of the catalog bound to this repository.</summary>
     string Id { get; }
 
+    /// <summary>Gets a snapshot of the catalog-level properties.</summary>
+    /// <remarks>Catalog properties travel with the catalog and are distinct from each entry's properties.</remarks>
+    PropertiesCollection Properties { get; }
+
     /// <summary>Replaces the catalog-level properties with a snapshot.</summary>
     /// <remarks>
     /// The host protects declared secrets and preserves values with no active model provider.

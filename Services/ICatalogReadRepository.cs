@@ -5,17 +5,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Extensions;
-using SkyCD.SDK.Properties;
 
 namespace SkyCD.SDK.Services;
 
 /// <summary>Read-only access to the documents of a specific catalog.</summary>
 public interface ICatalogReadRepository
 {
-    /// <summary>Gets a snapshot of the catalog-level properties.</summary>
-    /// <remarks>Catalog properties travel with the catalog and are distinct from each entry's properties.</remarks>
-    PropertiesCollection Properties { get; }
-
     /// <summary>Captures the records of this catalog when called and returns their forward-only stream.</summary>
     /// <remarks>Changes to the catalog after this call do not affect the returned records.</remarks>
     IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default)
