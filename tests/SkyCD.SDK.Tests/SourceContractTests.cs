@@ -10,6 +10,8 @@ public sealed class SourceContractTests
     [InlineData("SkyCD.SDK.Capabilities.Catalog.Locations.ILocationApi")]
     [InlineData("SkyCD.SDK.Capabilities.Catalog.Locations.ILocationApiConsumer")]
     [InlineData("SkyCD.SDK.Services.ICatalogService")]
+    [InlineData("SkyCD.SDK.Capabilities.Catalog.ICatalogImportPluginCapability")]
+    [InlineData("SkyCD.SDK.Capabilities.Catalog.ImportOutcome")]
     [InlineData("SkyCD.SDK.Services.ICatalogLocationService")]
     [InlineData("SkyCD.SDK.Capabilities.Catalog.ICatalogLifecyclePluginCapability")]
     [InlineData("SkyCD.SDK.Capabilities.Catalog.CatalogLifecycle")]
