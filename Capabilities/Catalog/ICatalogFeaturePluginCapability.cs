@@ -21,16 +21,16 @@ public interface ICatalogFeaturePluginCapability : IPluginCapability
     IReadOnlyList<EntryDecoration> GetEntryDecorations(IReadOnlyList<CatalogItem> entries);
 
     /// <summary>Gets the details columns this plugin contributes.</summary>
-    IReadOnlyList<DetailsColumnContribution> GetDetailsColumns();
+    IReadOnlyList<DetailsColumnContribution> DetailsColumns { get; }
 
     /// <summary>Gets the advanced-search fields this plugin contributes.</summary>
-    IReadOnlyList<AdvancedSearchFieldContribution> GetAdvancedSearchFields();
+    IReadOnlyList<AdvancedSearchFieldContribution> AdvancedSearchFields { get; }
 
     /// <summary>Gets the per-entry context-menu commands this plugin contributes.</summary>
-    IReadOnlyList<EntryCommandContribution> GetEntryCommands();
+    IReadOnlyList<EntryCommandContribution> EntryCommands { get; }
 
     /// <summary>Gets switchable toolbars that reference this feature's entry commands.</summary>
-    IReadOnlyList<ToolbarContribution> GetToolbars() => [];
+    IReadOnlyList<ToolbarContribution> Toolbars => [];
 
     /// <summary>Runs an entry command for a selection. By default only the primary entry is passed.</summary>
     Task<bool> ExecuteEntryCommandAsync(string commandId, IReadOnlyList<CatalogItem> entries,

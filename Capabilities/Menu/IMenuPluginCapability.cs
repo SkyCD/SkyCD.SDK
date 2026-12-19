@@ -12,13 +12,13 @@ public interface IMenuPluginCapability : IPluginCapability
     /// <summary>
     /// Gets declarative menu contributions.
     /// </summary>
-    IReadOnlyCollection<MenuContribution> GetMenuContributions();
+    IReadOnlyCollection<MenuContribution> MenuContributions { get; }
 
     /// <summary>
     /// Gets declarative context-menu contributions for the browser list and catalog tree context menus.
     /// <see cref="MenuContribution.Location"/> names the submenu; leave it empty to place the item directly.
     /// </summary>
-    IReadOnlyCollection<MenuContribution> GetContextMenuContributions() => [];
+    IReadOnlyCollection<MenuContribution> ContextMenuContributions => [];
 
     /// <summary>
     /// Executes a contributed command.

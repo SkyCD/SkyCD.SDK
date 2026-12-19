@@ -43,29 +43,32 @@ public sealed class EmbeddedTranslationCatalog
     }
 
     /// <summary>Cultures with an embedded catalog.</summary>
-    public IReadOnlySet<string> GetSupportedCultures()
+    public IReadOnlySet<string> SupportedCultures
     {
-        var cultures = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var name in assembly.GetManifestResourceNames())
+        get
         {
-            if (!name.StartsWith(resourcePrefix, StringComparison.Ordinal)
-                || !name.EndsWith(".yaml", StringComparison.Ordinal))
+            var cultures = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var name in assembly.GetManifestResourceNames())
             {
-                continue;
+                if (!name.StartsWith(resourcePrefix, StringComparison.Ordinal)
+                    || !name.EndsWith(".yaml", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var candidate = name[resourcePrefix.Length..^".yaml".Length];
+                try
+                {
+                    cultures.Add(CultureInfo.GetCultureInfo(candidate).Name);
+                }
+                catch (CultureNotFoundException)
+                {
+                    // Not a culture catalog; leave it for its own owner.
+                }
             }
 
-            var candidate = name[resourcePrefix.Length..^".yaml".Length];
-            try
-            {
-                cultures.Add(CultureInfo.GetCultureInfo(candidate).Name);
-            }
-            catch (CultureNotFoundException)
-            {
-                // Not a culture catalog; leave it for its own owner.
-            }
+            return cultures;
         }
-
-        return cultures;
     }
 
     /// <summary>Returns the embedded YAML document for one BCP-47 culture, or null when unavailable.</summary>

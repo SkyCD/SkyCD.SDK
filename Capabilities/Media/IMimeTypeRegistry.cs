@@ -9,5 +9,5 @@ public interface IMimeTypeRegistry
     /// Returns a read-only snapshot of the current registry. Each MIME type appears once.
     /// An extension can appear under multiple types, and a type can have no extensions.
     /// </summary>
-    IReadOnlyList<MimeTypeRegistration> GetMimeTypes();
+    IReadOnlyList<MimeTypeRegistration> MimeTypes { get; }
 }

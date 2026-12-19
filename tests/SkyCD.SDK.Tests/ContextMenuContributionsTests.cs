@@ -11,7 +11,7 @@ public sealed class ContextMenuContributionsTests
     {
         IMenuPluginCapability capability = new MenuOnlyPlugin();
 
-        Assert.Empty(capability.GetContextMenuContributions());
+        Assert.Empty(capability.ContextMenuContributions);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class ContextMenuContributionsTests
 
     private sealed class MenuOnlyPlugin : IMenuPluginCapability
     {
-        public IReadOnlyCollection<MenuContribution> GetMenuContributions() => [];
+        public IReadOnlyCollection<MenuContribution> MenuContributions => [];
 
         public System.Threading.Tasks.Task ExecuteMenuCommandAsync(string commandId, MenuCommandContext context,
             System.Threading.CancellationToken cancellationToken = default) =>
