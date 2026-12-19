@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Properties;
 
 namespace SkyCD.SDK.Services;
 
@@ -12,6 +13,14 @@ public interface ICatalogRepository : ICatalogReadRepository, IDisposable
 {
     /// <summary>Gets the opaque identifier of the catalog bound to this repository.</summary>
     string Id { get; }
+
+    /// <summary>Replaces the catalog-level properties with a snapshot.</summary>
+    /// <remarks>
+    /// The host protects declared secrets and preserves values with no active model provider.
+    /// Plugins may update properties on the catalogs they own.
+    /// </remarks>
+    Task SavePropertiesAsync(PropertiesCollection properties,
+        CancellationToken cancellationToken = default);
 
     /// <summary>Atomically replaces the catalog after the input stream has been consumed and validated.</summary>
     /// <remarks>The host authorizes replacement according to catalog ownership. Plugins may replace temporary catalogs they own.</remarks>

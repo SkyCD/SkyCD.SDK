@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -18,19 +17,11 @@ public sealed record ImportOutcome(IReadOnlyList<string> Warnings, int AffectedE
 /// </summary>
 public interface ICatalogImportPluginCapability : IPluginCapability
 {
-    /// <summary>
-    /// Converts freshly imported entries and plugin-owned metadata sections for one catalog into the
-    /// plugin's storage. The catalog id names the catalog being loaded or converted and is the id the host
-    /// later passes to <see cref="ICatalogMetadataProvider.GetCatalogMetadata"/> when saving it again.
-    /// </summary>
+    /// <summary>Converts freshly imported entries into the plugin's own storage and reports any warnings.</summary>
     /// <param name="entries">The entries written by the import.</param>
-    /// <param name="metadata">Catalog-level metadata sections from the imported file, keyed by section name.</param>
-    /// <param name="catalogId">The catalog identity the imported entries belong to.</param>
     /// <param name="cancellationToken">Cancels the pass; the host still isolates and bounds each plugin.</param>
     /// <returns>The import outcome, or null when the plugin had nothing to do.</returns>
-    Task<ImportOutcome?> OnCatalogImportedAsync(
+    Task<ImportOutcome?> OnEntriesImportedAsync(
         IReadOnlyList<CatalogRecord> entries,
-        IReadOnlyDictionary<string, JsonElement> metadata,
-        string catalogId,
         CancellationToken cancellationToken = default);
 }

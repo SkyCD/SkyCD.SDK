@@ -22,6 +22,8 @@ public sealed class CatalogRepositoryWriterTests
     {
         public int Queries { get; private set; }
 
+        public SkyCD.SDK.Properties.PropertiesCollection Properties { get; } = new();
+
         public IQueryable<CatalogRecord> QueryDocuments()
         {
             Queries++;

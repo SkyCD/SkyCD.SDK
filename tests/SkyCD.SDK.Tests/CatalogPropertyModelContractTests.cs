@@ -12,9 +12,12 @@ public sealed class CatalogPropertyModelContractTests
     public void ProviderExposesRegisteredPropertyModels()
     {
         ICatalogPropertyModelProvider provider = new TestPropertyModelProvider();
-        var registration = Assert.Single(provider.PropertyModels);
-        Assert.Equal("skycd.example_model", registration.Key);
-        Assert.Equal(typeof(TestExampleModel), registration.Value);
+        var itemRegistration = Assert.Single(provider.ItemPropertyModels);
+        Assert.Equal("skycd.example_model", itemRegistration.Key);
+        Assert.Equal(typeof(TestExampleModel), itemRegistration.Value);
+        var catalogRegistration = Assert.Single(provider.CatalogPropertyModels);
+        Assert.Equal("skycd.example_catalog_model", catalogRegistration.Key);
+        Assert.Equal(typeof(TestExampleModel), catalogRegistration.Value);
     }
 
     [Fact]
@@ -33,10 +36,16 @@ public sealed class CatalogPropertyModelContractTests
 
     private sealed class TestPropertyModelProvider : ICatalogPropertyModelProvider
     {
-        public IDictionary<string, Type> PropertyModels { get; } =
+        public IDictionary<string, Type> ItemPropertyModels { get; } =
             new Dictionary<string, Type>
             {
                 ["skycd.example_model"] = typeof(TestExampleModel)
+            };
+
+        public IDictionary<string, Type> CatalogPropertyModels { get; } =
+            new Dictionary<string, Type>
+            {
+                ["skycd.example_catalog_model"] = typeof(TestExampleModel)
             };
     }
 
