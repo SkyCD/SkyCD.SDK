@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Toolbars;
 using SkyCD.SDK.Models;
 
@@ -9,7 +7,7 @@ namespace SkyCD.SDK.Capabilities.Catalog;
 
 /// <summary>
 /// Domain-neutral surface through which a catalog feature plugin decorates entries and contributes details
-/// columns, advanced-search fields, per-entry commands and per-entry Properties tabs. Implementations must
+/// columns, advanced-search fields and per-entry Properties tabs. Implementations must
 /// stay feature-agnostic: the host treats every contribution generically and names no specific feature.
 /// </summary>
 public interface ICatalogFeaturePluginCapability : IPluginCapability
@@ -26,19 +24,8 @@ public interface ICatalogFeaturePluginCapability : IPluginCapability
     /// <summary>Gets the advanced-search fields this plugin contributes.</summary>
     IReadOnlyList<AdvancedSearchFieldContribution> AdvancedSearchFields { get; }
 
-    /// <summary>Gets the per-entry context-menu commands this plugin contributes.</summary>
-    IReadOnlyList<EntryCommandContribution> EntryCommands { get; }
-
-    /// <summary>Gets switchable toolbars that reference this feature's entry commands.</summary>
+    /// <summary>Gets switchable toolbars that reference this feature's context-menu commands.</summary>
     IReadOnlyList<ToolbarContribution> Toolbars => [];
-
-    /// <summary>Runs an entry command for a selection. By default only the primary entry is passed.</summary>
-    Task<bool> ExecuteEntryCommandAsync(string commandId, IReadOnlyList<CatalogItem> entries,
-        CancellationToken cancellationToken = default) =>
-        entries.Count == 0 ? Task.FromResult(false) : ExecuteEntryCommandAsync(commandId, entries[0], cancellationToken);
-
-    /// <summary>Runs one contributed entry command and returns whether the host should refresh its projection.</summary>
-    Task<bool> ExecuteEntryCommandAsync(string commandId, CatalogItem entry, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Raised when the plugin wants the host to open the entry's Properties dialog on one of its tabs.
