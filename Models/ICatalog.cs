@@ -9,6 +9,10 @@ namespace SkyCD.SDK.Models;
 /// <remarks>Dispose the catalog to release access to its properties and items. Temporary catalog storage is deleted on disposal.</remarks>
 public interface ICatalog : ICatalogObject, IDisposable
 {
+    /// <summary>Gets the file name of the catalog file this catalog represents, or null when it has no backing file.</summary>
+    /// <remarks>The value is the file name without a directory. New, temporary and independent catalogs return null.</remarks>
+    string? FileName => null;
+
     /// <summary>Gets the queryable collection of items in this catalog.</summary>
     ICatalogItemsCollection Items { get; }
 
