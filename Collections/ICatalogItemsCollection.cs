@@ -10,7 +10,7 @@ using SkyCD.SDK.Models;
 namespace SkyCD.SDK.Collections;
 
 /// <summary>Queryable collection of items belonging to a catalog.</summary>
-public interface ICatalogItemsCollection : ICatalogQueryableCollection<CatalogItem>, ICollection<CatalogItem>
+public interface ICatalogItemsCollection : ICatalogQueryableCollection<CatalogItem>
 {
     /// <summary>Gets or replaces the item with the supplied catalog ID.</summary>
     /// <remarks>Reading returns the item found by <see cref="ICatalogQueryableCollection{T}.FindById"/>; assigning replaces the existing item or inserts a new one.</remarks>
@@ -30,30 +30,12 @@ public interface ICatalogItemsCollection : ICatalogQueryableCollection<CatalogIt
         }
     }
 
-    int ICollection<CatalogItem>.Count => Queryable.Count(this);
-
     bool ICollection<CatalogItem>.IsReadOnly => false;
 
     bool ICollection<CatalogItem>.Contains(CatalogItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
         return FindById(item.Id) is not null;
-    }
-
-    void ICollection<CatalogItem>.CopyTo(CatalogItem[] array, int arrayIndex)
-    {
-        ArgumentNullException.ThrowIfNull(array);
-        ArgumentOutOfRangeException.ThrowIfNegative(arrayIndex);
-        var index = arrayIndex;
-        foreach (var record in this)
-        {
-            if (index >= array.Length)
-            {
-                throw new ArgumentException("The destination array is too small.", nameof(array));
-            }
-
-            array[index++] = record;
-        }
     }
 
     void ICollection<CatalogItem>.Add(CatalogItem item)

@@ -8,7 +8,7 @@ using SkyCD.SDK.Models;
 namespace SkyCD.SDK.Collections;
 
 /// <summary>Queryable collection of catalogs available to a plugin.</summary>
-public interface ICatalogCollection : ICatalogQueryableCollection<ICatalog>, ICollection<ICatalog>
+public interface ICatalogCollection : ICatalogQueryableCollection<ICatalog>
 {
     /// <summary>Gets the application's current catalog.</summary>
     ICatalog Active { get; }
@@ -19,30 +19,12 @@ public interface ICatalogCollection : ICatalogQueryableCollection<ICatalog>, ICo
         get => FindById(catalogId) ?? throw new InvalidOperationException("The catalog is unavailable.");
     }
 
-    int ICollection<ICatalog>.Count => Queryable.Count(this);
-
     bool ICollection<ICatalog>.IsReadOnly => true;
 
     bool ICollection<ICatalog>.Contains(ICatalog item)
     {
         ArgumentNullException.ThrowIfNull(item);
         return this.Any(catalog => string.Equals(catalog.Id, item.Id, StringComparison.Ordinal));
-    }
-
-    void ICollection<ICatalog>.CopyTo(ICatalog[] array, int arrayIndex)
-    {
-        ArgumentNullException.ThrowIfNull(array);
-        ArgumentOutOfRangeException.ThrowIfNegative(arrayIndex);
-        var index = arrayIndex;
-        foreach (var catalog in this)
-        {
-            if (index >= array.Length)
-            {
-                throw new ArgumentException("The destination array is too small.", nameof(array));
-            }
-
-            array[index++] = catalog;
-        }
     }
 
     void ICollection<ICatalog>.Add(ICatalog item) =>

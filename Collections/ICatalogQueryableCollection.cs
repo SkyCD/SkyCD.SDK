@@ -8,13 +8,31 @@ namespace SkyCD.SDK.Collections;
 
 /// <summary>Queryable collection of catalog records addressable by identifier.</summary>
 /// <typeparam name="T">The catalog record type.</typeparam>
-public interface ICatalogQueryableCollection<T> : IQueryable<T>
+public interface ICatalogQueryableCollection<T> : IQueryable<T>, ICollection<T>
 {
     /// <summary>Gets the record with the supplied identifier.</summary>
     T? this[string id] { get => FindById(id); }
 
     /// <summary>Finds a single record by identifier.</summary>
     T? FindById(string id);
+
+    int ICollection<T>.Count => Queryable.Count(this);
+
+    void ICollection<T>.CopyTo(T[] array, int arrayIndex)
+    {
+        ArgumentNullException.ThrowIfNull(array);
+        ArgumentOutOfRangeException.ThrowIfNegative(arrayIndex);
+        var index = arrayIndex;
+        foreach (var record in this)
+        {
+            if (index >= array.Length)
+            {
+                throw new ArgumentException("The destination array is too small.", nameof(array));
+            }
+
+            array[index++] = record;
+        }
+    }
 
     /// <summary>Finds a single record by identifier asynchronously.</summary>
     async Task<T?> FindByIdAsync(string id, CancellationToken cancellationToken = default)
