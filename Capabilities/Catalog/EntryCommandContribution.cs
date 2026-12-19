@@ -1,6 +1,7 @@
 using System;
+using SkyCD.SDK.Models;
 
-namespace SkyCD.SDK.Models;
+namespace SkyCD.SDK.Capabilities.Catalog;
 
 /// <summary>A per-entry command a plugin contributes to the browser/tree context menu for a single entry.</summary>
 public sealed record EntryCommandContribution(string CommandId, string Title, int Order)

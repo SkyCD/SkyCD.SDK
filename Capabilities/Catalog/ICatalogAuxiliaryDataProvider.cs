@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Capabilities.Catalog;
 

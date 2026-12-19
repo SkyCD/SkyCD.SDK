@@ -1,6 +1,7 @@
 using System;
+using SkyCD.SDK.Models;
 
-namespace SkyCD.SDK.Models;
+namespace SkyCD.SDK.Capabilities.Catalog;
 
 /// <summary>
 /// An advanced-search field contributed by a plugin. Presence-only fields (no <see cref="SelectValue"/>)

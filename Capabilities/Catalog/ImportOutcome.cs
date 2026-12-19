@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace SkyCD.SDK.Models;
+namespace SkyCD.SDK.Capabilities.Catalog;
 
 /// <summary>
 /// Result of one plugin post-import pass: user-facing warnings and how many entries the plugin acted on.
