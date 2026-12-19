@@ -24,7 +24,7 @@ public sealed class CatalogRepositoryWriterTests
     public async Task MetadataAssessmentReachesWriterAndDefaultsToLegacyAssessment()
     {
         var repository = new Repository();
-        var writer = new MetadataWriter();
+        IFileWriter writer = new MetadataWriter();
         Assert.Empty(await writer.AssessDataLossAsync("catalog.test", repository));
         var item = Assert.Single(await writer.AssessDataLossAsync("catalog.test", repository,
             new Dictionary<string, object?> { ["custom"] = 42 }));

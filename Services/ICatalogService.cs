@@ -1,6 +1,5 @@
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Storage;
 
 namespace SkyCD.SDK.Services;
 
@@ -16,10 +15,6 @@ public interface ICatalogService
 
     /// <summary>Creates a temporary catalog repository whose working storage is deleted on disposal.</summary>
     ICatalogRepository CreateTemporaryCatalogRepository();
-
-    /// <summary>Gets a catalog-scoped collection by name, including collections retained from earlier catalog layouts.</summary>
-    /// <returns>The collection, or null when no such collection exists for the current catalog.</returns>
-    IPluginCollection? OpenCatalogCollection(string name) => null;
 
     /// <summary>Selects the entry with this ID in its parent folder in the Contents view.</summary>
     /// <returns>True when the entry was selected. Hosts without a Contents view return false.</returns>
