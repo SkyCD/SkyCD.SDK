@@ -38,10 +38,10 @@ public sealed class CatalogRepositoryWriterTests
         Assert.Null(await catalog.Items.FindByIdAsync("missing"));
     }
 
-    private sealed class Catalog : ICatalog, ICatalogItemsCollection, IAsyncEnumerable<CatalogRecord>
+    private sealed class Catalog : ICatalog, ICatalogItemsCollection, IAsyncEnumerable<CatalogItem>
     {
-        private readonly IQueryable<CatalogRecord> query =
-            new[] { new CatalogRecord("item", "Item", CatalogRecordKind.File) }.AsQueryable();
+        private readonly IQueryable<CatalogItem> query =
+            new[] { new CatalogItem("item", "Item", CatalogItemKind.File) }.AsQueryable();
 
         public string Id => "catalog";
         public PropertiesCollection Properties { get; } = new() { ["custom"] = 42 };
@@ -50,10 +50,10 @@ public sealed class CatalogRepositoryWriterTests
         public Type ElementType => query.ElementType;
         public System.Linq.Expressions.Expression Expression => query.Expression;
         public IQueryProvider Provider => query.Provider;
-        public IEnumerator<CatalogRecord> GetEnumerator() => query.GetEnumerator();
+        public IEnumerator<CatalogItem> GetEnumerator() => query.GetEnumerator();
         System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 
-        public async IAsyncEnumerator<CatalogRecord> GetAsyncEnumerator(CancellationToken cancellationToken = default)
+        public async IAsyncEnumerator<CatalogItem> GetAsyncEnumerator(CancellationToken cancellationToken = default)
         {
             foreach (var record in query)
             {
@@ -65,10 +65,10 @@ public sealed class CatalogRepositoryWriterTests
 
         public Task SaveAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task ReplaceDocumentsAsync(IAsyncEnumerable<CatalogRecord> documents,
+        public Task ReplaceDocumentsAsync(IAsyncEnumerable<CatalogItem> documents,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task UpsertAsync(ICatalogMediaToken token, CatalogRecord record,
+        public Task UpsertAsync(ICatalogMediaToken token, CatalogItem record,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task DeleteAsync(ICatalogMediaToken token, string sourceRecordId,

@@ -12,7 +12,7 @@ public sealed class CatalogQueryExtensionsTests
     [Fact]
     public void ToAsyncEnumerableRejectsSynchronousQueries()
     {
-        var query = Array.Empty<CatalogRecord>().AsQueryable();
+        var query = Array.Empty<CatalogItem>().AsQueryable();
 
         Assert.Throws<CatalogQueryAsyncEnumerationNotSupportedException>(() => query.ToAsyncEnumerable());
     }

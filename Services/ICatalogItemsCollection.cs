@@ -9,11 +9,11 @@ using SkyCD.SDK.Extensions;
 namespace SkyCD.SDK.Services;
 
 /// <summary>Queryable collection of items belonging to a catalog.</summary>
-public interface ICatalogItemsCollection : IQueryable<CatalogRecord>
+public interface ICatalogItemsCollection : IQueryable<CatalogItem>
 {
     /// <summary>Finds a single item by catalog ID.</summary>
     /// <remarks>The lookup runs in the catalog store and does not load the full catalog.</remarks>
-    CatalogRecord? FindById(string id)
+    CatalogItem? FindById(string id)
     {
         ArgumentNullException.ThrowIfNull(id);
         return this.Where(record => record.Id == id).Take(1).ToList().SingleOrDefault();
@@ -21,7 +21,7 @@ public interface ICatalogItemsCollection : IQueryable<CatalogRecord>
 
     /// <summary>Finds a single item by catalog ID asynchronously.</summary>
     /// <remarks>The lookup runs in the catalog store and does not load the full catalog.</remarks>
-    async Task<CatalogRecord?> FindByIdAsync(string id, CancellationToken cancellationToken = default)
+    async Task<CatalogItem?> FindByIdAsync(string id, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(id);
         cancellationToken.ThrowIfCancellationRequested();
@@ -30,15 +30,15 @@ public interface ICatalogItemsCollection : IQueryable<CatalogRecord>
     }
 
     /// <summary>Captures the items of this catalog when called and returns their forward-only stream.</summary>
-    /// <remarks>Changes to the catalog after this call do not affect the returned records.</remarks>
-    IAsyncEnumerable<CatalogRecord> ReadDocumentsAsync(CancellationToken cancellationToken = default)
+    /// <remarks>Changes to the catalog after this call do not affect the returned items.</remarks>
+    IAsyncEnumerable<CatalogItem> ReadDocumentsAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var snapshot = this.AsEnumerable().Select(CheckCancellation).ToList();
         cancellationToken.ThrowIfCancellationRequested();
         return snapshot.ToAsyncEnumerable().Select(CheckCancellation);
 
-        CatalogRecord CheckCancellation(CatalogRecord record)
+        CatalogItem CheckCancellation(CatalogItem record)
         {
             cancellationToken.ThrowIfCancellationRequested();
             return record;
@@ -47,7 +47,7 @@ public interface ICatalogItemsCollection : IQueryable<CatalogRecord>
 
     /// <summary>Atomically replaces the catalog items after the input stream has been consumed and validated.</summary>
     /// <remarks>The host authorizes replacement according to catalog ownership. Plugins may replace temporary catalogs they own.</remarks>
-    Task ReplaceDocumentsAsync(IAsyncEnumerable<CatalogRecord> documents,
+    Task ReplaceDocumentsAsync(IAsyncEnumerable<CatalogItem> documents,
         CancellationToken cancellationToken = default);
 
     /// <summary>Inserts or updates the source item with the supplied ID within the token's folder.</summary>
@@ -59,7 +59,7 @@ public interface ICatalogItemsCollection : IQueryable<CatalogRecord>
     /// SkyCD protects declared secrets and preserves the folder's placement and host-managed settings.
     /// A null configuration field value removes that field.
     /// </remarks>
-    Task UpsertAsync(ICatalogMediaToken token, CatalogRecord record, CancellationToken cancellationToken = default);
+    Task UpsertAsync(ICatalogMediaToken token, CatalogItem record, CancellationToken cancellationToken = default);
 
     /// <summary>Removes the source item with the supplied ID from the token's folder.</summary>
     Task DeleteAsync(ICatalogMediaToken token, string sourceRecordId,

@@ -117,7 +117,7 @@ using SkyCD.SDK.Services;
 
 public static class Reports
 {
-    public static Task<List<CatalogRecord>> LargeEntriesAsync(ICatalogService catalog, CancellationToken ct) =>
+    public static Task<List<CatalogItem>> LargeEntriesAsync(ICatalogService catalog, CancellationToken ct) =>
         catalog.GetCatalog().Items
             .Where(record => record.Size > 1_000_000_000).ToListAsync(ct);
 }

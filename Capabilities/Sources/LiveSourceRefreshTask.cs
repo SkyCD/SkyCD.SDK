@@ -5,7 +5,7 @@ using SkyCD.SDK.Plugins;
 
 namespace SkyCD.SDK.Capabilities.Sources;
 
-internal sealed class LiveSourceRefreshTask(ILiveSource source, CatalogRecord folder, ICatalogMediaToken token)
+internal sealed class LiveSourceRefreshTask(ILiveSource source, CatalogItem folder, ICatalogMediaToken token)
     : IBackgroundTask
 {
     private bool initialRun = true;
