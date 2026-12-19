@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Capabilities.Catalog;
+namespace SkyCD.SDK.Models;
 
 /// <summary>
 /// A per-entry visual decoration contributed by a feature plugin at projection time. The host renders

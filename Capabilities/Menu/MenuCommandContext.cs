@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Capabilities.Menu;
 

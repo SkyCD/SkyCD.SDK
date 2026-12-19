@@ -8,6 +8,7 @@ using SkyCD.SDK.Capabilities.Sources;
 using Xunit;
 using SkyCD.SDK.Properties;
 using SkyCD.SDK.Capabilities.Sources.Exceptions;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Tests;
 

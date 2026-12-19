@@ -8,6 +8,7 @@ using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Plugins;
 using SkyCD.SDK.Capabilities.Sources.Exceptions;
 using SkyCD.SDK.Properties;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Capabilities.Sources;
 

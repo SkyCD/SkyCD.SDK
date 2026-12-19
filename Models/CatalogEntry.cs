@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace SkyCD.SDK.Capabilities.Catalog;
+namespace SkyCD.SDK.Models;
 
 /// <summary>
 /// A framework-neutral read model of one catalog entry. It is deliberately independent of the host

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Toolbars;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Capabilities.Catalog;
 

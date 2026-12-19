@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Capabilities.Catalog;
+namespace SkyCD.SDK.Models;
 
 /// <summary>Neutral classification of a catalog entry, mapped from the host document type.</summary>
 public enum CatalogEntryKind

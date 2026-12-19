@@ -1,6 +1,6 @@
 using SkyCD.SDK.Properties;
 
-namespace SkyCD.SDK.Capabilities.Catalog;
+namespace SkyCD.SDK.Models;
 
 /// <summary>An item in a catalog snapshot, an import stream, or a live source mutation.</summary>
 public sealed record CatalogItem(string Id, string Name, CatalogItemKind Kind)

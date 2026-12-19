@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Capabilities.Catalog;
+namespace SkyCD.SDK.Models;
 
 /// <summary>
 /// A details-list column contributed by a plugin. <see cref="SelectValue"/> is invoked once per entry

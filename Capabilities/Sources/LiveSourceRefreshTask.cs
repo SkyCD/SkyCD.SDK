@@ -2,6 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Plugins;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Capabilities.Sources;
 

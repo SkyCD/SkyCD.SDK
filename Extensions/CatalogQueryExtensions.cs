@@ -6,6 +6,7 @@ using System.Threading;
 using SkyCD.SDK.Capabilities.Catalog;
 using System.Threading.Tasks;
 using SkyCD.SDK.Extensions.Exceptions;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Extensions;
 

@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Capabilities.Catalog;
+namespace SkyCD.SDK.Models;
 
 /// <summary>The persisted kind of a catalog item.</summary>
 public enum CatalogItemKind

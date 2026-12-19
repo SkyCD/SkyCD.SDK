@@ -3,6 +3,7 @@ using SkyCD.SDK.Capabilities.FileFormats;
 using SkyCD.SDK.Properties;
 using SkyCD.SDK.Services;
 using Xunit;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Tests;
 

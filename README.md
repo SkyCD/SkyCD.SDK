@@ -111,8 +111,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Extensions;
+using SkyCD.SDK.Models;
 using SkyCD.SDK.Services;
 
 public static class Reports
