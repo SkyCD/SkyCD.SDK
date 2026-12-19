@@ -21,7 +21,7 @@ public sealed class CatalogRepositoryWriterTests
     }
 
     [Fact]
-    public async Task MetadataAssessmentReachesWriterAndDefaultsToLegacyAssessment()
+    public async Task MetadataAssessmentReachesWriter()
     {
         var repository = new Repository();
         IFileWriter writer = new MetadataWriter();
@@ -58,7 +58,7 @@ public sealed class CatalogRepositoryWriterTests
         public FileFormatDescriptor SupportedFormat { get; } = new("test", "Test", [".test"], [], false, true);
 
         public Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string fileName,
-            ICatalogReadRepository catalog, IReadOnlyDictionary<string, object?>? metadata,
+            ICatalogReadRepository catalog, IReadOnlyDictionary<string, object?>? metadata = null,
             CancellationToken cancellationToken = default)
         {
             IReadOnlyList<FileFormatDataLossItem> items = metadata is null
