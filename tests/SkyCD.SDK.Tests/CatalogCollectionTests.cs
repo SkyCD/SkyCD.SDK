@@ -69,11 +69,12 @@ public sealed class CatalogCollectionTests
     }
 
     [Fact]
-    public void CatalogDefaultsExposeNoBackingFileAndNoUnsavedChanges()
+    public void CatalogDefaultsExposeNoBackingFileFormatOrUnsavedChanges()
     {
         ICatalog catalog = new TestCatalog("active");
 
         Assert.Null(catalog.FileName);
+        Assert.Null(catalog.FileFormatId);
         Assert.False(catalog.HasUnsavedChanges);
     }
 
