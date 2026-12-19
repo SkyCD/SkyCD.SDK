@@ -74,8 +74,8 @@ guides are in <https://github.com/SkyCD/SkyCD/tree/main/docs/plugins>.
 
 ### Services, storage and diagnostics
 
-Host services are constructor parameters, which keeps a capability testable with fakes: `ICatalogService` for catalog
-records and live sources, `IPluginDatabaseService` for plugin-owned collections, and
+Host services are constructor parameters, which keeps a capability testable with fakes: `ICatalogCollection` for catalogs,
+catalog records and live sources, `IPluginDatabaseService` for plugin-owned collections, and
 `SkyCD.SDK.Capabilities.Logging.ILogger` for diagnostics. Application-scoped collections need no open catalog, and
 migrating storage needs only the same plugin ID and collection names.
 
@@ -111,14 +111,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Collections;
 using SkyCD.SDK.Extensions;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Models;
 
 public static class Reports
 {
-    public static Task<List<CatalogRecord>> LargeEntriesAsync(ICatalogService catalog, CancellationToken ct) =>
-        catalog.QueryDocuments().Where(record => record.Size > 1_000_000_000).ToListAsync(ct);
+    public static Task<List<CatalogItem>> LargeEntriesAsync(ICatalogCollection catalogs, CancellationToken ct) =>
+        catalogs.Active.Items
+            .Where(record => record.Size > 1_000_000_000).ToListAsync(ct);
 }
 ```
 
@@ -143,10 +144,10 @@ falls back to another plugin. AI providers expose services through
 `IArtifactIntelligentService` and calls `AskAsync`.
 
 What a caller has to know: host methods take an optional `CancellationToken`, and most observable members return
-null rather than throwing (`GetDocumentAsync`, `IPluginCollection.Get`); exceptions stay for failures such as
+null rather than throwing (`FindByIdAsync`, `IPluginCollection.Get`); exceptions stay for failures such as
 `PluginIconResolutionException` and the typed `Ai*Exception` types. Ownership is explicit:
-`ICatalogFileSource.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `FileReadResult.Records` is
-forward-only, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and
+`ICatalogFileSource.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `IFileReader.ReadAsync` populates
+the supplied `ICatalog`, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and
 `IStatusBarService.ShowMessage` hand back disposables. Property updates use
 `ExecuteUpdateAsync(setters => setters.SetProperty(record => record.Properties[key], value))`, which removes the
 property when the value is null; unsupported query expressions throw `NotSupportedException`, and

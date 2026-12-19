@@ -8,6 +8,7 @@ using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Plugins;
 using SkyCD.SDK.Capabilities.Sources.Exceptions;
 using SkyCD.SDK.Properties;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Capabilities.Sources;
 
@@ -37,7 +38,7 @@ public interface ILiveSource : ICatalogFileSource
 
     /// <summary>Starts work for the assigned folder using its host-issued write token.</summary>
     /// <remarks>The folder's live-source configuration property contains an instance of <see cref="ConfigurationModelType"/>.</remarks>
-    Task RegisterAsync(CatalogRecord folder, ICatalogMediaToken token, CancellationToken cancellationToken);
+    Task RegisterAsync(CatalogItem folder, ICatalogMediaToken token, CancellationToken cancellationToken);
 
     /// <summary>Creates standalone tasks for a registered folder.</summary>
     /// <remarks>
@@ -45,7 +46,7 @@ public interface ILiveSource : ICatalogFileSource
     /// <see cref="UnregisterAsync"/>. By default Internet folders with automatic refresh enabled
     /// receive an hourly refresh task. Sources can return their own tasks or an empty list.
     /// </remarks>
-    IReadOnlyList<IBackgroundTask> CreateBackgroundTasks(CatalogRecord folder, ICatalogMediaToken token) =>
+    IReadOnlyList<IBackgroundTask> CreateBackgroundTasks(CatalogItem folder, ICatalogMediaToken token) =>
         Type == LiveSourceType.InternetSource &&
         folder.Properties.GetValue<ILiveSourceConfigurationModel>(KnownPropertyKeys.LiveSourceConfiguration)?.IsEnabled == true
             ? [new LiveSourceRefreshTask(this, folder, token)]
@@ -56,7 +57,7 @@ public interface ILiveSource : ICatalogFileSource
     /// The default refresh reloads an opted-in Internet folder using its existing registration token.
     /// Sources can override this to perform a different refresh operation or to report progress.
     /// </remarks>
-    Task RefreshAsync(CatalogRecord folder, ICatalogMediaToken token, IProgress<int>? progress,
+    Task RefreshAsync(CatalogItem folder, ICatalogMediaToken token, IProgress<int>? progress,
         CancellationToken cancellationToken) =>
         Type == LiveSourceType.InternetSource &&
         folder.Properties.GetValue<ILiveSourceConfigurationModel>(KnownPropertyKeys.LiveSourceConfiguration)?.IsEnabled == true
@@ -64,7 +65,7 @@ public interface ILiveSource : ICatalogFileSource
             : Task.CompletedTask;
 
     /// <inheritdoc />
-    Task<Stream> ICatalogFileSource.OpenCatalogItemAsStreamAsync(CatalogRecord file, CancellationToken cancellationToken) =>
+    Task<Stream> ICatalogFileSource.OpenCatalogItemAsStreamAsync(CatalogItem file, CancellationToken cancellationToken) =>
         cancellationToken.IsCancellationRequested
             ? Task.FromCanceled<Stream>(cancellationToken)
             : Task.FromException<Stream>(new CatalogFileSourceNotSupportedException(file.Name));

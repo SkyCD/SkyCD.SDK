@@ -1,7 +1,7 @@
-namespace SkyCD.SDK.Capabilities.Catalog;
+namespace SkyCD.SDK.Models;
 
-/// <summary>How completely a record's contents were enumerated.</summary>
-public enum CatalogRecordContentsState
+/// <summary>How completely an item's contents were enumerated.</summary>
+public enum CatalogItemContentsState
 {
     /// <summary>The contents are known.</summary>
     Known,

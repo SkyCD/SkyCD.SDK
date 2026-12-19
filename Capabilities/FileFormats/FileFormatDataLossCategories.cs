@@ -26,6 +26,9 @@ public static class FileFormatDataLossCategories
 
     /// <summary>User-added AI scan exclusion MIME types.</summary>
     public const string AiScanExclusions = "aiScanExclusions";
+
+    /// <summary>Catalog-level properties that the output format cannot preserve.</summary>
+    public const string CatalogMetadata = "catalogMetadata";
 }
 
 /// <summary>
