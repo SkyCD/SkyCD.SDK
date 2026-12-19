@@ -74,8 +74,8 @@ guides are in <https://github.com/SkyCD/SkyCD/tree/main/docs/plugins>.
 
 ### Services, storage and diagnostics
 
-Host services are constructor parameters, which keeps a capability testable with fakes: `ICatalogService` for catalog
-records and live sources, `IPluginDatabaseService` for plugin-owned collections, and
+Host services are constructor parameters, which keeps a capability testable with fakes: `ICatalogCollection` for catalogs,
+catalog records and live sources, `IPluginDatabaseService` for plugin-owned collections, and
 `SkyCD.SDK.Capabilities.Logging.ILogger` for diagnostics. Application-scoped collections need no open catalog, and
 migrating storage needs only the same plugin ID and collection names.
 
@@ -111,14 +111,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.SDK.Collections;
 using SkyCD.SDK.Extensions;
 using SkyCD.SDK.Models;
-using SkyCD.SDK.Services;
 
 public static class Reports
 {
-    public static Task<List<CatalogItem>> LargeEntriesAsync(ICatalogService catalog, CancellationToken ct) =>
-        catalog.GetCatalog().Items
+    public static Task<List<CatalogItem>> LargeEntriesAsync(ICatalogCollection catalogs, CancellationToken ct) =>
+        catalogs.Active.Items
             .Where(record => record.Size > 1_000_000_000).ToListAsync(ct);
 }
 ```

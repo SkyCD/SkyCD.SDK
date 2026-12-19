@@ -1,3 +1,4 @@
+using SkyCD.SDK.Collections;
 using SkyCD.SDK.Services;
 using Xunit;
 
@@ -8,6 +9,7 @@ public sealed class SourceContractTests
     [Theory]
     [InlineData("SkyCD.SDK.Capabilities.Catalog.Locations.ILocationApi")]
     [InlineData("SkyCD.SDK.Capabilities.Catalog.Locations.ILocationApiConsumer")]
+    [InlineData("SkyCD.SDK.Services.ICatalogService")]
     [InlineData("SkyCD.SDK.Services.ICatalogLocationService")]
     [InlineData("SkyCD.SDK.Capabilities.Catalog.ICatalogLifecyclePluginCapability")]
     [InlineData("SkyCD.SDK.Capabilities.Catalog.CatalogLifecycle")]
@@ -40,7 +42,7 @@ public sealed class SourceContractTests
     [InlineData("SkyCD.SDK.Capabilities.Accounts.SubscriptionRecord")]
     [InlineData("SkyCD.SDK.Capabilities.Accounts.AccountNormalization")]
     public void RetiredSourceContractsAreAbsent(string name) =>
-        Assert.Null(typeof(ICatalogService).Assembly.GetType(name));
+        Assert.Null(typeof(ICatalogCollection).Assembly.GetType(name));
 
     [Theory]
     [InlineData("SkyCD.SDK.Capabilities.Catalog.ICatalogSaveHostApi")]

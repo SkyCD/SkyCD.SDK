@@ -10,11 +10,11 @@ using SkyCD.SDK.Models;
 namespace SkyCD.SDK.Collections;
 
 /// <summary>Queryable collection of items belonging to a catalog.</summary>
-public interface ICatalogItemsCollection : IQueryable<CatalogItem>, ICollection<CatalogItem>
+public interface ICatalogItemsCollection : ICatalogQueryableCollection<CatalogItem>, ICollection<CatalogItem>
 {
     /// <summary>Gets or replaces the item with the supplied catalog ID.</summary>
-    /// <remarks>Reading returns the item found by <see cref="FindById"/>; assigning replaces the existing item or inserts a new one.</remarks>
-    CatalogItem? this[string id]
+    /// <remarks>Reading returns the item found by <see cref="ICatalogQueryableCollection{T}.FindById"/>; assigning replaces the existing item or inserts a new one.</remarks>
+    new CatalogItem? this[string id]
     {
         get => FindById(id);
         set
@@ -80,36 +80,10 @@ public interface ICatalogItemsCollection : IQueryable<CatalogItem>, ICollection<
 
     /// <summary>Finds a single item by catalog ID.</summary>
     /// <remarks>The lookup runs in the catalog store and does not load the full catalog.</remarks>
-    CatalogItem? FindById(string id)
+    CatalogItem? ICatalogQueryableCollection<CatalogItem>.FindById(string id)
     {
         ArgumentNullException.ThrowIfNull(id);
         return this.Where(record => record.Id == id).Take(1).ToList().SingleOrDefault();
-    }
-
-    /// <summary>Finds a single item by catalog ID asynchronously.</summary>
-    /// <remarks>The lookup runs in the catalog store and does not load the full catalog.</remarks>
-    async Task<CatalogItem?> FindByIdAsync(string id, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-        cancellationToken.ThrowIfCancellationRequested();
-        return await Task.Run(() => this.Where(record => record.Id == id).Take(1).ToList().SingleOrDefault(),
-            cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>Captures the items of this catalog when called and returns their forward-only stream.</summary>
-    /// <remarks>Changes to the catalog after this call do not affect the returned items.</remarks>
-    IAsyncEnumerable<CatalogItem> GetAll(CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        var snapshot = this.AsEnumerable().Select(CheckCancellation).ToList();
-        cancellationToken.ThrowIfCancellationRequested();
-        return snapshot.ToAsyncEnumerable().Select(CheckCancellation);
-
-        CatalogItem CheckCancellation(CatalogItem record)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            return record;
-        }
     }
 
     /// <summary>Atomically replaces the catalog items after the input stream has been consumed and validated.</summary>
