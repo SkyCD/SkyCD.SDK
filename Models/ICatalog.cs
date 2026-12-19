@@ -13,6 +13,13 @@ public interface ICatalog : ICatalogObject, IDisposable
     /// <remarks>The value is the file name without a directory. New, temporary and independent catalogs return null.</remarks>
     string? FileName => null;
 
+    /// <summary>Gets whether the catalog has changes that have not been saved to its backing file.</summary>
+    /// <remarks>
+    /// The host's displayed catalog returns true after item or catalog property edits until the catalog is saved.
+    /// Temporary, independent and file-format snapshot catalogs return false.
+    /// </remarks>
+    bool HasUnsavedChanges => false;
+
     /// <summary>Gets the queryable collection of items in this catalog.</summary>
     ICatalogItemsCollection Items { get; }
 

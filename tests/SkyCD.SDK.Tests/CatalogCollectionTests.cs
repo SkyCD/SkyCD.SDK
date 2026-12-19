@@ -68,6 +68,15 @@ public sealed class CatalogCollectionTests
         Assert.Throws<InvalidOperationException>(() => catalogs["missing"]);
     }
 
+    [Fact]
+    public void CatalogDefaultsExposeNoBackingFileAndNoUnsavedChanges()
+    {
+        ICatalog catalog = new TestCatalog("active");
+
+        Assert.Null(catalog.FileName);
+        Assert.False(catalog.HasUnsavedChanges);
+    }
+
     private sealed class TestCatalog(string id) : ICatalog, ICatalogItemsCollection
     {
         private IQueryable<CatalogItem> Queryable => Array.Empty<CatalogItem>().AsQueryable();
