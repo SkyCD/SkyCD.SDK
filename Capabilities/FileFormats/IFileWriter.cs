@@ -11,9 +11,10 @@ public interface IFileWriter : IPluginCapability
     /// <summary>Gets the supported output format.</summary>
     FileFormatDescriptor SupportedFormat { get; }
 
-    /// <summary>Reports entry data that this output would lose.</summary>
+    /// <summary>Reports entry and catalog-wide data that this output would lose.</summary>
     /// <param name="fileName">The intended output file name.</param>
-    /// <param name="catalog">The read-only repository for this output.</param>
+    /// <param name="catalog">The read-only repository for this output, including catalog-level properties in
+    /// <see cref="Services.ICatalogReadRepository.Properties"/>.</param>
     /// <param name="cancellationToken">Cancels the assessment.</param>
     Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string fileName,
         ICatalogReadRepository catalog, CancellationToken cancellationToken = default)
