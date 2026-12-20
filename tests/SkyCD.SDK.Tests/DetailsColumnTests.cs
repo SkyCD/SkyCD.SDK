@@ -22,12 +22,12 @@ public sealed class DetailsColumnTests
 
         Assert.Equal("Report", column.GetValue(files[0]));
         Assert.True(column.IsVisibleInDetails);
-        var filter = column.BuildFilter("Equals", "Report");
+        var filter = column.BuildFilter(CatalogComparisonMethod.Equals, "Report");
         Assert.NotNull(filter);
         Assert.Equal("1", Assert.Single(files.AsQueryable()
             .Where(item => item.Kind == CatalogItemKind.File)
             .Where(filter)).Id);
-        Assert.Null(column.BuildFilter("GreaterThan", "Report"));
+        Assert.Null(column.BuildFilter(CatalogComparisonMethod.GreaterThan, "Report"));
     }
 
     private sealed class NameColumn : IDetailsColumn
@@ -37,7 +37,7 @@ public sealed class DetailsColumnTests
         public int Order => 0;
         public string? GetValue(CatalogItem item) => item.Name;
 
-        public Expression<Func<CatalogItem, bool>>? BuildFilter(string comparisonMethod, string searchTerm) =>
-            comparisonMethod == "Equals" ? item => item.Name == searchTerm : null;
+        public Expression<Func<CatalogItem, bool>>? BuildFilter(CatalogComparisonMethod comparisonMethod, string searchTerm) =>
+            comparisonMethod == CatalogComparisonMethod.Equals ? item => item.Name == searchTerm : null;
     }
 }

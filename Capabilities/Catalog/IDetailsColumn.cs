@@ -23,9 +23,8 @@ public interface IDetailsColumn
     string? GetValue(CatalogItem item);
 
     /// <summary>Builds a predicate to apply to the catalog search query.</summary>
-    /// <param name="comparisonMethod">The comparison operator identifier, such as Contains, Equals,
-    /// NotEquals, StartsWith, EndsWith, IsPresent or IsMissing.</param>
+    /// <param name="comparisonMethod">The comparison operator to apply.</param>
     /// <param name="searchTerm">The search text, or an empty string for presence comparisons.</param>
     /// <returns>A composable predicate, or null if the comparison is unsupported.</returns>
-    Expression<Func<CatalogItem, bool>>? BuildFilter(string comparisonMethod, string searchTerm);
+    Expression<Func<CatalogItem, bool>>? BuildFilter(CatalogComparisonMethod comparisonMethod, string searchTerm);
 }
