@@ -66,6 +66,39 @@ public sealed class PluginConfigurationPageTests
     }
 
     [Fact]
+    public async Task DisposingChangedInstanceAbortsUncommittedChanges()
+    {
+        var configuration = new SampleConfiguration();
+        var instance = await configuration.CreatePageAsync();
+        var sample = Assert.IsType<SampleInstance>(instance);
+        sample.Settings.Value = "edited";
+        instance.Dispose();
+
+        Assert.False(instance.IsChanged);
+        Assert.Equal(1, sample.AbortCount);
+        Assert.Equal("stored", sample.Settings.Value);
+        Assert.Equal("stored", configuration.Persisted.Value);
+    }
+
+    [Fact]
+    public async Task DisposingUnchangedOrCommittedInstanceSkipsAbort()
+    {
+        var configuration = new SampleConfiguration();
+        var unchanged = await configuration.CreatePageAsync();
+        unchanged.Dispose();
+        Assert.Equal(0, Assert.IsType<SampleInstance>(unchanged).AbortCount);
+
+        var instance = await configuration.CreatePageAsync();
+        var sample = Assert.IsType<SampleInstance>(instance);
+        sample.Settings.Value = "edited";
+        await instance.CommitAsync();
+        instance.Dispose();
+
+        Assert.Equal(0, sample.AbortCount);
+        Assert.Equal("edited", configuration.Persisted.Value);
+    }
+
+    [Fact]
     public async Task PageAndInstanceSupportCancellation()
     {
         IPluginConfigurationPage page = new SampleConfiguration();
@@ -125,21 +158,13 @@ public sealed class PluginConfigurationPageTests
 
     private sealed class SampleInstance(SampleSettings persisted) : IPluginConfigurationPageInstance
     {
-        private bool disposed;
         private object? content;
         private string savedValue = persisted.Value;
         public SampleSettings Settings { get; } = new() { Value = persisted.Value };
         public SampleSettings Persisted => persisted;
         public bool IsChanged => Settings.Value != savedValue;
-
-        public object Content
-        {
-            get
-            {
-                ObjectDisposedException.ThrowIf(disposed, this);
-                return content ??= new object();
-            }
-        }
+        public int AbortCount { get; private set; }
+        public object Content => content ??= new object();
 
         public Task<PluginConfigurationValidationResult> ValidateAsync(CancellationToken cancellationToken = default)
         {
@@ -162,14 +187,9 @@ public sealed class PluginConfigurationPageTests
 
         public Task AbortAsync(CancellationToken cancellationToken = default)
         {
+            AbortCount++;
             Settings.Value = savedValue;
             return Task.CompletedTask;
-        }
-
-        public void Dispose()
-        {
-            disposed = true;
-            content = null;
         }
     }
 
@@ -180,7 +200,6 @@ public sealed class PluginConfigurationPageTests
         public Task<PluginConfigurationValidationResult> ValidateAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult(new PluginConfigurationValidationResult { IsValid = true });
         public Task CommitAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public void Dispose() { }
     }
 
     [Fact]

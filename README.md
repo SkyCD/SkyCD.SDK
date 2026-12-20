@@ -172,8 +172,10 @@ local page IDs. Implement `IPluginConfigurationPage<TSettings>` in a plugin-defi
 returns a new isolated `IPluginConfigurationPageInstance` using the owning plugin's settings collection. Each instance exposes `IsChanged`,
 `ValidateAsync`, `CommitAsync` and `AbortAsync`. On Save, the host validates all changed pages before committing
 any of them. `CommitAsync` persists that page's validated changes using the plugin's database and resets the
-changed state after a successful save. On Cancel, `AbortAsync` can revert uncommitted changes or release resources.
-Its default implementation completes immediately, which suits isolated instances that can simply be disposed.
+changed state after a successful save. Disposal automatically calls `AbortAsync` if `IsChanged` is true, so a page's
+changes need to be committed to be retained. `AbortAsync` can revert uncommitted changes or release resources; its
+default implementation completes immediately for isolated instances. An instance that implements its own disposal
+must preserve the conditional abort before releasing resources.
 `IUserInterfaceService.AvailableConfigurationPages` exposes the same page contract with qualified IDs and host-bound
 navigation. A contributed page can delegate its `OpenAsync` to the corresponding host-bound page in this registry.
 
