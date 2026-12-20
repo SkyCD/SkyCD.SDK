@@ -28,8 +28,6 @@ public sealed class ContextMenuContributionsTests
         Assert.True(await contribution.IsEnabledAsync(catalog));
         Assert.True(await contribution.IsVisibleAsync(catalog));
         await contribution.ExecuteAsync(catalog);
-        Assert.False(contribution.RequiresLocalFile);
-        Assert.False(contribution.RequiresWritableFormat);
     }
 
     [Fact]
@@ -42,13 +40,14 @@ public sealed class ContextMenuContributionsTests
 
         Assert.Equal("Locations", contribution.Location);
         Assert.Equal(5, contribution.Order);
-        Assert.True(contribution.RequiresLocalFile);
-        Assert.True(contribution.RequiresWritableFormat);
         Assert.Equal("Opens the selected entry in Locations", contribution.Description);
         Assert.False(await contribution.IsEnabledAsync(catalog));
         Assert.True(await contribution.IsEnabledAsync(catalog, selection));
         Assert.False(await contribution.IsVisibleAsync(catalog));
         Assert.True(await contribution.IsVisibleAsync(catalog, selection));
+        IReadOnlyCollection<ICatalogItem> multipleSelection = [selectedItem, new CatalogItem("other", "Other", CatalogItemKind.File)];
+        Assert.False(await contribution.IsEnabledAsync(catalog, multipleSelection));
+        Assert.True(await contribution.IsVisibleAsync(catalog, multipleSelection));
         Assert.False(contribution.IsActivated);
 
         await contribution.ExecuteAsync(catalog, selection);
@@ -92,8 +91,6 @@ public sealed class ContextMenuContributionsTests
         public string Title => "Open in Locations";
         public string Location => "Locations";
         public int Order => 5;
-        public bool RequiresLocalFile => true;
-        public bool RequiresWritableFormat => true;
         public string Description => "Opens the selected entry in Locations";
         public bool IsActivated { get; private set; }
 

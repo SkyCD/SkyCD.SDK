@@ -23,12 +23,6 @@ public interface IMenuItem
     /// <summary>Gets an optional localized status-bar description.</summary>
     string? Description => null;
 
-    /// <summary>Gets whether the command requires exactly one selected local file.</summary>
-    bool RequiresLocalFile => false;
-
-    /// <summary>Gets whether the command requires a writable catalog file format.</summary>
-    bool RequiresWritableFormat => false;
-
     /// <summary>Checks whether the menu item is enabled when no catalog items are selected.</summary>
     Task<bool> IsEnabledAsync(ICatalog activeCatalog) => IsEnabledAsync(activeCatalog, []);
 
