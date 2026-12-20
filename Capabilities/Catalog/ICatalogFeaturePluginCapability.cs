@@ -7,7 +7,7 @@ namespace SkyCD.SDK.Capabilities.Catalog;
 
 /// <summary>
 /// Domain-neutral surface through which a catalog feature plugin decorates entries and contributes details
-/// columns, advanced-search fields and per-entry Properties tabs. Implementations must
+/// columns with advanced-search filters and per-entry Properties tabs. Implementations must
 /// stay feature-agnostic: the host treats every contribution generically and names no specific feature.
 /// </summary>
 public interface ICatalogFeaturePluginCapability : IPluginCapability
@@ -18,11 +18,8 @@ public interface ICatalogFeaturePluginCapability : IPluginCapability
     /// <summary>Gets declarative decorations evaluated for each catalog item.</summary>
     IReadOnlyCollection<ICatalogItemDecoration> CatalogItemDecorations { get; }
 
-    /// <summary>Gets the details columns this plugin contributes.</summary>
-    IReadOnlyList<DetailsColumnContribution> DetailsColumns { get; }
-
-    /// <summary>Gets the advanced-search fields this plugin contributes.</summary>
-    IReadOnlyList<AdvancedSearchFieldContribution> AdvancedSearchFields { get; }
+    /// <summary>Gets the details columns and search-only fields this plugin contributes.</summary>
+    IReadOnlyList<IDetailsColumnContribution> DetailsColumns { get; }
 
     /// <summary>Gets switchable toolbars that reference this feature's context-menu commands.</summary>
     IReadOnlyList<ToolbarContribution> Toolbars => [];
