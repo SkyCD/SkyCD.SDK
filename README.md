@@ -75,7 +75,7 @@ guides are in <https://github.com/SkyCD/SkyCD/tree/main/docs/plugins>.
 ### Services, storage and diagnostics
 
 Host services are constructor parameters, which keeps a capability testable with fakes: `ICatalogCollection` for catalogs,
-catalog records and live sources, `IPluginDatabaseService` for typed plugin settings and data tables, and
+catalog records and live sources, `IPluginDatabaseService` for typed plugin settings and data collections, and
 `SkyCD.SDK.Capabilities.Logging.ILogger` for diagnostics. Application-scoped storage needs no open catalog, and
 migrating storage needs only the same plugin ID and table names.
 
@@ -102,8 +102,8 @@ public sealed class TrustedHost : IModel<string>
 
 public sealed class TrustCapability(IPluginDatabaseService storage, ILogger logger) : IPluginCapability
 {
-    private readonly IPluginSettingsCollection<PluginSettings, string> settings = storage.OpenSettingsTable<PluginSettings, string>();
-    private readonly IPluginTableCollection<TrustedHost, string> trustedHosts = storage.OpenTable<TrustedHost, string>("trusted-hosts");
+    private readonly IPluginSettingsCollection<PluginSettings, string> settings = storage.GetSettingsCollection<PluginSettings, string>();
+    private readonly IPluginCollection<TrustedHost, string> trustedHosts = storage.GetCollection<TrustedHost, string>("trusted-hosts");
 
     public void Trust(string hostKey, string fingerprint)
     {
@@ -117,10 +117,10 @@ public sealed class TrustCapability(IPluginDatabaseService storage, ILogger logg
 ```
 
 All plugins share the settings table, but each plugin only reads and writes its own record through
-`OpenSettingsTable<TSettings, TId>()`. Lists and advanced data use plugin-owned tables opened by name through
-`OpenTable<TRecord, TId>(name)`; each table is isolated to the owning plugin, keeps records typed through
+`GetSettingsCollection<TSettings, TId>()`. Lists and advanced data use plugin-owned collections retrieved by name through
+`GetCollection<TRecord, TId>(name)`; each collection is isolated to the owning plugin, keeps records typed through
 `IModel<TId>`, whose typed `Id` identifies each record within its collection. `IQueryableCollection<T, TId>` runs
-filters, ordering, paging, scalar projections, `Count`, `LongCount` and `Any` in the storage host. Unsupported query expressions throw `NotSupportedException`. Use `CreateTemporaryTable<TRecord, TId>` for
+filters, ordering, paging, scalar projections, `Count`, `LongCount` and `Any` in the storage host. Unsupported query expressions throw `NotSupportedException`. Use `CreateTemporaryCollection<TRecord, TId>` for
 short-lived data that is removed when the returned collection is disposed.
 
 All `IQueryableCollection<T, TId>` collections expose `Changed`, which reports affected records after successful backing-store changes.
@@ -198,7 +198,7 @@ in declaration order and returns null for an unavailable service. AI providers e
 `IArtifactIntelligentService` and calls `AskAsync`.
 
 What a caller has to know: host methods take an optional `CancellationToken`, and most observable members return
-null rather than throwing (`FindByIdAsync`, `IPluginTableCollection.FindById`); exceptions stay for failures such as
+null rather than throwing (`FindByIdAsync`, `IPluginCollection.FindById`); exceptions stay for failures such as
 `PluginIconResolutionException` and the typed `Ai*Exception` types. Ownership is explicit:
 `ICatalogFileSource.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `IFileReader.ReadAsync` populates
 the supplied `ICatalog`, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and

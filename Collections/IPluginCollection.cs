@@ -3,16 +3,16 @@ using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Collections;
 
-/// <summary>A queryable collection of typed records in a table owned by one plugin.</summary>
+/// <summary>A queryable collection of typed records owned by one plugin.</summary>
 /// <typeparam name="TRecord">The plugin-defined record model.</typeparam>
 /// <typeparam name="TId">The record identifier type.</typeparam>
 /// <remarks>Supported filters, ordering, paging, scalar projections and aggregate operations run in the store.
 /// Unsupported query expressions throw <see cref="NotSupportedException"/> when executed.</remarks>
-public interface IPluginTableCollection<TRecord, TId> : IQueryableCollection<TRecord, TId>
+public interface IPluginCollection<TRecord, TId> : IQueryableCollection<TRecord, TId>
     where TRecord : class, IModel<TId>
     where TId : notnull
 {
-    /// <summary>Gets the table name as seen by the owning plugin, without host namespacing.</summary>
+    /// <summary>Gets the collection name as seen by the owning plugin, without host namespacing.</summary>
     string Name { get; }
 
     /// <summary>Gets or replaces the record with the supplied identifier.</summary>
