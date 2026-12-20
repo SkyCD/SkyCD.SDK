@@ -119,9 +119,6 @@ public class MetadataGatheringInput : IDisposable
         return new FileRangeStream(source, 0, length);
     }
 
-    /// <summary>The original media root and its typed source facts.</summary>
-    public MediaTarget? MediaRoot { get; init; }
-
     /// <summary>The input being inspected for additional indexing work.</summary>
     public IndexWorkItemRequest? IndexSource { get; init; }
 
