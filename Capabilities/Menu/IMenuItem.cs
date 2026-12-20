@@ -1,6 +1,9 @@
+using System.Threading;
+using System.Threading.Tasks;
+
 namespace SkyCD.SDK.Capabilities.Menu;
 
-/// <summary>Describes a plugin-provided menu item and its availability.</summary>
+/// <summary>Describes a plugin-provided menu command, its availability, and execution.</summary>
 public interface IMenuItem
 {
     /// <summary>Gets the stable command identifier.</summary>
@@ -29,4 +32,7 @@ public interface IMenuItem
     /// Implementations must be fast and free of side effects.
     /// </summary>
     bool CanExecute(MenuCommandAvailabilityContext context) => true;
+
+    /// <summary>Executes this menu item with the current catalog and selection.</summary>
+    Task Execute(MenuCommandContext context, CancellationToken cancellationToken = default);
 }

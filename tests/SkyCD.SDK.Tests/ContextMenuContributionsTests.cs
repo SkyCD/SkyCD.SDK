@@ -17,7 +17,7 @@ public sealed class ContextMenuContributionsTests
     [Fact]
     public void DirectItem_NeedsNoLocation()
     {
-        IMenuContribution contribution = Assert.Single(new MenuOnlyPlugin().MenuContributions);
+        IMenuItem contribution = Assert.Single(new MenuOnlyPlugin().MenuContributions);
 
         Assert.Equal("", contribution.Location);
         Assert.Equal(0, contribution.Order);
@@ -30,7 +30,7 @@ public sealed class ContextMenuContributionsTests
     [Fact]
     public async Task ToggleableContribution_ExposesAvailabilityAndExecutesWithSelection()
     {
-        IMenuToggleableContribution contribution = new ToggleMenuItem();
+        IToggleableMenu contribution = new ToggleMenuItem();
         var selectedItem = new CatalogItem("item", "Item", CatalogItemKind.File);
         var context = new MenuCommandContext { Selection = [selectedItem] };
 
@@ -52,10 +52,10 @@ public sealed class ContextMenuContributionsTests
 
     private sealed class MenuOnlyPlugin : IMenuPluginCapability
     {
-        public IReadOnlyCollection<IMenuContribution> MenuContributions => [new DirectMenuItem()];
+        public IReadOnlyCollection<IMenuItem> MenuContributions => [new DirectMenuItem()];
     }
 
-    private sealed class DirectMenuItem : IMenuContribution
+    private sealed class DirectMenuItem : IMenuItem
     {
         public string CommandId => "demo.open";
         public string Title => "Open";
@@ -63,7 +63,7 @@ public sealed class ContextMenuContributionsTests
             Task.CompletedTask;
     }
 
-    private sealed class ToggleMenuItem : IMenuToggleableContribution
+    private sealed class ToggleMenuItem : IToggleableMenu
     {
         public string CommandId => "demo.locate";
         public string Title => "Open in Locations";
