@@ -16,7 +16,7 @@ public interface ICatalogFeaturePluginCapability : IPluginCapability
     event EventHandler? DataChanged;
 
     /// <summary>Gets declarative decorations evaluated for each catalog item.</summary>
-    IReadOnlyCollection<CatalogItemDecoration> CatalogItemDecorations { get; }
+    IReadOnlyCollection<ICatalogItemDecoration> CatalogItemDecorations { get; }
 
     /// <summary>Gets the details columns this plugin contributes.</summary>
     IReadOnlyList<DetailsColumnContribution> DetailsColumns { get; }

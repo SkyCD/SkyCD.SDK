@@ -9,9 +9,7 @@ public sealed class CatalogItemDecorationTests
     [Fact]
     public void Decoration_CarriesBadgeMetadataAndEvaluatesSupportForEachItem()
     {
-        var decoration = new CatalogItemDecoration(
-            item => item.Kind == CatalogItemKind.File,
-            "Loan", "↗", "Borrowed", true);
+        ICatalogItemDecoration decoration = new FileDecoration();
 
         Assert.True(decoration.IsSupported(new CatalogItem("file", "File", CatalogItemKind.File)));
         Assert.False(decoration.IsSupported(new CatalogItem("folder", "Folder", CatalogItemKind.Folder)));
@@ -19,5 +17,14 @@ public sealed class CatalogItemDecorationTests
         Assert.Equal("↗", decoration.BadgeIcon);
         Assert.Equal("Borrowed", decoration.Tooltip);
         Assert.True(decoration.Attention);
+    }
+
+    private sealed class FileDecoration : ICatalogItemDecoration
+    {
+        public bool IsSupported(CatalogItem entry) => entry.Kind == CatalogItemKind.File;
+        public string? BadgeText => "Loan";
+        public string? BadgeIcon => "↗";
+        public string? Tooltip => "Borrowed";
+        public bool Attention => true;
     }
 }
