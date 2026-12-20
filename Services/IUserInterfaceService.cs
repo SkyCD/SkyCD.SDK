@@ -11,6 +11,9 @@ public interface IUserInterfaceService
     /// <summary>Gets the searchable fields contributed by enabled catalog feature plugins.</summary>
     IReadOnlyList<IDetailsColumn> AvailableDetailsColumns { get; }
 
+    /// <summary>Gets the actions contributed by enabled plugins for reusable catalog searches.</summary>
+    IReadOnlyList<SavedSearchAction> AvailableSavedSearchActions => [];
+
     /// <summary>Shows status text until the returned handle is disposed.</summary>
     IDisposable ShowStatusMessage(string text);
 
