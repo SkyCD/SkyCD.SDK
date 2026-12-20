@@ -21,8 +21,7 @@ public sealed record CatalogItem(string Id, string Name, CatalogItemKind Kind) :
     /// <summary>The parent item ID, or null for a root-level item.</summary>
     /// <remarks>
     /// A root-level item may represent real catalog data; a null parent does not identify a
-    /// synthetic item. A catalog can contain multiple root-level items. The host chooses
-    /// the parent for live source mutations.
+    /// synthetic item. A catalog can contain multiple root-level items. Live source imports supply the source folder ID.
     /// </remarks>
     public string? ParentId { get; init; }
 

@@ -26,7 +26,7 @@ public interface ICatalogItemsCollection : IQueryableCollection<CatalogItem, str
                 throw new ArgumentException("The item ID must match the index key.", nameof(value));
             }
 
-            ReplaceItemAsync(this, value).GetAwaiter().GetResult();
+            UpsertAsync(value).GetAwaiter().GetResult();
         }
     }
 
@@ -41,7 +41,7 @@ public interface ICatalogItemsCollection : IQueryableCollection<CatalogItem, str
     void ICollection<CatalogItem>.Add(CatalogItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        ReplaceItemAsync(this, item).GetAwaiter().GetResult();
+        UpsertAsync(item).GetAwaiter().GetResult();
     }
 
     void ICollection<CatalogItem>.Clear() =>
@@ -50,14 +50,7 @@ public interface ICatalogItemsCollection : IQueryableCollection<CatalogItem, str
     bool ICollection<CatalogItem>.Remove(CatalogItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        var existing = ReadItemsAsync(this, CancellationToken.None).GetAwaiter().GetResult();
-        if (existing.RemoveAll(record => string.Equals(record.Id, item.Id, StringComparison.Ordinal)) == 0)
-        {
-            return false;
-        }
-
-        ReplaceAsync(existing.ToAsyncEnumerable()).GetAwaiter().GetResult();
-        return true;
+        return DeleteAsync(item.Id).GetAwaiter().GetResult();
     }
 
     /// <summary>Finds a single item by catalog ID.</summary>
@@ -73,25 +66,11 @@ public interface ICatalogItemsCollection : IQueryableCollection<CatalogItem, str
     Task ReplaceAsync(IAsyncEnumerable<CatalogItem> documents,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Inserts or updates the source item with the supplied ID within the token's folder.</summary>
-    /// <remarks>
-    /// SkyCD controls the resulting catalog ID and parent. Committed inserts enter the metadata pipeline
-    /// when collection is enabled.
-    /// Upserting the registered folder's own ID as a folder item updates the supplied fields within
-    /// its nested live source configuration.
-    /// SkyCD protects declared secrets and preserves the folder's placement and host-managed settings.
-    /// A null configuration field value removes that field.
-    /// </remarks>
-    Task UpsertAsync(ICatalogMediaToken token, CatalogItem record, CancellationToken cancellationToken = default);
-
-    /// <summary>Removes the source item with the supplied ID from the token's folder.</summary>
-    Task DeleteAsync(ICatalogMediaToken token, string sourceRecordId,
-        CancellationToken cancellationToken = default);
-
-    private static async Task ReplaceItemAsync(ICatalogItemsCollection items, CatalogItem item,
-        CancellationToken cancellationToken = default)
+    /// <summary>Inserts or replaces the item with the supplied catalog ID.</summary>
+    async Task UpsertAsync(CatalogItem item, CancellationToken cancellationToken = default)
     {
-        var records = await ReadItemsAsync(items, cancellationToken).ConfigureAwait(false);
+        ArgumentNullException.ThrowIfNull(item);
+        var records = await ReadItemsAsync(this, cancellationToken).ConfigureAwait(false);
         var index = records.FindIndex(record => string.Equals(record.Id, item.Id, StringComparison.Ordinal));
         if (index < 0)
         {
@@ -101,8 +80,20 @@ public interface ICatalogItemsCollection : IQueryableCollection<CatalogItem, str
         {
             records[index] = item;
         }
+        await ReplaceAsync(records.ToAsyncEnumerable(), cancellationToken).ConfigureAwait(false);
+    }
 
-        await items.ReplaceAsync(records.ToAsyncEnumerable(), cancellationToken).ConfigureAwait(false);
+    /// <summary>Deletes an item identified by its catalog ID and reports whether it existed.</summary>
+    async Task<bool> DeleteAsync(string id, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        var records = await ReadItemsAsync(this, cancellationToken).ConfigureAwait(false);
+        if (records.RemoveAll(record => string.Equals(record.Id, id, StringComparison.Ordinal)) == 0)
+        {
+            return false;
+        }
+        await ReplaceAsync(records.ToAsyncEnumerable(), cancellationToken).ConfigureAwait(false);
+        return true;
     }
 
     private static async Task<List<CatalogItem>> ReadItemsAsync(ICatalogItemsCollection items,

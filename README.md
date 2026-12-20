@@ -28,7 +28,7 @@ package read access, and map the feed to `SkyCD.*` identifiers with `<packageSou
 
 ```powershell
 dotnet nuget add source https://nuget.pkg.github.com/SkyCD/index.json --name skycd
-dotnet add package SkyCD.SDK --version 3.0.0-alpha.114
+dotnet add package SkyCD.SDK --version 3.0.0-alpha.116
 ```
 
 ### From source

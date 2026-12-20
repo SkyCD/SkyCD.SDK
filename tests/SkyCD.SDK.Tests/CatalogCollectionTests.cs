@@ -15,6 +15,29 @@ namespace SkyCD.SDK.Tests;
 public sealed class CatalogCollectionTests
 {
     [Fact]
+    public void ActionLogItemsCanBeQueried()
+    {
+        var action = new TestActionLogItem
+        {
+            Id = Guid.NewGuid(),
+            ModelType = typeof(CatalogItem),
+            ItemId = "entry",
+            Date = DateTimeOffset.UtcNow,
+            PluginId = "plugin-id",
+            Operation = ActionLogOperation.Created,
+            CollectionName = "items"
+        };
+        var history = new TestActionLogCollection();
+        history.Append(action);
+        IActionLogCollection actionLog = history;
+
+        Assert.Equal(action, actionLog.FindById(action.Id));
+        Assert.Single(actionLog.Where(entry => entry.PluginId == "plugin-id"));
+        Assert.True(actionLog.IsReadOnly);
+        Assert.Throws<NotSupportedException>(() => actionLog.Add(action));
+    }
+
+    [Fact]
     public async Task CollectionExposesCatalogsByIdAndActiveCatalog()
     {
         var active = new TestCatalog("active");
@@ -98,11 +121,7 @@ public sealed class CatalogCollectionTests
         public Task ReplaceAsync(IAsyncEnumerable<CatalogItem> documents,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task UpsertAsync(ICatalogMediaToken token, CatalogItem record,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task DeleteAsync(ICatalogMediaToken token, string sourceRecordId,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task SaveAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
