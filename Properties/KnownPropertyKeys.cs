@@ -9,6 +9,9 @@ public static partial class KnownPropertyKeys
     /// <summary>The object containing a live source folder's plugin configuration.</summary>
     public const string LiveSourceConfiguration = "skycd.live_source_configuration";
 
+    /// <summary>The original identifier of an item in a live source.</summary>
+    public const string LiveSourceRecordId = "skycd.live_source_record_id";
+
     /// <summary>A catalog comment.</summary>
     public const string Comment = "comment";
 

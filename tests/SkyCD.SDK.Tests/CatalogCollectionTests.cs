@@ -15,6 +15,21 @@ namespace SkyCD.SDK.Tests;
 public sealed class CatalogCollectionTests
 {
     [Fact]
+    public void ActionLogSnapshotQueriesAndCopiesSuppliedHistory()
+    {
+        var action = new CatalogAction("action", "items", "entry", DateTimeOffset.UtcNow,
+            "plugin", "plugin-id", "insert", null, "{}");
+        var list = new List<CatalogAction> { action };
+        ICatalogActionLogCollection snapshot = new CatalogActionLogSnapshot(list);
+        list.Clear();
+
+        Assert.Equal(action, snapshot.FindById(action.Id));
+        Assert.Single(snapshot.Where(entry => entry.ActorId == "plugin-id"));
+        Assert.True(snapshot.IsReadOnly);
+        Assert.Throws<NotSupportedException>(() => snapshot.Add(action));
+    }
+
+    [Fact]
     public async Task CollectionExposesCatalogsByIdAndActiveCatalog()
     {
         var active = new TestCatalog("active");
@@ -88,6 +103,7 @@ public sealed class CatalogCollectionTests
         public string Id => id;
         public PropertiesCollection Properties { get; } = new();
         public ICatalogItemsCollection Items => this;
+        public ICatalogActionLogCollection ActionLog { get; } = new CatalogActionLogSnapshot([]);
         public event EventHandler<CatalogItem>? Changed { add { } remove { } }
         public Type ElementType => Queryable.ElementType;
         public System.Linq.Expressions.Expression Expression => Queryable.Expression;

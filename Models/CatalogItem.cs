@@ -45,20 +45,17 @@ public sealed record CatalogItem(string Id, string Name, CatalogItemKind Kind) :
     /// <summary>The stable live source type assigned to a source folder.</summary>
     public string? SourceType { get; init; }
 
-    /// <summary>The source's original record identifier, when the item comes from a live source.</summary>
-    public string? SourceRecordId { get; init; }
-
     /// <summary>Assigns catalog identity and parent to a source item with its original source record ID.</summary>
     public CatalogItem InSourceFolder(string pluginId, string folderId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(pluginId);
         ArgumentException.ThrowIfNullOrWhiteSpace(folderId);
-        var sourceId = SourceRecordId ?? Id;
+        var sourceId = Properties.GetValue<string>(KnownPropertyKeys.LiveSourceRecordId) ?? Id;
         return this with
         {
             Id = GetSourceItemId(pluginId, folderId, sourceId),
             ParentId = folderId,
-            SourceRecordId = sourceId
+            Properties = new PropertiesCollection(Properties) { [KnownPropertyKeys.LiveSourceRecordId] = sourceId }
         };
     }
 
@@ -108,7 +105,6 @@ public sealed record CatalogItem(string Id, string Name, CatalogItemKind Kind) :
         string.Equals(UnresolvedStatusName, other.UnresolvedStatusName, StringComparison.Ordinal) &&
         string.Equals(SourceType, other.SourceType, StringComparison.Ordinal) &&
         string.Equals(SourceFilePath, other.SourceFilePath, StringComparison.Ordinal) &&
-        string.Equals(SourceRecordId, other.SourceRecordId, StringComparison.Ordinal) &&
         EqualityComparer<PropertiesCollection>.Default.Equals(Properties, other.Properties);
 
     /// <inheritdoc/>
@@ -127,7 +123,6 @@ public sealed record CatalogItem(string Id, string Name, CatalogItemKind Kind) :
         hash.Add(UnresolvedStatusName, StringComparer.Ordinal);
         hash.Add(SourceType, StringComparer.Ordinal);
         hash.Add(SourceFilePath, StringComparer.Ordinal);
-        hash.Add(SourceRecordId, StringComparer.Ordinal);
         hash.Add(Properties);
         return hash.ToHashCode();
     }

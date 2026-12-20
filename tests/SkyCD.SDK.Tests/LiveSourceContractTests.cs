@@ -16,6 +16,19 @@ namespace SkyCD.SDK.Tests;
 public sealed class LiveSourceContractTests
 {
     [Fact]
+    public void SourceIdentityIsStoredInProperties()
+    {
+        var record = new CatalogItem("original", "File", CatalogItemKind.File);
+        var scoped = record.InSourceFolder("plugin", "folder");
+
+        Assert.Equal("original", scoped.Properties.GetValue<string>(KnownPropertyKeys.LiveSourceRecordId));
+        Assert.False(record.Properties.ContainsKey(KnownPropertyKeys.LiveSourceRecordId));
+        Assert.Equal(scoped.Id, scoped.InSourceFolder("plugin", "folder").Id);
+        Assert.Equal(CatalogItem.GetSourceItemId("plugin", "folder", "original"), scoped.Id);
+        Assert.Equal("folder", scoped.ParentId);
+    }
+
+    [Fact]
     public async Task LiveSourceWithoutAFileImplementationDeclinesTheFile()
     {
         ILiveSource source = new TestLiveSource();
