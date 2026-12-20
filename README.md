@@ -206,7 +206,7 @@ the supplied `ICatalog`, `MetadataGatheringInput` closes its file on `Dispose`, 
 `ExecuteUpdateAsync(setters => setters.SetProperty(record => record.Properties[key], value))`, which removes the
 property when the value is null; unsupported query expressions throw `NotSupportedException`, and
 `ITranslationService.Get` returns the key itself when untranslated. No type claims thread safety, and the shared
-`IHttpClient` spaces requests per origin and leaves request, response and body-read cancellation to the caller.
+`IHttpClientService` spaces requests per origin and leaves request, response and body-read cancellation to the caller.
 
 UI values cross as `object` because the package references no UI framework: `IConfigurationArea.Content`
 is the `object` value the host puts on screen on its UI thread and disposes with the area,

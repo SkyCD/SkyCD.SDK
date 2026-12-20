@@ -5,10 +5,10 @@ using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SkyCD.SDK.Capabilities.Networking;
+namespace SkyCD.SDK.Services;
 
 /// <summary>Sends HTTP requests through the dispatcher shared by all plugins.</summary>
-public interface IHttpClient
+public interface IHttpClientService
 {
     /// <summary>
     /// Sends a request to an absolute HTTP(S) URL. The cancellation token covers pacing and receipt
