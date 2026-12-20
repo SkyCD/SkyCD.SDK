@@ -134,6 +134,12 @@ return `MetadataGatheringResult.Skip` to decline input, and read description fie
 errors, and `IUserInterfaceService.OpenOptionsPageAsync` opens a contributed Options page by ID. Its `AvailableDetailsColumns` property
 provides the searchable `IDetailsColumn` contributions, including their supported comparisons and filter expressions.
 
+For catalog-bound background work, implement `ILiveSource.RegisterAsync` and `UnregisterAsync` and return
+standalone `IBackgroundTask` instances from `CreateBackgroundTasks`. SkyCD starts these tasks for each
+registered folder and cancels them before unregistration. Plugin-wide background work uses standalone
+`IBackgroundTask` implementations discovered from the plugin assembly. These contracts replace
+`IActivatablePluginCapability`, which was removed in SDK 3.0.0-alpha.101.
+
 ### Depending on another plugin
 
 Declare the provider with `[assembly: RequiredPlugin("plugin.id")]` and implement `IRequiredPluginConsumer` under
