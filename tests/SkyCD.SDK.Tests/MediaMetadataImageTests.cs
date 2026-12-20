@@ -11,12 +11,11 @@ public sealed class MediaMetadataImageTests
     {
         IMetadataGatherer gatherer = new ImageGatherer();
         var properties = new Dictionary<string, object> { [KnownPropertyKeys.MimeType] = "image/png", ["Length"] = 4L };
-        var target = MetadataTarget.Text("example.png");
         var input = new MetadataGatheringInput { FileName = "example.png", MimeType = "image/png" };
 
         Assert.True(gatherer.IsSupported(input));
 
-        var result = await gatherer.GatherAsync(target, properties, input, CancellationToken.None);
+        var result = await gatherer.GatherAsync(input, properties, CancellationToken.None);
 
         Assert.False(result.Skipped);
         Assert.Equal(1920L, Assert.IsType<long>(properties["width"]));
@@ -31,7 +30,7 @@ public sealed class MediaMetadataImageTests
 
         public bool IsSupported(MetadataGatheringInput input) => input.MimeType is "image/png";
 
-        public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
+        public Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
             CancellationToken cancellationToken)
         {
             Assert.Equal(4L, properties["Length"]);

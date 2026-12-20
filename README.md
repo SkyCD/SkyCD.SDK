@@ -161,7 +161,7 @@ typed model. The host persists that model on the folder before
 `RegisterAsync`. A source without editable fields supplies an area with its default configuration. Use the folder's token to upsert and delete
 records with stable IDs and a relative catalog path or an authorized physical path, upsert the folder's own ID
 to change its configuration, and declare credential names with `IHasSecretProperties`. Gatherers implement
-`IMetadataGatherer` with `MetadataTarget` (`MatchesHost`, `IsAbsoluteHttpUrl`) and a `MetadataGatheringInput`,
+`IMetadataGatherer` with a `MetadataGatheringInput` containing the source path, URL, file information or explicit text query,
 return `MetadataGatheringResult.Skip` to decline input, and read description fields from
 `KnownPropertyKeys.PreferredName` and `KnownPropertyKeys.Tags`. `IRemoteCatalogMessageProvider` localizes remote
 errors. `IUserInterfaceService.AvailableConfigurationPages` exposes host-bound configuration pages keyed by
