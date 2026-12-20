@@ -83,18 +83,18 @@ migrating storage needs only the same plugin ID and table names.
 using System.Linq;
 using SkyCD.SDK.Capabilities;
 using SkyCD.SDK.Capabilities.Logging;
-using SkyCD.SDK.Capabilities.Storage;
 using SkyCD.SDK.Collections;
 using SkyCD.SDK.Models;
 using SkyCD.SDK.Services;
 
-public sealed class PluginSettings : IModel
+public sealed class PluginSettings : IModel<string>
 {
+    public string Id => "settings";
     public bool Enabled { get; set; }
     public string? DefaultFolder { get; set; }
 }
 
-public sealed class TrustedHost : IPluginRecord
+public sealed class TrustedHost : IModel<string>
 {
     public string Id { get; set; } = string.Empty;
     public string Fingerprint { get; set; } = string.Empty;
@@ -102,8 +102,8 @@ public sealed class TrustedHost : IPluginRecord
 
 public sealed class TrustCapability(IPluginDatabaseService storage, ILogger logger) : IPluginCapability
 {
-    private readonly IPluginSettingsCollection<PluginSettings> settings = storage.OpenMainTable<PluginSettings>();
-    private readonly IPluginTableCollection<TrustedHost> trustedHosts = storage.OpenTable<TrustedHost>("trusted-hosts");
+    private readonly IPluginSettingsCollection<PluginSettings, string> settings = storage.OpenMainTable<PluginSettings, string>();
+    private readonly IPluginTableCollection<TrustedHost, string> trustedHosts = storage.OpenTable<TrustedHost, string>("trusted-hosts");
 
     public void Trust(string hostKey, string fingerprint)
     {
@@ -117,14 +117,14 @@ public sealed class TrustCapability(IPluginDatabaseService storage, ILogger logg
 ```
 
 All plugins share the main settings table, but each plugin only reads and writes its own record through
-`OpenMainTable<TSettings>()`. Lists and advanced data use plugin-owned tables opened by name through
-`OpenTable<TRecord>(name)`; each table is isolated to the owning plugin, keeps records typed through
-`IPluginRecord`, implements `IQueryableCollection<T>`, and runs filters, ordering, paging, scalar projections, `Count`, `LongCount` and `Any` in the
-storage host. Unsupported query expressions throw `NotSupportedException`. Use `CreateTemporaryTable<TRecord>` for
+`OpenMainTable<TSettings, TId>()`. Lists and advanced data use plugin-owned tables opened by name through
+`OpenTable<TRecord, TId>(name)`; each table is isolated to the owning plugin, keeps records typed through
+`IModel<TId>`, whose typed `Id` identifies each record within its collection. `IQueryableCollection<T, TId>` runs
+filters, ordering, paging, scalar projections, `Count`, `LongCount` and `Any` in the storage host. Unsupported query expressions throw `NotSupportedException`. Use `CreateTemporaryTable<TRecord, TId>` for
 short-lived data that is removed when the returned collection is disposed.
 
-All `IQueryableCollection<T>` collections expose `Changed`, which reports affected records after successful backing-store changes.
-Plugins can react to committed settings changes via the inherited `IPluginSettingsCollection<TSettings>.Changed` event.
+All `IQueryableCollection<T, TId>` collections expose `Changed`, which reports affected records after successful backing-store changes.
+Plugins can react to committed settings changes via the inherited `IPluginSettingsCollection<TSettings, TId>.Changed` event.
 Read the current settings with `Get()` when initializing the capability and subscribe to receive the new model after
 successful persistence, including changes from other pages. Uncommitted UI edits do not raise this event. UI models
 can implement `INotifyPropertyChanged` independently if their controls need live updates.

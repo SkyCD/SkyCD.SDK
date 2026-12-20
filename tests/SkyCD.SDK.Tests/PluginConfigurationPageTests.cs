@@ -10,8 +10,9 @@ namespace SkyCD.SDK.Tests;
 
 public sealed class PluginConfigurationPageTests
 {
-    private sealed class SampleSettings : IModel
+    private sealed class SampleSettings : IModel<string>
     {
+        public string Id => "settings";
         public string Value { get; set; } = "stored";
     }
 

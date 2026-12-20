@@ -70,7 +70,7 @@ public sealed class CatalogItemsCollectionTests
         var original = new CatalogItem("item", "Original", CatalogItemKind.File);
         var updated = original with { Name = "Updated" };
         var added = new CatalogItem("added", "Added", CatalogItemKind.File);
-        IQueryableCollection<CatalogItem> items = new MutableCatalog(original).Items;
+        IQueryableCollection<CatalogItem, string> items = new MutableCatalog(original).Items;
         var changes = new List<(CatalogItem Item, CatalogItem? Current)>();
         items.Changed += (_, item) => changes.Add((item, items.FindById(item.Id)));
 

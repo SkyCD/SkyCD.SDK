@@ -1,19 +1,21 @@
 using System;
-using SkyCD.SDK.Capabilities.Storage;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Collections;
 
 /// <summary>A queryable collection of typed records in a table owned by one plugin.</summary>
 /// <typeparam name="TRecord">The plugin-defined record model.</typeparam>
+/// <typeparam name="TId">The record identifier type.</typeparam>
 /// <remarks>Supported filters, ordering, paging, scalar projections and aggregate operations run in the store.
 /// Unsupported query expressions throw <see cref="NotSupportedException"/> when executed.</remarks>
-public interface IPluginTableCollection<TRecord> : IQueryableCollection<TRecord>
-    where TRecord : class, IPluginRecord
+public interface IPluginTableCollection<TRecord, TId> : IQueryableCollection<TRecord, TId>
+    where TRecord : class, IModel<TId>
+    where TId : notnull
 {
     /// <summary>Gets the table name as seen by the owning plugin, without host namespacing.</summary>
     string Name { get; }
 
     /// <summary>Gets or replaces the record with the supplied identifier.</summary>
     /// <remarks>Assigning inserts a new record or replaces the existing record. The identifier must match the record ID.</remarks>
-    new TRecord? this[string id] { get; set; }
+    new TRecord? this[TId id] { get; set; }
 }

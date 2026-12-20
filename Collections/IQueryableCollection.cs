@@ -9,8 +9,10 @@ namespace SkyCD.SDK.Collections;
 
 /// <summary>Queryable collection of records addressable by identifier.</summary>
 /// <typeparam name="T">The record type.</typeparam>
-public interface IQueryableCollection<T> : IQueryable<T>, ICollection<T>
-    where T : class, IModel
+/// <typeparam name="TId">The record identifier type.</typeparam>
+public interface IQueryableCollection<T, TId> : IQueryable<T>, ICollection<T>
+    where T : class, IModel<TId>
+    where TId : notnull
 {
     /// <summary>Occurs after a record is added, updated or removed from the collection.</summary>
     /// <remarks>The argument is the newly visible record for additions or updates, or the previous record for removals.
@@ -20,10 +22,10 @@ public interface IQueryableCollection<T> : IQueryable<T>, ICollection<T>
     event EventHandler<T>? Changed;
 
     /// <summary>Gets the record with the supplied identifier.</summary>
-    T? this[string id] { get => FindById(id); }
+    T? this[TId id] { get => FindById(id); }
 
     /// <summary>Finds a single record by identifier.</summary>
-    T? FindById(string id);
+    T? FindById(TId id);
 
     int ICollection<T>.Count => Queryable.Count(this);
 
@@ -44,7 +46,7 @@ public interface IQueryableCollection<T> : IQueryable<T>, ICollection<T>
     }
 
     /// <summary>Finds a single record by identifier asynchronously.</summary>
-    async Task<T?> FindByIdAsync(string id, CancellationToken cancellationToken = default)
+    async Task<T?> FindByIdAsync(TId id, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(id);
         cancellationToken.ThrowIfCancellationRequested();

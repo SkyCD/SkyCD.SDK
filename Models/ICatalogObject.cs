@@ -9,11 +9,8 @@ namespace SkyCD.SDK.Models;
 /// Catalogs and catalog items implement this contract. An item that is not owned by a writable host catalog
 /// rejects <see cref="SaveAsync"/> with <see cref="System.NotSupportedException"/>.
 /// </remarks>
-public interface ICatalogObject : IModel
+public interface ICatalogObject : IModel<string>
 {
-    /// <summary>Gets the opaque identifier of the catalog object.</summary>
-    string Id { get; }
-
     /// <summary>Gets a snapshot of the object's properties.</summary>
     PropertiesCollection Properties { get; }
 

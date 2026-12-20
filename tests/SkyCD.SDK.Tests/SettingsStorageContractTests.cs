@@ -5,7 +5,6 @@ using System.Linq;
 using System.Text.Json;
 using SkyCD.SDK.Capabilities;
 using SkyCD.SDK.Collections;
-using SkyCD.SDK.Capabilities.Storage;
 using SkyCD.SDK.Models;
 using System.Linq.Expressions;
 using SkyCD.SDK.Services;
@@ -15,14 +14,21 @@ namespace SkyCD.SDK.Tests;
 
 public sealed class SettingsStorageContractTests
 {
-    private sealed class TrustedHost : IPluginRecord
+    private sealed class TrustedHost : IModel<string>
     {
-        public string Id { get; set; } = string.Empty;
+        public string Id { get; init; } = string.Empty;
         public string Fingerprint { get; set; } = string.Empty;
     }
 
-    private sealed class PluginSettings : IModel
+    private sealed class NumericRecord : IModel<int>
     {
+        public int Id { get; init; }
+        public string Value { get; init; } = string.Empty;
+    }
+
+    private sealed class PluginSettings : IModel<string>
+    {
+        public string Id => "settings";
         public string Greeting { get; set; } = "Default greeting";
         public bool Enabled { get; set; }
     }
@@ -41,7 +47,7 @@ public sealed class SettingsStorageContractTests
         var persisted = capability.Settings.Get();
         Assert.Equal("Hello", persisted.Greeting);
         Assert.True(persisted.Enabled);
-        Assert.Equal(persisted.Greeting, capability.Settings.FindById("plugin")?.Greeting);
+        Assert.Equal(persisted.Greeting, capability.Settings.FindById("settings")?.Greeting);
         capability.Settings.Clear();
         Assert.Equal("Default greeting", capability.Settings.Single().Greeting);
     }
@@ -50,8 +56,8 @@ public sealed class SettingsStorageContractTests
     public void ChangedPublishesCommittedSnapshotsAcrossHandles()
     {
         var storage = new InMemorySettingsStorage();
-        var subscriber = storage.OpenMainTable<PluginSettings>();
-        var editor = storage.OpenMainTable<PluginSettings>();
+        var subscriber = storage.OpenMainTable<PluginSettings, string>();
+        var editor = storage.OpenMainTable<PluginSettings, string>();
         var notifications = new List<PluginSettings>();
         EventHandler<PluginSettings> onChanged = (_, current) =>
         {
@@ -85,13 +91,13 @@ public sealed class SettingsStorageContractTests
     {
         var capability = new SettingsCapability(new InMemorySettingsStorage());
 
-        Assert.IsAssignableFrom<IModel>(new CatalogItem("entry", "Entry", CatalogItemKind.File));
-        Assert.IsAssignableFrom<IModel>(new PluginSettings());
-        Assert.IsAssignableFrom<IModel>(new TrustedHost());
-        Assert.IsAssignableFrom<IQueryableCollection<PluginSettings>>(capability.Settings);
-        Assert.IsAssignableFrom<IQueryableCollection<TrustedHost>>(capability.TrustedHosts);
-        Assert.True(typeof(IQueryableCollection<ICatalog>).IsAssignableFrom(typeof(ICatalogCollection)));
-        Assert.True(typeof(IQueryableCollection<CatalogItem>).IsAssignableFrom(typeof(ICatalogItemsCollection)));
+        Assert.Equal("entry", Assert.IsAssignableFrom<IModel<string>>(new CatalogItem("entry", "Entry", CatalogItemKind.File)).Id);
+        Assert.Equal("settings", Assert.IsAssignableFrom<IModel<string>>(new PluginSettings()).Id);
+        Assert.Equal("host", Assert.IsAssignableFrom<IModel<string>>(new TrustedHost { Id = "host" }).Id);
+        Assert.IsAssignableFrom<IQueryableCollection<PluginSettings, string>>(capability.Settings);
+        Assert.IsAssignableFrom<IQueryableCollection<TrustedHost, string>>(capability.TrustedHosts);
+        Assert.True(typeof(IQueryableCollection<ICatalog, string>).IsAssignableFrom(typeof(ICatalogCollection)));
+        Assert.True(typeof(IQueryableCollection<CatalogItem, string>).IsAssignableFrom(typeof(ICatalogItemsCollection)));
         var queried = Assert.Single(capability.Settings.ToList());
         Assert.Equal("Default greeting", queried.Greeting);
     }
@@ -120,7 +126,7 @@ public sealed class SettingsStorageContractTests
     public void PluginTableReportsChangedRecordsThroughCommonCollection()
     {
         var storage = new InMemorySettingsStorage();
-        IQueryableCollection<TrustedHost> hosts = storage.OpenTable<TrustedHost>("hosts");
+        IQueryableCollection<TrustedHost, string> hosts = storage.OpenTable<TrustedHost, string>("hosts");
         var changes = new List<string>();
         hosts.Changed += (_, record) => changes.Add(record.Fingerprint);
         var first = new TrustedHost { Id = "host", Fingerprint = "one" };
@@ -136,11 +142,29 @@ public sealed class SettingsStorageContractTests
     }
 
     [Fact]
+    public async Task NamedTableUsesTheModelIdentifierType()
+    {
+        var storage = new InMemorySettingsStorage();
+        var records = storage.OpenTable<NumericRecord, int>("numeric");
+        var changes = new List<int>();
+        records.Changed += (_, model) => changes.Add(model.Id);
+        var record = new NumericRecord { Id = 42, Value = "value" };
+
+        records[42] = record;
+        Assert.Same(record, await records.FindByIdAsync(42));
+        Assert.Same(record, records[42]);
+        Assert.Null(records.FindById(43));
+        Assert.Throws<ArgumentException>(() => records[43] = record);
+        Assert.True(records.Remove(record));
+        Assert.Equal([42, 42], changes);
+    }
+
+    [Fact]
     public void TemporaryTablesAreIndependentCollections()
     {
         var storage = new InMemorySettingsStorage();
-        using var first = storage.CreateTemporaryTable<TrustedHost>("hosts");
-        using var second = storage.CreateTemporaryTable<TrustedHost>("hosts");
+        using var first = storage.CreateTemporaryTable<TrustedHost, string>("hosts");
+        using var second = storage.CreateTemporaryTable<TrustedHost, string>("hosts");
         first.Add(new TrustedHost { Id = "example.com:22" });
 
         Assert.Single(first);
@@ -152,9 +176,9 @@ public sealed class SettingsStorageContractTests
 
     private sealed class SettingsCapability(IPluginDatabaseService storage) : IPluginCapability
     {
-        public IPluginSettingsCollection<PluginSettings> Settings { get; } = storage.OpenMainTable<PluginSettings>();
+        public IPluginSettingsCollection<PluginSettings, string> Settings { get; } = storage.OpenMainTable<PluginSettings, string>();
 
-        public IPluginTableCollection<TrustedHost> TrustedHosts { get; } = storage.OpenTable<TrustedHost>("trusted-hosts");
+        public IPluginTableCollection<TrustedHost, string> TrustedHosts { get; } = storage.OpenTable<TrustedHost, string>("trusted-hosts");
     }
 
     private sealed class InMemorySettingsStorage : IPluginDatabaseService
@@ -162,27 +186,32 @@ public sealed class SettingsStorageContractTests
         private readonly Dictionary<string, object> tables = new(StringComparer.Ordinal);
         private object? settings;
 
-        public IPluginSettingsCollection<TSettings> OpenMainTable<TSettings>()
-            where TSettings : class, IModel, new() =>
-            (IPluginSettingsCollection<TSettings>)(settings ??= new InMemorySettingsCollection<TSettings>());
+        public IPluginSettingsCollection<TSettings, TId> OpenMainTable<TSettings, TId>()
+            where TSettings : class, IModel<TId>, new()
+            where TId : notnull =>
+            (IPluginSettingsCollection<TSettings, TId>)(settings ??= new InMemorySettingsCollection<TSettings, TId>());
 
-        public IPluginTableCollection<TRecord> OpenTable<TRecord>(string name)
-            where TRecord : class, IPluginRecord =>
-            GetTable<TRecord>(name);
+        public IPluginTableCollection<TRecord, TId> OpenTable<TRecord, TId>(string name)
+            where TRecord : class, IModel<TId>
+            where TId : notnull =>
+            GetTable<TRecord, TId>(name);
 
-        public IPluginTemporaryTableCollection<TRecord> CreateTemporaryTable<TRecord>(string name)
-            where TRecord : class, IPluginRecord =>
-            new InMemoryTable<TRecord>(name);
+        public IPluginTemporaryTableCollection<TRecord, TId> CreateTemporaryTable<TRecord, TId>(string name)
+            where TRecord : class, IModel<TId>
+            where TId : notnull =>
+            new InMemoryTable<TRecord, TId>(name);
 
-        private InMemoryTable<TRecord> GetTable<TRecord>(string name)
-            where TRecord : class, IPluginRecord =>
+        private InMemoryTable<TRecord, TId> GetTable<TRecord, TId>(string name)
+            where TRecord : class, IModel<TId>
+            where TId : notnull =>
             tables.TryGetValue(name, out var existing)
-                ? (InMemoryTable<TRecord>)existing
-                : (InMemoryTable<TRecord>)(tables[name] = new InMemoryTable<TRecord>(name));
+                ? (InMemoryTable<TRecord, TId>)existing
+                : (InMemoryTable<TRecord, TId>)(tables[name] = new InMemoryTable<TRecord, TId>(name));
     }
 
-    private sealed class InMemorySettingsCollection<TSettings> : IPluginSettingsCollection<TSettings>
-        where TSettings : class, IModel, new()
+    private sealed class InMemorySettingsCollection<TSettings, TId> : IPluginSettingsCollection<TSettings, TId>
+        where TSettings : class, IModel<TId>, new()
+        where TId : notnull
     {
         private string persisted = JsonSerializer.Serialize(new TSettings());
         public event EventHandler<TSettings>? Changed;
@@ -200,10 +229,14 @@ public sealed class SettingsStorageContractTests
             persisted = serialized;
             Changed?.Invoke(this, Get());
         }
-        public TSettings? FindById(string id) => id == "plugin" ? Get() : null;
+        public TSettings? FindById(TId id)
+        {
+            var record = Get();
+            return EqualityComparer<TId>.Default.Equals(record.Id, id) ? record : null;
+        }
         public void Add(TSettings item) => Save(item);
         public void Clear() => Save(new TSettings());
-        public bool Contains(TSettings item) => JsonSerializer.Serialize(item) == persisted;
+        public bool Contains(TSettings item) => FindById(item.Id) is not null;
         public bool Remove(TSettings item)
         {
             if (!Contains(item)) return false;
@@ -214,10 +247,11 @@ public sealed class SettingsStorageContractTests
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
-    private sealed class InMemoryTable<TRecord>(string name) : IPluginTemporaryTableCollection<TRecord>
-        where TRecord : class, IPluginRecord
+    private sealed class InMemoryTable<TRecord, TId>(string name) : IPluginTemporaryTableCollection<TRecord, TId>
+        where TRecord : class, IModel<TId>
+        where TId : notnull
     {
-        private readonly Dictionary<string, TRecord> records = new(StringComparer.Ordinal);
+        private readonly Dictionary<TId, TRecord> records = new();
         private IQueryable<TRecord> Query => records.Values.AsQueryable();
         public Type ElementType => Query.ElementType;
         public Expression Expression => Query.Expression;
@@ -226,18 +260,18 @@ public sealed class SettingsStorageContractTests
         public string Name { get; } = name;
         public event EventHandler<TRecord>? Changed;
 
-        public TRecord? this[string id]
+        public TRecord? this[TId id]
         {
             get => FindById(id);
             set
             {
                 ArgumentNullException.ThrowIfNull(value);
-                if (id != value.Id) throw new ArgumentException("The record ID must match the key.", nameof(value));
+                if (!EqualityComparer<TId>.Default.Equals(id, value.Id)) throw new ArgumentException("The record ID must match the key.", nameof(value));
                 Add(value);
             }
         }
 
-        public TRecord? FindById(string id) => records.GetValueOrDefault(id);
+        public TRecord? FindById(TId id) => records.GetValueOrDefault(id);
         public void Add(TRecord item)
         {
             if (records.TryGetValue(item.Id, out var current) &&

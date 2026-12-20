@@ -10,10 +10,10 @@ using SkyCD.SDK.Models;
 namespace SkyCD.SDK.Collections;
 
 /// <summary>Queryable collection of items belonging to a catalog.</summary>
-public interface ICatalogItemsCollection : IQueryableCollection<CatalogItem>
+public interface ICatalogItemsCollection : IQueryableCollection<CatalogItem, string>
 {
     /// <summary>Gets or replaces the item with the supplied catalog ID.</summary>
-    /// <remarks>Reading returns the item found by <see cref="IQueryableCollection{T}.FindById"/>; assigning replaces the existing item or inserts a new one.</remarks>
+    /// <remarks>Reading returns the item found by <see cref="IQueryableCollection{T,TId}.FindById"/>; assigning replaces the existing item or inserts a new one.</remarks>
     new CatalogItem? this[string id]
     {
         get => FindById(id);
@@ -62,7 +62,7 @@ public interface ICatalogItemsCollection : IQueryableCollection<CatalogItem>
 
     /// <summary>Finds a single item by catalog ID.</summary>
     /// <remarks>The lookup runs in the catalog store and does not load the full catalog.</remarks>
-    CatalogItem? IQueryableCollection<CatalogItem>.FindById(string id)
+    CatalogItem? IQueryableCollection<CatalogItem, string>.FindById(string id)
     {
         ArgumentNullException.ThrowIfNull(id);
         return this.Where(record => record.Id == id).Take(1).ToList().SingleOrDefault();
