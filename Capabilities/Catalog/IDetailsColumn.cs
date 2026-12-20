@@ -1,6 +1,7 @@
 using System;
 using System.Linq.Expressions;
 using SkyCD.SDK.Models;
+using SkyCD.SDK.Capabilities.Catalog.Exceptions;
 
 namespace SkyCD.SDK.Capabilities.Catalog;
 
@@ -25,6 +26,7 @@ public interface IDetailsColumn
     /// <summary>Builds a predicate to apply to the catalog search query.</summary>
     /// <param name="comparisonMethod">The comparison operator to apply.</param>
     /// <param name="searchTerm">The search text, or an empty string for presence comparisons.</param>
-    /// <returns>A composable predicate, or null if the comparison is unsupported.</returns>
-    Expression<Func<CatalogItem, bool>>? BuildFilter(CatalogComparisonMethod comparisonMethod, string searchTerm);
+    /// <returns>A composable predicate.</returns>
+    /// <exception cref="UnsupportedCatalogComparisonException">The column does not support the comparison.</exception>
+    Expression<Func<CatalogItem, bool>> BuildFilter(CatalogComparisonMethod comparisonMethod, string searchTerm);
 }

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Linq.Expressions;
 using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Capabilities.Catalog.Exceptions;
 using SkyCD.SDK.Models;
 using Xunit;
 
@@ -27,7 +28,8 @@ public sealed class DetailsColumnTests
         Assert.Equal("1", Assert.Single(files.AsQueryable()
             .Where(item => item.Kind == CatalogItemKind.File)
             .Where(filter)).Id);
-        Assert.Null(column.BuildFilter(CatalogComparisonMethod.GreaterThan, "Report"));
+        Assert.Throws<UnsupportedCatalogComparisonException>(() =>
+            column.BuildFilter(CatalogComparisonMethod.GreaterThan, "Report"));
     }
 
     private sealed class NameColumn : IDetailsColumn
@@ -37,7 +39,9 @@ public sealed class DetailsColumnTests
         public int Order => 0;
         public string? GetValue(CatalogItem item) => item.Name;
 
-        public Expression<Func<CatalogItem, bool>>? BuildFilter(CatalogComparisonMethod comparisonMethod, string searchTerm) =>
-            comparisonMethod == CatalogComparisonMethod.Equals ? item => item.Name == searchTerm : null;
+        public Expression<Func<CatalogItem, bool>> BuildFilter(CatalogComparisonMethod comparisonMethod, string searchTerm) =>
+            comparisonMethod == CatalogComparisonMethod.Equals
+                ? item => item.Name == searchTerm
+                : throw new UnsupportedCatalogComparisonException(comparisonMethod);
     }
 }
