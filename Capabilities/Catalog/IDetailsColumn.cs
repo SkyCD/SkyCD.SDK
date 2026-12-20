@@ -5,7 +5,7 @@ using SkyCD.SDK.Models;
 namespace SkyCD.SDK.Capabilities.Catalog;
 
 /// <summary>A catalog feature's details column and corresponding advanced-search field.</summary>
-public interface IDetailsColumnContribution
+public interface IDetailsColumn
 {
     /// <summary>The stable identifier used by column settings and saved searches.</summary>
     string Key { get; }

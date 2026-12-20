@@ -7,12 +7,12 @@ using Xunit;
 
 namespace SkyCD.SDK.Tests;
 
-public sealed class DetailsColumnContributionTests
+public sealed class DetailsColumnTests
 {
     [Fact]
     public void ContributionDisplaysValuesAndBuildsComposableFilters()
     {
-        IDetailsColumnContribution column = new NameColumn();
+        IDetailsColumn column = new NameColumn();
         var files = new[]
         {
             new CatalogItem("1", "Report", CatalogItemKind.File),
@@ -30,7 +30,7 @@ public sealed class DetailsColumnContributionTests
         Assert.Null(column.BuildFilter("GreaterThan", "Report"));
     }
 
-    private sealed class NameColumn : IDetailsColumnContribution
+    private sealed class NameColumn : IDetailsColumn
     {
         public string Key => "name";
         public string Title => "Name";

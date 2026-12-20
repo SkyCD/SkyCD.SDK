@@ -19,7 +19,7 @@ public interface ICatalogFeaturePluginCapability : IPluginCapability
     IReadOnlyCollection<ICatalogItemDecoration> CatalogItemDecorations { get; }
 
     /// <summary>Gets the details columns and search-only fields this plugin contributes.</summary>
-    IReadOnlyList<IDetailsColumnContribution> DetailsColumns { get; }
+    IReadOnlyList<IDetailsColumn> DetailsColumns { get; }
 
     /// <summary>Gets switchable toolbars that reference this feature's context-menu commands.</summary>
     IReadOnlyList<ToolbarContribution> Toolbars => [];
