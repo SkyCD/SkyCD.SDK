@@ -169,9 +169,11 @@ registered folder and cancels them before unregistration. Plugin-wide background
 
 Plugins expose `IPluginConfigurationPage` objects in `IPluginConfigurationCapability.ConfigurationPages`, keyed by
 local page IDs. Implement `IPluginConfigurationPage<TSettings>` in a plugin-defined class whose `CreatePageAsync`
-returns a new isolated page instance using the owning plugin's settings collection. The instance owns its content,
-acceptance and disposal. The host accesses each draft through `IPluginConfigurationPage` and validates accepted
-settings before committing them.
+returns a new isolated page instance using the owning plugin's settings collection. Each page exposes `IsChanged`,
+`ValidateAsync`, `CommitAsync` and `AbortAsync`. On Save, the host validates all changed pages before committing
+any of them. `CommitAsync` persists that page's validated changes using the plugin's database and resets the
+changed state after a successful save. On Cancel, `AbortAsync` can revert uncommitted changes or release resources.
+Its default implementation completes immediately, which suits isolated drafts that can simply be disposed.
 `IUserInterfaceService.AvailableConfigurationPages` exposes the same page contract with qualified IDs and host-bound
 navigation. A contributed page can delegate its `OpenAsync` to the corresponding host-bound page in this registry.
 
