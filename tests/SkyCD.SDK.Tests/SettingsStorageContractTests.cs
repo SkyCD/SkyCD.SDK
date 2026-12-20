@@ -47,7 +47,7 @@ public sealed class SettingsStorageContractTests
     }
 
     [Fact]
-    public void SettingsChangedPublishesCommittedSnapshotsAcrossHandles()
+    public void ChangedPublishesCommittedSnapshotsAcrossHandles()
     {
         var storage = new InMemorySettingsStorage();
         var subscriber = storage.OpenMainTable<PluginSettings>();
@@ -58,7 +58,7 @@ public sealed class SettingsStorageContractTests
             Assert.Equal(current.Greeting, subscriber.Get().Greeting);
             notifications.Add(current);
         };
-        subscriber.SettingsChanged += onChanged;
+        subscriber.Changed += onChanged;
 
         var edited = editor.Get();
         edited.Greeting = "Hello";
@@ -75,7 +75,7 @@ public sealed class SettingsStorageContractTests
         Assert.Equal("Hello", notifications[0].Greeting);
         Assert.Equal(2, notifications.Count);
 
-        subscriber.SettingsChanged -= onChanged;
+        subscriber.Changed -= onChanged;
         editor.Save(new PluginSettings { Greeting = "Again" });
         Assert.Equal(2, notifications.Count);
     }
@@ -166,7 +166,7 @@ public sealed class SettingsStorageContractTests
         where TSettings : class, IModel, new()
     {
         private string persisted = JsonSerializer.Serialize(new TSettings());
-        public event EventHandler<TSettings>? SettingsChanged;
+        public event EventHandler<TSettings>? Changed;
         private IQueryable<TSettings> Query => new[] { Get() }.AsQueryable();
         public Type ElementType => Query.ElementType;
         public Expression Expression => Query.Expression;
@@ -179,7 +179,7 @@ public sealed class SettingsStorageContractTests
             var serialized = JsonSerializer.Serialize(settings);
             if (serialized == persisted) return;
             persisted = serialized;
-            SettingsChanged?.Invoke(this, Get());
+            Changed?.Invoke(this, Get());
         }
         public TSettings? FindById(string id) => id == "plugin" ? Get() : null;
         public void Add(TSettings item) => Save(item);

@@ -15,7 +15,7 @@ public interface IPluginSettingsCollection<TSettings> : ICatalogQueryableCollect
     /// through another configuration page or a reset to defaults. Each notification supplies a snapshot of the
     /// committed settings. Editing an unsaved model or saving equivalent settings does not raise this event.
     /// Handlers run after persistence has succeeded and cannot roll back that save.</remarks>
-    event EventHandler<TSettings>? SettingsChanged;
+    event EventHandler<TSettings>? Changed;
 
     /// <summary>Gets the persisted settings, or a default instance when none have been saved.</summary>
     TSettings Get();

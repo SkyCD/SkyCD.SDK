@@ -123,7 +123,7 @@ All plugins share the main settings table, but each plugin only reads and writes
 storage host. Unsupported query expressions throw `NotSupportedException`. Use `CreateTemporaryTable<TRecord>` for
 short-lived data that is removed when the returned collection is disposed.
 
-Plugins can react to committed settings changes via `IPluginSettingsCollection<TSettings>.SettingsChanged`.
+Plugins can react to committed settings changes via `IPluginSettingsCollection<TSettings>.Changed`.
 Read the current settings with `Get()` when initializing the capability and subscribe to receive the new model after
 successful persistence, including changes from other pages. Uncommitted UI edits do not raise this event. UI models
 can implement `INotifyPropertyChanged` independently if their controls need live updates.
