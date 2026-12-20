@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using IOPath = System.IO.Path;
 using SkyCD.SDK.Capabilities.Indexing;
-using SkyCD.SDK.Internal.IO;
+using FileSystemStream = SkyCD.IO.FileSystem.Stream;
 using SkyCD.SDK.Capabilities.Media.Exceptions;
 
 namespace SkyCD.SDK.Capabilities.Media;
@@ -110,13 +110,10 @@ public class MetadataGatheringInput : IDisposable
         ArgumentOutOfRangeException.ThrowIfNegative(length);
         var source = Stream;
 
-        if (source.CanSeek)
-            return new FileRangeStream(source, offset, Math.Min(length, Math.Max(0, source.Length - offset)));
-
-        if (offset != 0)
+        if (!source.CanSeek && offset != 0)
             throw new ForwardOnlyFileRangeException();
 
-        return new FileRangeStream(source, 0, length);
+        return FileSystemStream.OpenRange(source, offset, length);
     }
 
     /// <summary>The input being inspected for additional indexing work.</summary>
