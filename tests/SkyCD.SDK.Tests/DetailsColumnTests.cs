@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -23,6 +24,7 @@ public sealed class DetailsColumnTests
 
         Assert.Equal("Report", column.GetValue(files[0]));
         Assert.True(column.IsVisibleInDetails);
+        Assert.Equal([CatalogComparisonMethod.Equals], column.SupportedExpressions);
         var filter = column.BuildFilter(CatalogComparisonMethod.Equals, "Report");
         Assert.NotNull(filter);
         Assert.Equal("1", Assert.Single(files.AsQueryable()
@@ -37,6 +39,7 @@ public sealed class DetailsColumnTests
         public string Key => "name";
         public string Title => "Name";
         public int Order => 0;
+        public IReadOnlyCollection<CatalogComparisonMethod> SupportedExpressions => [CatalogComparisonMethod.Equals];
         public string? GetValue(CatalogItem item) => item.Name;
 
         public Expression<Func<CatalogItem, bool>> BuildFilter(CatalogComparisonMethod comparisonMethod, string searchTerm) =>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq.Expressions;
 using SkyCD.SDK.Models;
 using SkyCD.SDK.Capabilities.Catalog.Exceptions;
@@ -19,6 +20,9 @@ public interface IDetailsColumn
 
     /// <summary>Whether the contribution appears in the details list. Search-only fields return false.</summary>
     bool IsVisibleInDetails => true;
+
+    /// <summary>The comparison methods this column supports when building search expressions.</summary>
+    IReadOnlyCollection<CatalogComparisonMethod> SupportedExpressions { get; }
 
     /// <summary>Gets the display value for an item. A null result renders as blank.</summary>
     string? GetValue(CatalogItem item);
