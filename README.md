@@ -150,9 +150,9 @@ public static class Reports
 ```
 
 An `ILiveSource` returns an embedded `IConfigurationArea` from `CreateConfigurationAreaAsync` when a source needs
-extra fields. The host passes an `ILiveSourceConfigurationContext` containing the folder type, catalog path, target
-parent and optional initial configuration. On creation, the host validates and commits the area even if unchanged.
-The area assigns its typed model to `context.Configuration`, and the host persists that model on the folder before
+extra fields. The host passes the folder type, catalog path, target parent, optional initial configuration and a
+callback that receives the committed model. On creation, the host validates and commits the area even if unchanged.
+The area submits its typed model through the callback, and the host persists that model on the folder before
 `RegisterAsync`. Returning null means the standard fields suffice. Use the folder's token to upsert and delete
 records with stable IDs and a relative catalog path or an authorized physical path, upsert the folder's own ID
 to change its configuration, and declare credential names with `IHasSecretProperties`. Gatherers implement

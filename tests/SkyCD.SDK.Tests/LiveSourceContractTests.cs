@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Text.Json;
@@ -86,20 +87,21 @@ public sealed class LiveSourceContractTests
     {
         ILiveSource source = new TestLiveSource(hasArea: true);
         var initial = new TestConfiguration { Endpoint = "https://initial.test/", IsEnabled = false };
-        var context = new TestConfigurationContext { Configuration = initial };
-        using var configuration = await source.CreateConfigurationAreaAsync(context);
+        ILiveSourceConfigurationModel? submitted = null;
+        using var configuration = await source.CreateConfigurationAreaAsync("test", null, null, initial,
+            model => submitted = model);
         var area = Assert.IsType<SourceConfigurationArea>(configuration);
         Assert.Equal("https://initial.test/", area.Endpoint);
 
         area.Endpoint = "";
         Assert.False(await area.ValidateAsync());
-        Assert.Same(initial, context.Configuration);
+        Assert.Null(submitted);
         area.Endpoint = "https://edited.test/";
         Assert.True(await area.ValidateAsync());
-        Assert.Same(initial, context.Configuration);
+        Assert.Null(submitted);
 
         await area.CommitAsync();
-        var committed = Assert.IsType<TestConfiguration>(context.Configuration);
+        var committed = Assert.IsType<TestConfiguration>(submitted);
         Assert.Equal("https://edited.test/", committed.Endpoint);
         Assert.False(committed.IsEnabled);
         Assert.False(area.IsChanged);
@@ -109,8 +111,9 @@ public sealed class LiveSourceContractTests
     public async Task DisposingUncommittedSourceAreaDoesNotSubmitConfiguration()
     {
         ILiveSource source = new TestLiveSource(hasArea: true);
-        var context = new TestConfigurationContext();
-        var configuration = await source.CreateConfigurationAreaAsync(context);
+        ILiveSourceConfigurationModel? submitted = null;
+        var configuration = await source.CreateConfigurationAreaAsync("test", null, null, null,
+            model => submitted = model);
         var area = Assert.IsType<SourceConfigurationArea>(configuration);
         area.Endpoint = "https://edited.test/";
         Assert.True(area.IsChanged);
@@ -118,28 +121,22 @@ public sealed class LiveSourceContractTests
         configuration!.Dispose();
 
         Assert.False(area.IsChanged);
-        Assert.Null(context.Configuration);
+        Assert.Null(submitted);
     }
 
     [Fact]
     public async Task LiveSourceWithoutExtraFieldsCanOmitConfigurationArea()
     {
         ILiveSource source = new TestLiveSource();
-        Assert.Null(await source.CreateConfigurationAreaAsync(new TestConfigurationContext()));
+        Assert.Null(await source.CreateConfigurationAreaAsync("test", null, null, null,
+            _ => throw new InvalidOperationException("A source without a configuration area must not submit a model.")));
     }
 
-    private sealed class TestConfigurationContext : ILiveSourceConfigurationContext
+    private sealed class SourceConfigurationArea(ILiveSourceConfigurationModel? initialConfiguration,
+        Action<ILiveSourceConfigurationModel> setConfiguration) : IConfigurationArea
     {
-        public string FolderType => "test";
-        public string? CatalogPath => null;
-        public string? CatalogParentId => null;
-        public ILiveSourceConfigurationModel? Configuration { get; set; }
-    }
-
-    private sealed class SourceConfigurationArea(ILiveSourceConfigurationContext context) : IConfigurationArea
-    {
-        private string? savedEndpoint = (context.Configuration as TestConfiguration)?.Endpoint;
-        public string? Endpoint { get; set; } = (context.Configuration as TestConfiguration)?.Endpoint;
+        private string? savedEndpoint = (initialConfiguration as TestConfiguration)?.Endpoint;
+        public string? Endpoint { get; set; } = (initialConfiguration as TestConfiguration)?.Endpoint;
         public object Content { get; } = new();
         public bool IsChanged => Endpoint != savedEndpoint;
 
@@ -148,11 +145,11 @@ public sealed class LiveSourceContractTests
 
         public Task CommitAsync(CancellationToken cancellationToken = default)
         {
-            context.Configuration = new TestConfiguration
+            setConfiguration(new TestConfiguration
             {
                 Endpoint = Endpoint,
-                IsEnabled = context.Configuration?.IsEnabled ?? true
-            };
+                IsEnabled = initialConfiguration?.IsEnabled ?? true
+            });
             savedEndpoint = Endpoint;
             return Task.CompletedTask;
         }
@@ -181,9 +178,10 @@ public sealed class LiveSourceContractTests
         public LiveSourceType Type => LiveSourceType.InternetSource;
         public IReadOnlyCollection<string> SupportedFolderTypes => [];
 
-        public Task<IConfigurationArea?> CreateConfigurationAreaAsync(ILiveSourceConfigurationContext context,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult<IConfigurationArea?>(hasArea ? new SourceConfigurationArea(context) : null);
+        public Task<IConfigurationArea?> CreateConfigurationAreaAsync(string folderType, string? catalogPath,
+            string? catalogParentId, ILiveSourceConfigurationModel? initialConfiguration,
+            Action<ILiveSourceConfigurationModel> setConfiguration, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IConfigurationArea?>(hasArea ? new SourceConfigurationArea(initialConfiguration, setConfiguration) : null);
 
         public List<ICatalogMediaToken> RefreshTokens { get; } = [];
 
