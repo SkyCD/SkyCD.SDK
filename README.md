@@ -149,9 +149,11 @@ public static class Reports
 }
 ```
 
-An `ILiveSource` returns an embedded `PluginFormPage` from `GetFormFieldsForCreateAsync` when a source needs
-extra fields; the host supplies the folder type, catalog path and target parent, saves the accepted
-`PluginFormResult.Values` before `RegisterAsync`, and null means the standard fields suffice. Use the folder's token to upsert and delete
+An `ILiveSource` returns an embedded `IConfigurationArea` from `CreateConfigurationAreaAsync` when a source needs
+extra fields. The host passes an `ILiveSourceConfigurationContext` containing the folder type, catalog path, target
+parent and optional initial configuration. On creation, the host validates and commits the area even if unchanged.
+The area assigns its typed model to `context.Configuration`, and the host persists that model on the folder before
+`RegisterAsync`. Returning null means the standard fields suffice. Use the folder's token to upsert and delete
 records with stable IDs and a relative catalog path or an authorized physical path, upsert the folder's own ID
 to change its configuration, and declare credential names with `IHasSecretProperties`. Gatherers implement
 `IMetadataGatherer` with `MetadataTarget` (`MatchesHost`, `IsAbsoluteHttpUrl`) and a `MetadataGatheringInput`,
@@ -169,7 +171,7 @@ registered folder and cancels them before unregistration. Plugin-wide background
 
 Plugins expose `IPluginConfigurationPage` objects in `IPluginConfigurationCapability.ConfigurationPages`, keyed by
 local page IDs. Each plugin-defined `IPluginConfigurationPage` creates a new isolated
-`IPluginConfigurationPageInstance` for an Options session. A page chooses the settings models and storage it needs. Each instance exposes `IsChanged`,
+`IConfigurationArea` for an Options session. A page chooses the settings models and storage it needs. Each instance exposes `IsChanged`,
 `ValidateAsync`, `CommitAsync` and `AbortAsync`. `ValidateAsync` returns a boolean and the page instance owns its
 validation error display. On Save, the host validates all changed pages before committing any of them. `CommitAsync` persists that page's validated changes and resets the
 changed state after a successful save. Disposal automatically calls `AbortAsync` if `IsChanged` is true, so a page's
@@ -200,8 +202,8 @@ property when the value is null; unsupported query expressions throw `NotSupport
 `ITranslationService.Get` returns the key itself when untranslated. No type claims thread safety, and the shared
 `IHttpClient` spaces requests per origin and leaves request, response and body-read cancellation to the caller.
 
-UI values cross as `object` because the package references no UI framework: `IPluginConfigurationPageInstance.Content`
-and `PluginFormPage.Content` are `object` values the host puts on screen on its UI thread and disposes with the page,
+UI values cross as `object` because the package references no UI framework: `IConfigurationArea.Content`
+is the `object` value the host puts on screen on its UI thread and disposes with the area,
 and the `IPluginIconResolver`
 methods return an Avalonia `IImage` that their documentation comments name without the package depending on it.
 

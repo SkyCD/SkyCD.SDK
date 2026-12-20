@@ -81,6 +81,89 @@ public sealed class LiveSourceContractTests
         }, new TestToken()));
     }
 
+    [Fact]
+    public async Task ConfigurationAreaSubmitsTypedSettingsOnlyOnCommit()
+    {
+        ILiveSource source = new TestLiveSource(hasArea: true);
+        var initial = new TestConfiguration { Endpoint = "https://initial.test/", IsEnabled = false };
+        var context = new TestConfigurationContext { Configuration = initial };
+        using var configuration = await source.CreateConfigurationAreaAsync(context);
+        var area = Assert.IsType<SourceConfigurationArea>(configuration);
+        Assert.Equal("https://initial.test/", area.Endpoint);
+
+        area.Endpoint = "";
+        Assert.False(await area.ValidateAsync());
+        Assert.Same(initial, context.Configuration);
+        area.Endpoint = "https://edited.test/";
+        Assert.True(await area.ValidateAsync());
+        Assert.Same(initial, context.Configuration);
+
+        await area.CommitAsync();
+        var committed = Assert.IsType<TestConfiguration>(context.Configuration);
+        Assert.Equal("https://edited.test/", committed.Endpoint);
+        Assert.False(committed.IsEnabled);
+        Assert.False(area.IsChanged);
+    }
+
+    [Fact]
+    public async Task DisposingUncommittedSourceAreaDoesNotSubmitConfiguration()
+    {
+        ILiveSource source = new TestLiveSource(hasArea: true);
+        var context = new TestConfigurationContext();
+        var configuration = await source.CreateConfigurationAreaAsync(context);
+        var area = Assert.IsType<SourceConfigurationArea>(configuration);
+        area.Endpoint = "https://edited.test/";
+        Assert.True(area.IsChanged);
+
+        configuration!.Dispose();
+
+        Assert.False(area.IsChanged);
+        Assert.Null(context.Configuration);
+    }
+
+    [Fact]
+    public async Task LiveSourceWithoutExtraFieldsCanOmitConfigurationArea()
+    {
+        ILiveSource source = new TestLiveSource();
+        Assert.Null(await source.CreateConfigurationAreaAsync(new TestConfigurationContext()));
+    }
+
+    private sealed class TestConfigurationContext : ILiveSourceConfigurationContext
+    {
+        public string FolderType => "test";
+        public string? CatalogPath => null;
+        public string? CatalogParentId => null;
+        public ILiveSourceConfigurationModel? Configuration { get; set; }
+    }
+
+    private sealed class SourceConfigurationArea(ILiveSourceConfigurationContext context) : IConfigurationArea
+    {
+        private string? savedEndpoint = (context.Configuration as TestConfiguration)?.Endpoint;
+        public string? Endpoint { get; set; } = (context.Configuration as TestConfiguration)?.Endpoint;
+        public object Content { get; } = new();
+        public bool IsChanged => Endpoint != savedEndpoint;
+
+        public Task<bool> ValidateAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(!string.IsNullOrWhiteSpace(Endpoint));
+
+        public Task CommitAsync(CancellationToken cancellationToken = default)
+        {
+            context.Configuration = new TestConfiguration
+            {
+                Endpoint = Endpoint,
+                IsEnabled = context.Configuration?.IsEnabled ?? true
+            };
+            savedEndpoint = Endpoint;
+            return Task.CompletedTask;
+        }
+
+        public Task AbortAsync(CancellationToken cancellationToken = default)
+        {
+            Endpoint = savedEndpoint;
+            return Task.CompletedTask;
+        }
+    }
+
     private sealed class TestConfiguration : ILiveSourceConfigurationModel
     {
         public bool IsEnabled { get; init; } = true;
@@ -92,15 +175,15 @@ public sealed class LiveSourceContractTests
 
     private sealed class TestToken : ICatalogMediaToken;
 
-    private sealed class TestLiveSource : ILiveSource
+    private sealed class TestLiveSource(bool hasArea = false) : ILiveSource
     {
         public System.Type ConfigurationModelType => typeof(TestConfiguration);
         public LiveSourceType Type => LiveSourceType.InternetSource;
         public IReadOnlyCollection<string> SupportedFolderTypes => [];
 
-        public Task<PluginFormPage?> GetFormFieldsForCreateAsync(string folderType, string? catalogPath,
-            string? catalogParentId, CancellationToken cancellationToken = default) =>
-            Task.FromResult<PluginFormPage?>(null);
+        public Task<IConfigurationArea?> CreateConfigurationAreaAsync(ILiveSourceConfigurationContext context,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<IConfigurationArea?>(hasArea ? new SourceConfigurationArea(context) : null);
 
         public List<ICatalogMediaToken> RefreshTokens { get; } = [];
 
