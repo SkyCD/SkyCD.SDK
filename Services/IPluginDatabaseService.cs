@@ -10,15 +10,15 @@ namespace SkyCD.SDK.Services;
 public interface IPluginDatabaseService
 {
     /// <summary>
-    /// Opens the plugin's typed settings record in the shared main plugin table, creating defaults on first read.
+    /// Opens the plugin's typed settings record in the shared plugin settings table, creating defaults on first read.
     /// </summary>
     /// <remarks>
-    /// The main table is shared physically by every plugin, while the host isolates each plugin to its own record.
+    /// The settings table is shared physically by every plugin, while the host isolates each plugin to its own record.
     /// The model provides its stable logical ID independently of the plugin identity used by the host.
     /// </remarks>
     /// <typeparam name="TSettings">The plugin-defined settings model.</typeparam>
     /// <typeparam name="TId">The settings model identifier type.</typeparam>
-    IPluginSettingsCollection<TSettings, TId> OpenMainTable<TSettings, TId>()
+    IPluginSettingsCollection<TSettings, TId> OpenSettingsTable<TSettings, TId>()
         where TSettings : class, IModel<TId>, new()
         where TId : notnull;
 

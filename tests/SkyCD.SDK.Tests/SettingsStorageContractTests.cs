@@ -34,7 +34,7 @@ public sealed class SettingsStorageContractTests
     }
 
     [Fact]
-    public void MainTableRoundTripsPluginSettings()
+    public void SettingsTableRoundTripsPluginSettings()
     {
         var capability = new SettingsCapability(new InMemorySettingsStorage());
         var settings = capability.Settings.Get();
@@ -56,8 +56,8 @@ public sealed class SettingsStorageContractTests
     public void ChangedPublishesCommittedSnapshotsAcrossHandles()
     {
         var storage = new InMemorySettingsStorage();
-        var subscriber = storage.OpenMainTable<PluginSettings, string>();
-        var editor = storage.OpenMainTable<PluginSettings, string>();
+        var subscriber = storage.OpenSettingsTable<PluginSettings, string>();
+        var editor = storage.OpenSettingsTable<PluginSettings, string>();
         var notifications = new List<PluginSettings>();
         EventHandler<PluginSettings> onChanged = (_, current) =>
         {
@@ -177,7 +177,7 @@ public sealed class SettingsStorageContractTests
 
     private sealed class SettingsCapability(IPluginDatabaseService storage) : IPluginCapability
     {
-        public IPluginSettingsCollection<PluginSettings, string> Settings { get; } = storage.OpenMainTable<PluginSettings, string>();
+        public IPluginSettingsCollection<PluginSettings, string> Settings { get; } = storage.OpenSettingsTable<PluginSettings, string>();
 
         public IPluginTableCollection<TrustedHost, string> TrustedHosts { get; } = storage.OpenTable<TrustedHost, string>("trusted-hosts");
     }
@@ -187,7 +187,7 @@ public sealed class SettingsStorageContractTests
         private readonly Dictionary<string, object> tables = new(StringComparer.Ordinal);
         private object? settings;
 
-        public IPluginSettingsCollection<TSettings, TId> OpenMainTable<TSettings, TId>()
+        public IPluginSettingsCollection<TSettings, TId> OpenSettingsTable<TSettings, TId>()
             where TSettings : class, IModel<TId>, new()
             where TId : notnull =>
             (IPluginSettingsCollection<TSettings, TId>)(settings ??= new InMemorySettingsCollection<TSettings, TId>());

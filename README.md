@@ -102,7 +102,7 @@ public sealed class TrustedHost : IModel<string>
 
 public sealed class TrustCapability(IPluginDatabaseService storage, ILogger logger) : IPluginCapability
 {
-    private readonly IPluginSettingsCollection<PluginSettings, string> settings = storage.OpenMainTable<PluginSettings, string>();
+    private readonly IPluginSettingsCollection<PluginSettings, string> settings = storage.OpenSettingsTable<PluginSettings, string>();
     private readonly IPluginTableCollection<TrustedHost, string> trustedHosts = storage.OpenTable<TrustedHost, string>("trusted-hosts");
 
     public void Trust(string hostKey, string fingerprint)
@@ -116,8 +116,8 @@ public sealed class TrustCapability(IPluginDatabaseService storage, ILogger logg
 }
 ```
 
-All plugins share the main settings table, but each plugin only reads and writes its own record through
-`OpenMainTable<TSettings, TId>()`. Lists and advanced data use plugin-owned tables opened by name through
+All plugins share the settings table, but each plugin only reads and writes its own record through
+`OpenSettingsTable<TSettings, TId>()`. Lists and advanced data use plugin-owned tables opened by name through
 `OpenTable<TRecord, TId>(name)`; each table is isolated to the owning plugin, keeps records typed through
 `IModel<TId>`, whose typed `Id` identifies each record within its collection. `IQueryableCollection<T, TId>` runs
 filters, ordering, paging, scalar projections, `Count`, `LongCount` and `Any` in the storage host. Unsupported query expressions throw `NotSupportedException`. Use `CreateTemporaryTable<TRecord, TId>` for
