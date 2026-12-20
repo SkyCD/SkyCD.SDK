@@ -94,6 +94,7 @@ public sealed class SettingsStorageContractTests
         Assert.Equal("entry", Assert.IsAssignableFrom<IModel<string>>(new CatalogItem("entry", "Entry", CatalogItemKind.File)).Id);
         Assert.Equal("settings", Assert.IsAssignableFrom<IModel<string>>(new PluginSettings()).Id);
         Assert.Equal("host", Assert.IsAssignableFrom<IModel<string>>(new TrustedHost { Id = "host" }).Id);
+        Assert.False(typeof(IModel<object>).IsAssignableFrom(typeof(IModel<string>)));
         Assert.IsAssignableFrom<IQueryableCollection<PluginSettings, string>>(capability.Settings);
         Assert.IsAssignableFrom<IQueryableCollection<TrustedHost, string>>(capability.TrustedHosts);
         Assert.True(typeof(IQueryableCollection<ICatalog, string>).IsAssignableFrom(typeof(ICatalogCollection)));
