@@ -5,7 +5,7 @@ using SkyCD.SDK.Models;
 namespace SkyCD.SDK.Collections;
 
 /// <summary>A read-only queryable history of committed model mutations.</summary>
-public interface IActionLogCollection : IQueryableCollection<IActionLogItem, string>
+public interface IActionLogCollection : IQueryableCollection<IActionLogItem, Guid>
 {
     bool ICollection<IActionLogItem>.IsReadOnly => true;
     bool ICollection<IActionLogItem>.Contains(IActionLogItem item) => FindById(item.Id) is not null;

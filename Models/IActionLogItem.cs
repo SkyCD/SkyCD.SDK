@@ -4,8 +4,7 @@ using System.Text.Json.Serialization;
 namespace SkyCD.SDK.Models;
 
 /// <summary>A committed action on a model in a collection.</summary>
-[JsonConverter(typeof(ActionLogItemConverter))]
-public interface IActionLogItem : IModel<string>
+public interface IActionLogItem : IModel<Guid>
 {
     /// <summary>The type of model affected by the action.</summary>
     [JsonPropertyName("model_type")]

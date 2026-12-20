@@ -18,14 +18,14 @@ public sealed class CatalogCollectionTests
     [Fact]
     public void ActionLogItemCanBeSerializedAndQueried()
     {
-        var action = new ActionLogItem("action", typeof(CatalogItem), "entry", DateTime.UtcNow,
+        var action = new ActionLogItem(Guid.NewGuid(), typeof(CatalogItem), "entry", DateTime.UtcNow,
             "plugin-id", ActionLogOperation.Created, "items");
         var history = new TestActionLogCollection();
         history.Append(action);
         IActionLogCollection actionLog = history;
 
         Assert.Equal(action, actionLog.FindById(action.Id));
-        Assert.Equal(action, JsonSerializer.Deserialize<IActionLogItem>(JsonSerializer.Serialize<IActionLogItem>(action)));
+        Assert.Equal(action, JsonSerializer.Deserialize<ActionLogItem>(JsonSerializer.Serialize(action)));
         Assert.Single(actionLog.Where(entry => entry.PluginId == "plugin-id"));
         Assert.True(actionLog.IsReadOnly);
         Assert.Throws<NotSupportedException>(() => actionLog.Add(action));
