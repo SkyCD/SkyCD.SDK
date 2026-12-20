@@ -9,9 +9,9 @@ namespace SkyCD.SDK.Capabilities.Menu;
 public sealed class MenuCommandContext
 {
     /// <summary>
-    /// Gets the active catalog, or null when no catalog is open.
+    /// Gets the active catalog.
     /// </summary>
-    public ICatalog? ActiveCatalog { get; init; }
+    public required ICatalog ActiveCatalog { get; init; }
 
     /// <summary>Gets the catalog items selected in the active pane.</summary>
     public IReadOnlyList<CatalogItem> Selection { get; init; } = [];

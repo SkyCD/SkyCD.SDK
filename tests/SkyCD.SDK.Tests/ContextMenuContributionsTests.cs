@@ -1,5 +1,7 @@
 using SkyCD.SDK.Capabilities.Menu;
+using SkyCD.SDK.Collections;
 using SkyCD.SDK.Models;
+using SkyCD.SDK.Properties;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;
@@ -32,7 +34,10 @@ public sealed class ContextMenuContributionsTests
     {
         IToggleableMenu contribution = new ToggleMenuItem();
         var selectedItem = new CatalogItem("item", "Item", CatalogItemKind.File);
-        var context = new MenuCommandContext { Selection = [selectedItem] };
+        using var catalog = new TestCatalog();
+        var context = new MenuCommandContext { ActiveCatalog = catalog, Selection = [selectedItem] };
+
+        Assert.Same(catalog, context.ActiveCatalog);
 
         Assert.Equal("Locations", contribution.Location);
         Assert.Equal(5, contribution.Order);
@@ -48,6 +53,17 @@ public sealed class ContextMenuContributionsTests
         Assert.True(contribution.IsActivated);
         await contribution.Execute(context);
         Assert.False(contribution.IsActivated);
+    }
+
+    private sealed class TestCatalog : ICatalog
+    {
+        public string Id => "catalog";
+        public PropertiesCollection Properties { get; } = new();
+        public ICatalogItemsCollection Items => throw new NotSupportedException();
+        public Task SaveAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public void Dispose()
+        {
+        }
     }
 
     private sealed class MenuOnlyPlugin : IMenuPluginCapability
