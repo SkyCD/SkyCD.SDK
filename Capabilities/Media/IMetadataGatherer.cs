@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -27,7 +28,8 @@ public interface IMetadataGatherer : IPluginCapability
     /// Use the source information on <paramref name="input"/>. Perform I/O during gathering.
     /// </remarks>
     bool IsSupported(MetadataGatheringInput input) =>
-        input.FileName is null && input.MediaKind is null && input.IndexSource is null;
+        input.FileName is null && input.IndexSource is null &&
+        (input.Path is null || Uri.TryCreate(input.Path, UriKind.Absolute, out var uri) && !uri.IsFile);
 
     /// <summary>Publishes metadata in the supplied properties for this item and for later gatherers.</summary>
     /// <remarks>

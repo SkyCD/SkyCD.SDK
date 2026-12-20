@@ -6,6 +6,27 @@ namespace SkyCD.SDK.Tests;
 
 public sealed class MetadataGatheringInputTests
 {
+    [Fact]
+    public void DefaultGathererAcceptsLookupInputAndDeclinesLocalSourceAddresses()
+    {
+        IMetadataGatherer gatherer = new DefaultGatherer();
+        using var text = new MetadataGatheringInput();
+        using var url = new MetadataGatheringInput { Path = "https://example.com/item" };
+        using var root = new MetadataGatheringInput { Path = Path.GetFullPath("media") };
+
+        Assert.True(gatherer.IsSupported(text));
+        Assert.True(gatherer.IsSupported(url));
+        Assert.False(gatherer.IsSupported(root));
+    }
+
+    private sealed class DefaultGatherer : IMetadataGatherer
+    {
+        public string SourceId => "test";
+        public string DisplayName => "Test";
+        public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
+            CancellationToken cancellationToken) => Task.FromResult(MetadataGatheringResult.Skip(SourceId));
+    }
+
     [Theory]
     [InlineData("image.PNG", "png")]
     [InlineData("archive.tar.gz", "gz")]
