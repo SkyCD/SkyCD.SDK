@@ -142,11 +142,11 @@ registered folder and cancels them before unregistration. Plugin-wide background
 
 ### Depending on another plugin
 
-Declare the provider with `[assembly: RequiredPlugin("plugin.id")]` and implement `IRequiredPluginConsumer` under
-`SkyCD.SDK.Capabilities.Provisioning`, whose `ProviderId` names the provider and whose `InitializeRequiredPlugin`
-receives the provider's `IPluginServiceContainer` to resolve its contract from; a `[NamedService("name")]` class comes
-back as an `object` from `GetService("name")`. The host passes null when the provider is missing or disabled and never
-falls back to another plugin. AI providers expose services through
+Declare each provider with `[assembly: RequiredPlugin("plugin.id")]` and request
+`IPluginServiceContainer` from `SkyCD.SDK.Capabilities.Provisioning` in the consumer's constructor.
+Resolve services when performing work after activation using `GetService<TService>()` or
+`GetService("name")` for a `[NamedService("name")]` class. Lookup searches declared enabled dependencies
+in declaration order and returns null for an unavailable service. AI providers expose services through
 `IArtifactIntelligentServicesProvider.AvailableAIServiceProviders`, or a consumer takes the host's
 `IArtifactIntelligentService` and calls `AskAsync`.
 
