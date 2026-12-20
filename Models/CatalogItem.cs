@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Security.Cryptography;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Properties;
@@ -44,30 +42,6 @@ public sealed record CatalogItem(string Id, string Name, CatalogItemKind Kind) :
 
     /// <summary>The stable live source type assigned to a source folder.</summary>
     public string? SourceType { get; init; }
-
-    /// <summary>Assigns catalog identity and parent to a source item with its original source record ID.</summary>
-    public CatalogItem InSourceFolder(string pluginId, string folderId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(pluginId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(folderId);
-        var sourceId = Properties.GetValue<string>(KnownPropertyKeys.LiveSourceRecordId) ?? Id;
-        return this with
-        {
-            Id = GetSourceItemId(pluginId, folderId, sourceId),
-            ParentId = folderId,
-            Properties = new PropertiesCollection(Properties) { [KnownPropertyKeys.LiveSourceRecordId] = sourceId }
-        };
-    }
-
-    /// <summary>Computes a stable catalog ID from a source record's plugin, folder and original ID.</summary>
-    public static string GetSourceItemId(string pluginId, string folderId, string sourceRecordId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(pluginId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(folderId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(sourceRecordId);
-        var identity = $"4:live{pluginId.Length}:{pluginId}{folderId.Length}:{folderId}{sourceRecordId.Length}:{sourceRecordId}";
-        return "source-" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
-    }
 
     /// <summary>An optional physical file produced by a live source and validated by SkyCD before import.</summary>
     public string? SourceFilePath { get; init; }

@@ -18,14 +18,15 @@ public sealed class LiveSourceContractTests
     [Fact]
     public void SourceIdentityIsStoredInProperties()
     {
-        var record = new CatalogItem("original", "File", CatalogItemKind.File);
-        var scoped = record.InSourceFolder("plugin", "folder");
+        var record = new CatalogItem("plugin-defined-id", "File", CatalogItemKind.File)
+        {
+            ParentId = "folder",
+            Properties = new PropertiesCollection { [KnownPropertyKeys.LiveSourceRecordId] = "original" }
+        };
 
-        Assert.Equal("original", scoped.Properties.GetValue<string>(KnownPropertyKeys.LiveSourceRecordId));
-        Assert.False(record.Properties.ContainsKey(KnownPropertyKeys.LiveSourceRecordId));
-        Assert.Equal(scoped.Id, scoped.InSourceFolder("plugin", "folder").Id);
-        Assert.Equal(CatalogItem.GetSourceItemId("plugin", "folder", "original"), scoped.Id);
-        Assert.Equal("folder", scoped.ParentId);
+        Assert.Equal("original", record.Properties.GetValue<string>(KnownPropertyKeys.LiveSourceRecordId));
+        Assert.Equal("plugin-defined-id", record.Id);
+        Assert.Equal("folder", record.ParentId);
     }
 
     [Fact]
