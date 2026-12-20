@@ -123,6 +123,11 @@ All plugins share the main settings table, but each plugin only reads and writes
 storage host. Unsupported query expressions throw `NotSupportedException`. Use `CreateTemporaryTable<TRecord>` for
 short-lived data that is removed when the returned collection is disposed.
 
+Plugins can react to committed settings changes via `IPluginSettingsCollection<TSettings>.SettingsChanged`.
+Read the current settings with `Get()` when initializing the capability and subscribe to receive the new model after
+successful persistence, including changes from other pages. Uncommitted UI edits do not raise this event. UI models
+can implement `INotifyPropertyChanged` independently if their controls need live updates.
+
 Log levels match `--log-level`: 0 None, 1 Critical, 2 Error, 3 Warning, 4 Information, 5 Debug, 6 Trace. Read
 `MinimumLevel` for the host's threshold, guard expensive messages with `IsEnabled(PluginLogLevel.Debug)`, alias the
 type when the project also uses `Microsoft.Extensions.Logging.ILogger`, and keep credentials out of the text.
@@ -149,11 +154,10 @@ public static class Reports
 }
 ```
 
-An `ILiveSource` returns an embedded `ILiveSourceConfigurationArea` from `CreateConfigurationAreaAsync` when a source needs
-extra fields. The host passes the folder type, catalog path, target parent and optional initial configuration.
+An `ILiveSource` returns an embedded `ILiveSourceConfigurationArea` from `CreateConfigurationAreaAsync`. The host passes the folder type, catalog path, target parent and optional initial configuration.
 On creation, the host validates the area even if unchanged, then reads `Configuration` to retrieve its validated
 typed model. The host persists that model on the folder before
-`RegisterAsync`. Returning null means the standard fields suffice. Use the folder's token to upsert and delete
+`RegisterAsync`. A source without editable fields supplies an area with its default configuration. Use the folder's token to upsert and delete
 records with stable IDs and a relative catalog path or an authorized physical path, upsert the folder's own ID
 to change its configuration, and declare credential names with `IHasSecretProperties`. Gatherers implement
 `IMetadataGatherer` with `MetadataTarget` (`MatchesHost`, `IsAbsoluteHttpUrl`) and a `MetadataGatheringInput`,

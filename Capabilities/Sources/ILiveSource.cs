@@ -23,18 +23,19 @@ public interface ILiveSource : ICatalogFileSource
     /// <summary>Gets the stable source type IDs this plugin handles.</summary>
     IReadOnlyCollection<string> SupportedFolderTypes { get; }
 
-    /// <summary>Creates an isolated configuration area for the selected live source, or returns null when no extra fields are needed.</summary>
+    /// <summary>Creates an isolated configuration area for the selected live source.</summary>
     /// <remarks>
     /// On source creation, the host validates the area even if it has no edits and obtains its validated model using
     /// <see cref="ILiveSourceConfigurationArea.Configuration"/>. The host persists the configuration on the new
-    /// folder before registration. Creating, validating, reading or disposing the area must not modify the catalog.
+    /// folder before registration. A source without editable fields still returns an area with its default configuration.
+    /// Creating, validating, reading or disposing the area must not modify the catalog.
     /// </remarks>
     /// <param name="folderType">The selected folder type ID from <see cref="SupportedFolderTypes"/>.</param>
     /// <param name="catalogPath">The current catalog path, or null if the catalog has no saved path.</param>
     /// <param name="catalogParentId">The target parent ID, or null for the catalog root.</param>
     /// <param name="initialConfiguration">The initial model, or null for a new folder. The area must leave this instance unmodified.</param>
     /// <param name="cancellationToken">Cancels creation of the configuration area.</param>
-    Task<ILiveSourceConfigurationArea?> CreateConfigurationAreaAsync(string folderType, string? catalogPath,
+    Task<ILiveSourceConfigurationArea> CreateConfigurationAreaAsync(string folderType, string? catalogPath,
         string? catalogParentId, ILiveSourceConfigurationModel? initialConfiguration,
         CancellationToken cancellationToken = default);
 

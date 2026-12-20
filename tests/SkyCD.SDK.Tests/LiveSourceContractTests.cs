@@ -85,7 +85,7 @@ public sealed class LiveSourceContractTests
     [Fact]
     public async Task ConfigurationAreaReturnsValidatedSettingsWithoutMutatingInitialModel()
     {
-        ILiveSource source = new TestLiveSource(hasArea: true);
+        ILiveSource source = new TestLiveSource(requiresEndpoint: true);
         var initial = new TestConfiguration { Endpoint = "https://initial.test/", IsEnabled = false };
         using var configuration = await source.CreateConfigurationAreaAsync("test", null, null, initial);
         var area = Assert.IsType<SourceConfigurationArea>(configuration);
@@ -110,7 +110,7 @@ public sealed class LiveSourceContractTests
     [Fact]
     public async Task DisposingSourceAreaDoesNotChangeInitialConfiguration()
     {
-        ILiveSource source = new TestLiveSource(hasArea: true);
+        ILiveSource source = new TestLiveSource(requiresEndpoint: true);
         var initial = new TestConfiguration { Endpoint = "https://initial.test/" };
         var configuration = await source.CreateConfigurationAreaAsync("test", null, null, initial);
         var area = Assert.IsType<SourceConfigurationArea>(configuration);
@@ -124,13 +124,16 @@ public sealed class LiveSourceContractTests
     }
 
     [Fact]
-    public async Task LiveSourceWithoutExtraFieldsCanOmitConfigurationArea()
+    public async Task LiveSourceWithoutExtraFieldsProvidesDefaultConfigurationArea()
     {
         ILiveSource source = new TestLiveSource();
-        Assert.Null(await source.CreateConfigurationAreaAsync("test", null, null, null));
+        using var area = await source.CreateConfigurationAreaAsync("test", null, null, null);
+        Assert.False(area.IsChanged);
+        Assert.True(await area.ValidateAsync());
+        Assert.True(Assert.IsType<TestConfiguration>(area.Configuration).IsEnabled);
     }
 
-    private sealed class SourceConfigurationArea(ILiveSourceConfigurationModel? initialConfiguration) : ILiveSourceConfigurationArea
+    private sealed class SourceConfigurationArea(ILiveSourceConfigurationModel? initialConfiguration, bool requiresEndpoint) : ILiveSourceConfigurationArea
     {
         private bool disposed;
         private readonly string? initialEndpoint = (initialConfiguration as TestConfiguration)?.Endpoint;
@@ -139,7 +142,7 @@ public sealed class LiveSourceContractTests
         public bool IsChanged => Endpoint != initialEndpoint;
 
         public Task<bool> ValidateAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult(!string.IsNullOrWhiteSpace(Endpoint));
+            Task.FromResult(!requiresEndpoint || !string.IsNullOrWhiteSpace(Endpoint));
 
         public ILiveSourceConfigurationModel Configuration
         {
@@ -168,16 +171,16 @@ public sealed class LiveSourceContractTests
 
     private sealed class TestToken : ICatalogMediaToken;
 
-    private sealed class TestLiveSource(bool hasArea = false) : ILiveSource
+    private sealed class TestLiveSource(bool requiresEndpoint = false) : ILiveSource
     {
         public System.Type ConfigurationModelType => typeof(TestConfiguration);
         public LiveSourceType Type => LiveSourceType.InternetSource;
         public IReadOnlyCollection<string> SupportedFolderTypes => [];
 
-        public Task<ILiveSourceConfigurationArea?> CreateConfigurationAreaAsync(string folderType, string? catalogPath,
+        public Task<ILiveSourceConfigurationArea> CreateConfigurationAreaAsync(string folderType, string? catalogPath,
             string? catalogParentId, ILiveSourceConfigurationModel? initialConfiguration,
             CancellationToken cancellationToken = default) =>
-            Task.FromResult<ILiveSourceConfigurationArea?>(hasArea ? new SourceConfigurationArea(initialConfiguration) : null);
+            Task.FromResult<ILiveSourceConfigurationArea>(new SourceConfigurationArea(initialConfiguration, requiresEndpoint));
 
         public List<ICatalogMediaToken> RefreshTokens { get; } = [];
 

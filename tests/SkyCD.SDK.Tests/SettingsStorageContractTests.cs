@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using SkyCD.SDK.Capabilities;
 using SkyCD.SDK.Collections;
 using SkyCD.SDK.Capabilities.Storage;
@@ -40,9 +41,43 @@ public sealed class SettingsStorageContractTests
         var persisted = capability.Settings.Get();
         Assert.Equal("Hello", persisted.Greeting);
         Assert.True(persisted.Enabled);
-        Assert.Same(persisted, capability.Settings.FindById("plugin"));
+        Assert.Equal(persisted.Greeting, capability.Settings.FindById("plugin")?.Greeting);
         capability.Settings.Clear();
         Assert.Equal("Default greeting", capability.Settings.Single().Greeting);
+    }
+
+    [Fact]
+    public void SettingsChangedPublishesCommittedSnapshotsAcrossHandles()
+    {
+        var storage = new InMemorySettingsStorage();
+        var subscriber = storage.OpenMainTable<PluginSettings>();
+        var editor = storage.OpenMainTable<PluginSettings>();
+        var notifications = new List<PluginSettings>();
+        EventHandler<PluginSettings> onChanged = (_, current) =>
+        {
+            Assert.Equal(current.Greeting, subscriber.Get().Greeting);
+            notifications.Add(current);
+        };
+        subscriber.SettingsChanged += onChanged;
+
+        var edited = editor.Get();
+        edited.Greeting = "Hello";
+        Assert.Empty(notifications);
+        Assert.Equal("Default greeting", subscriber.Get().Greeting);
+
+        editor.Save(edited);
+        Assert.Equal("Hello", Assert.Single(notifications).Greeting);
+        editor.Save(new PluginSettings { Greeting = "Hello" });
+        Assert.Single(notifications);
+
+        editor.Clear();
+        Assert.Equal("Default greeting", notifications[1].Greeting);
+        Assert.Equal("Hello", notifications[0].Greeting);
+        Assert.Equal(2, notifications.Count);
+
+        subscriber.SettingsChanged -= onChanged;
+        editor.Save(new PluginSettings { Greeting = "Again" });
+        Assert.Equal(2, notifications.Count);
     }
 
     [Fact]
@@ -110,8 +145,7 @@ public sealed class SettingsStorageContractTests
 
         public IPluginSettingsCollection<TSettings> OpenMainTable<TSettings>()
             where TSettings : class, IModel, new() =>
-            new InMemorySettingsCollection<TSettings>(() => settings as TSettings ?? new TSettings(),
-                value => settings = value);
+            (IPluginSettingsCollection<TSettings>)(settings ??= new InMemorySettingsCollection<TSettings>());
 
         public IPluginTableCollection<TRecord> OpenTable<TRecord>(string name)
             where TRecord : class, IPluginRecord =>
@@ -128,22 +162,29 @@ public sealed class SettingsStorageContractTests
                 : (InMemoryTable<TRecord>)(tables[name] = new InMemoryTable<TRecord>(name));
     }
 
-    private sealed class InMemorySettingsCollection<TSettings>(Func<TSettings> get, Action<TSettings> save)
-        : IPluginSettingsCollection<TSettings>
+    private sealed class InMemorySettingsCollection<TSettings> : IPluginSettingsCollection<TSettings>
         where TSettings : class, IModel, new()
     {
+        private string persisted = JsonSerializer.Serialize(new TSettings());
+        public event EventHandler<TSettings>? SettingsChanged;
         private IQueryable<TSettings> Query => new[] { Get() }.AsQueryable();
         public Type ElementType => Query.ElementType;
         public Expression Expression => Query.Expression;
         public IQueryProvider Provider => Query.Provider;
         public bool IsReadOnly => false;
 
-        public TSettings Get() => get();
-        public void Save(TSettings settings) => save(settings);
+        public TSettings Get() => JsonSerializer.Deserialize<TSettings>(persisted)!;
+        public void Save(TSettings settings)
+        {
+            var serialized = JsonSerializer.Serialize(settings);
+            if (serialized == persisted) return;
+            persisted = serialized;
+            SettingsChanged?.Invoke(this, Get());
+        }
         public TSettings? FindById(string id) => id == "plugin" ? Get() : null;
         public void Add(TSettings item) => Save(item);
         public void Clear() => Save(new TSettings());
-        public bool Contains(TSettings item) => EqualityComparer<TSettings>.Default.Equals(Get(), item);
+        public bool Contains(TSettings item) => JsonSerializer.Serialize(item) == persisted;
         public bool Remove(TSettings item)
         {
             if (!Contains(item)) return false;
