@@ -25,12 +25,12 @@ public sealed class LiveSourceContractTests
     }
 
     [Fact]
-    public async Task OptedInInternetFolderRefreshesUsingTheExistingToken()
+    public async Task OptedInInternetFolderRefreshesUsingTheExistingWriter()
     {
         var implementation = new TestLiveSource();
         ILiveSource source = implementation;
         var folder = new CatalogItem("folder", "Folder", CatalogItemKind.Folder);
-        Assert.Empty(source.CreateBackgroundTasks(folder, new TestToken()));
+        Assert.Empty(source.CreateBackgroundTasks(folder, new TestWriter()));
 
         folder = folder with
         {
@@ -39,14 +39,14 @@ public sealed class LiveSourceContractTests
                 [KnownPropertyKeys.LiveSourceConfiguration] = new TestConfiguration { IsEnabled = true }
             }
         };
-        var token = new TestToken();
-        var task = Assert.Single(source.CreateBackgroundTasks(folder, token));
+        var writer = new TestWriter();
+        var task = Assert.Single(source.CreateBackgroundTasks(folder, writer));
         Assert.Equal(3600, task.RescheduleInterval);
 
         await task.RunAsync(CancellationToken.None);
-        Assert.Empty(implementation.RefreshTokens);
+        Assert.Empty(implementation.RefreshWriters);
         await task.RunAsync(CancellationToken.None);
-        Assert.Same(token, Assert.Single(implementation.RefreshTokens));
+        Assert.Same(writer, Assert.Single(implementation.RefreshWriters));
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public sealed class LiveSourceContractTests
         Assert.Empty(source.CreateBackgroundTasks(folder with
         {
             Properties = new PropertiesCollection { [KnownPropertyKeys.LiveSourceConfiguration] = configuration }
-        }, new TestToken()));
+        }, new TestWriter()));
     }
 
     private sealed class TestConfiguration : ILiveSourceConfigurationModel
@@ -90,7 +90,11 @@ public sealed class LiveSourceContractTests
         public bool InitialScanComplete { get; init; }
     }
 
-    private sealed class TestToken : ICatalogMediaToken;
+    private sealed class TestWriter : ILiveSourceWriter
+    {
+        public Task UpsertAsync(CatalogItem record, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task DeleteAsync(string sourceRecordId, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    }
 
     private sealed class TestLiveSource : ILiveSource
     {
@@ -102,15 +106,15 @@ public sealed class LiveSourceContractTests
             string? catalogParentId, CancellationToken cancellationToken = default) =>
             Task.FromResult<PluginConfigurationPage?>(null);
 
-        public List<ICatalogMediaToken> RefreshTokens { get; } = [];
+        public List<ILiveSourceWriter> RefreshWriters { get; } = [];
 
-        public Task RegisterAsync(CatalogItem folder, ICatalogMediaToken token, CancellationToken cancellationToken)
+        public Task RegisterAsync(CatalogItem folder, ILiveSourceWriter writer, CancellationToken cancellationToken)
         {
-            RefreshTokens.Add(token);
+            RefreshWriters.Add(writer);
             return Task.CompletedTask;
         }
 
-        public Task UnregisterAsync(ICatalogMediaToken token, CancellationToken cancellationToken) =>
+        public Task UnregisterAsync(ILiveSourceWriter writer, CancellationToken cancellationToken) =>
             Task.CompletedTask;
     }
 }

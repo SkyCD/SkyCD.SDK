@@ -99,11 +99,7 @@ public sealed class CatalogItemsCollectionTests
             records = replacement;
         }
 
-        public Task UpsertAsync(ICatalogMediaToken token, CatalogItem record,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task DeleteAsync(ICatalogMediaToken token, string sourceRecordId,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public void Dispose()
         {

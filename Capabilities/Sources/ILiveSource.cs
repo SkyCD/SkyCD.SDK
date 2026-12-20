@@ -36,9 +36,9 @@ public interface ILiveSource : ICatalogFileSource
     Task<PluginConfigurationPage?> GetFormFieldsForCreateAsync(string folderType, string? catalogPath,
         string? catalogParentId, CancellationToken cancellationToken = default);
 
-    /// <summary>Starts work for the assigned folder using its host-issued write token.</summary>
+    /// <summary>Starts work for the assigned folder using its host-issued writer.</summary>
     /// <remarks>The folder's live-source configuration property contains an instance of <see cref="ConfigurationModelType"/>.</remarks>
-    Task RegisterAsync(CatalogItem folder, ICatalogMediaToken token, CancellationToken cancellationToken);
+    Task RegisterAsync(CatalogItem folder, ILiveSourceWriter writer, CancellationToken cancellationToken);
 
     /// <summary>Creates standalone tasks for a registered folder.</summary>
     /// <remarks>
@@ -46,22 +46,22 @@ public interface ILiveSource : ICatalogFileSource
     /// <see cref="UnregisterAsync"/>. By default Internet folders with automatic refresh enabled
     /// receive an hourly refresh task. Sources can return their own tasks or an empty list.
     /// </remarks>
-    IReadOnlyList<IBackgroundTask> CreateBackgroundTasks(CatalogItem folder, ICatalogMediaToken token) =>
+    IReadOnlyList<IBackgroundTask> CreateBackgroundTasks(CatalogItem folder, ILiveSourceWriter writer) =>
         Type == LiveSourceType.InternetSource &&
         folder.Properties.GetValue<ILiveSourceConfigurationModel>(KnownPropertyKeys.LiveSourceConfiguration)?.IsEnabled == true
-            ? [new LiveSourceRefreshTask(this, folder, token)]
+            ? [new LiveSourceRefreshTask(this, folder, writer)]
             : [];
 
     /// <summary>Handles explicit Refresh for the current registered folder record and optionally reports progress from 0 to 100.</summary>
     /// <remarks>
-    /// The default refresh reloads an opted-in Internet folder using its existing registration token.
+    /// The default refresh reloads an opted-in Internet folder using its existing writer.
     /// Sources can override this to perform a different refresh operation or to report progress.
     /// </remarks>
-    Task RefreshAsync(CatalogItem folder, ICatalogMediaToken token, IProgress<int>? progress,
+    Task RefreshAsync(CatalogItem folder, ILiveSourceWriter writer, IProgress<int>? progress,
         CancellationToken cancellationToken) =>
         Type == LiveSourceType.InternetSource &&
         folder.Properties.GetValue<ILiveSourceConfigurationModel>(KnownPropertyKeys.LiveSourceConfiguration)?.IsEnabled == true
-            ? RegisterAsync(folder, token, cancellationToken)
+            ? RegisterAsync(folder, writer, cancellationToken)
             : Task.CompletedTask;
 
     /// <inheritdoc />
@@ -70,6 +70,6 @@ public interface ILiveSource : ICatalogFileSource
             ? Task.FromCanceled<Stream>(cancellationToken)
             : Task.FromException<Stream>(new CatalogFileSourceNotSupportedException(file.Name));
 
-    /// <summary>Stops work for a folder whose write token has already been revoked.</summary>
-    Task UnregisterAsync(ICatalogMediaToken token, CancellationToken cancellationToken);
+    /// <summary>Stops work for a folder whose writer has already been revoked.</summary>
+    Task UnregisterAsync(ILiveSourceWriter writer, CancellationToken cancellationToken);
 }
