@@ -4,12 +4,16 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Models;
+using SkyCD.SDK.Capabilities.Catalog;
 
 namespace SkyCD.SDK.Collections;
 
 /// <summary>Queryable collection of catalogs available to a plugin.</summary>
 public interface ICatalogCollection : ICatalogQueryableCollection<ICatalog>
 {
+    /// <summary>Gets the enabled plugins' details columns and search-only fields.</summary>
+    IReadOnlyList<IDetailsColumn> DetailsColumns => [];
+
     /// <summary>Gets the application's current catalog.</summary>
     ICatalog Active { get; }
 
