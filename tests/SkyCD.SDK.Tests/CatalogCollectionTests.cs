@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -16,16 +15,23 @@ namespace SkyCD.SDK.Tests;
 public sealed class CatalogCollectionTests
 {
     [Fact]
-    public void ActionLogItemCanBeSerializedAndQueried()
+    public void ActionLogItemsCanBeQueried()
     {
-        var action = new ActionLogItem(Guid.NewGuid(), typeof(CatalogItem), "entry", DateTime.UtcNow,
-            "plugin-id", ActionLogOperation.Created, "items");
+        var action = new TestActionLogItem
+        {
+            Id = Guid.NewGuid(),
+            ModelType = typeof(CatalogItem),
+            ItemId = "entry",
+            Date = DateTime.UtcNow,
+            PluginId = "plugin-id",
+            Operation = ActionLogOperation.Created,
+            CollectionName = "items"
+        };
         var history = new TestActionLogCollection();
         history.Append(action);
         IActionLogCollection actionLog = history;
 
         Assert.Equal(action, actionLog.FindById(action.Id));
-        Assert.Equal(action, JsonSerializer.Deserialize<ActionLogItem>(JsonSerializer.Serialize(action)));
         Assert.Single(actionLog.Where(entry => entry.PluginId == "plugin-id"));
         Assert.True(actionLog.IsReadOnly);
         Assert.Throws<NotSupportedException>(() => actionLog.Add(action));
@@ -105,7 +111,6 @@ public sealed class CatalogCollectionTests
         public string Id => id;
         public PropertiesCollection Properties { get; } = new();
         public ICatalogItemsCollection Items => this;
-        public IActionLogCollection ActionLog { get; } = new TestActionLogCollection();
         public event EventHandler<CatalogItem>? Changed { add { } remove { } }
         public Type ElementType => Queryable.ElementType;
         public System.Linq.Expressions.Expression Expression => Queryable.Expression;
