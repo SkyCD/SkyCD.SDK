@@ -24,7 +24,6 @@ public sealed class ContextMenuContributionsTests
         using var catalog = new TestCatalog();
 
         Assert.Empty(contribution.Submenus);
-        Assert.Equal(0, contribution.Order);
         Assert.Null(contribution.Description);
         Assert.False(contribution.SeparatorBefore);
         Assert.False(contribution.SeparatorAfter);
@@ -41,7 +40,6 @@ public sealed class ContextMenuContributionsTests
         using var catalog = new TestCatalog();
         IReadOnlyCollection<ICatalogItem> selection = new List<ICatalogItem> { selectedItem }.AsReadOnly();
 
-        Assert.Equal(5, contribution.Order);
         Assert.True(contribution.SeparatorBefore);
         Assert.True(contribution.SeparatorAfter);
         Assert.Equal("Opens the selected entry in Locations", contribution.Description);
@@ -88,6 +86,7 @@ public sealed class ContextMenuContributionsTests
         var attachment = Assert.IsAssignableFrom<IAttachesToExistingMenu>(item);
 
         Assert.Equal("Tools", attachment.Location);
+        Assert.Equal(5, attachment.Order);
         Assert.Equal("Plugin actions", attachment.Title);
         Assert.IsNotAssignableFrom<IAttachesToExistingMenu>(Assert.Single(attachment.Submenus));
     }
@@ -97,6 +96,7 @@ public sealed class ContextMenuContributionsTests
         public string CommandId => "demo.attached";
         public string Title => "Plugin actions";
         public string Location => "Tools";
+        public int Order => 5;
         public IReadOnlyCollection<IMenuItem> Submenus => [new DirectMenuItem()];
     }
 
@@ -139,7 +139,6 @@ public sealed class ContextMenuContributionsTests
     {
         public string CommandId => "demo.locate";
         public string Title => "Open in Locations";
-        public int Order => 5;
         public bool SeparatorBefore => true;
         public bool SeparatorAfter => true;
         public string Description => "Opens the selected entry in Locations";

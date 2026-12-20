@@ -15,11 +15,8 @@ public interface IMenuItem
     string Title { get; }
 
     /// <summary>Gets nested menu items displayed in a submenu under this item's localized title.</summary>
-    /// <remarks>Children are placed under their parent, and may expose their own nested items.</remarks>
+    /// <remarks>Children are placed under their parent in collection enumeration order, and may expose their own nested items.</remarks>
     IReadOnlyCollection<IMenuItem> Submenus => [];
-
-    /// <summary>Gets the display order among sibling menu items.</summary>
-    int Order => 0;
 
     /// <summary>Gets an optional localized status-bar description.</summary>
     string? Description => null;
