@@ -23,7 +23,7 @@ public interface IMetadataGatherer : IPluginCapability
     /// <summary>Whether this gatherer runs only on explicit metadata requests.</summary>
     bool IsOptIn => false;
 
-    /// <summary>Quickly checks whether the gatherer accepts the target and the supplied input facts.</summary>
+    /// <summary>Quickly checks whether the gatherer accepts the supplied input facts.</summary>
     /// <remarks>
     /// Use the source information on <paramref name="input"/>. Perform I/O during gathering.
     /// </remarks>
@@ -39,17 +39,6 @@ public interface IMetadataGatherer : IPluginCapability
     /// Throw an exception if gathering fails. Return <see cref="MetadataGatheringResult.Skip"/>
     /// when the gatherer intentionally declines the input.
     /// </remarks>
-    Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
+    Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
         CancellationToken cancellationToken);
-
-    /// <summary>Gathers metadata with the host-provided inputs for a scan or indexing operation.</summary>
-    /// <remarks>
-    /// Write all applicable fields, including images, to <paramref name="properties"/>.
-    /// Check file signatures or other source data here when needed. Return
-    /// <see cref="MetadataGatheringResult.Skip"/> if the source format does not match.
-    /// Throw an exception if gathering fails.
-    /// </remarks>
-    Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
-        MetadataGatheringInput input, CancellationToken cancellationToken) =>
-        GatherAsync(target, properties, cancellationToken);
 }

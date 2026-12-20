@@ -23,7 +23,7 @@ public sealed class MetadataGatheringInputTests
     {
         public string SourceId => "test";
         public string DisplayName => "Test";
-        public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
+        public Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
             CancellationToken cancellationToken) => Task.FromResult(MetadataGatheringResult.Skip(SourceId));
     }
 
