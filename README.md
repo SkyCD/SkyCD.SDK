@@ -169,7 +169,7 @@ registered folder and cancels them before unregistration. Plugin-wide background
 
 Plugins expose `IPluginConfigurationPage` objects in `IPluginConfigurationCapability.ConfigurationPages`, keyed by
 local page IDs. Implement `IPluginConfigurationPage<TSettings>` in a plugin-defined class whose `CreatePageAsync`
-returns a new isolated page instance using the owning plugin's settings collection. Each page exposes `IsChanged`,
+returns a new isolated `IPluginConfigurationPageDraft` using the owning plugin's settings collection. Each draft exposes `IsChanged`,
 `ValidateAsync`, `CommitAsync` and `AbortAsync`. On Save, the host validates all changed pages before committing
 any of them. `CommitAsync` persists that page's validated changes using the plugin's database and resets the
 changed state after a successful save. On Cancel, `AbortAsync` can revert uncommitted changes or release resources.
@@ -198,7 +198,7 @@ property when the value is null; unsupported query expressions throw `NotSupport
 `ITranslationService.Get` returns the key itself when untranslated. No type claims thread safety, and the shared
 `IHttpClient` spaces requests per origin and leaves request, response and body-read cancellation to the caller.
 
-UI values cross as `object` because the package references no UI framework: `IPluginConfigurationPage.Content`
+UI values cross as `object` because the package references no UI framework: `IPluginConfigurationPageDraft.Content`
 and `PluginFormPage.Content` are `object` values the host puts on screen on its UI thread and disposes with the page,
 and the `IPluginIconResolver`
 methods return an Avalonia `IImage` that their documentation comments name without the package depending on it.

@@ -19,14 +19,14 @@ public sealed class PluginConfigurationPageTests
     public async Task CapabilityCreatesIndependentPluginDefinedPages()
     {
         IPluginConfigurationCapability capability = new SampleCapability();
-        using var configuration = capability.ConfigurationPages["general"];
+        var configuration = capability.ConfigurationPages["general"];
         Assert.Equal("General", configuration.Title);
         Assert.Equal(typeof(SampleSettings), configuration.SettingsType);
 
         using var first = await configuration.CreatePageAsync();
         using var second = await configuration.CreatePageAsync();
-        var firstDraft = Assert.IsType<SampleConfiguration>(first);
-        var secondDraft = Assert.IsType<SampleConfiguration>(second);
+        var firstDraft = Assert.IsType<SampleDraft>(first);
+        var secondDraft = Assert.IsType<SampleDraft>(second);
         Assert.NotSame(firstDraft, secondDraft);
         Assert.NotSame(configuration, firstDraft);
         Assert.NotSame(firstDraft.Content, secondDraft.Content);
@@ -37,18 +37,21 @@ public sealed class PluginConfigurationPageTests
         Assert.False(second.IsChanged);
         Assert.True((await first.ValidateAsync()).IsValid);
         Assert.Equal("stored", secondDraft.Settings.Value);
-        Assert.Equal("stored", Assert.IsType<SampleConfiguration>(configuration).Settings.Value);
+        Assert.Equal("stored", Assert.IsType<SampleConfiguration>(configuration).Persisted.Value);
 
         await first.CommitAsync();
         Assert.Equal("edited", firstDraft.Persisted.Value);
         Assert.False(first.IsChanged);
+        using var reopened = Assert.IsType<SampleDraft>(await configuration.CreatePageAsync());
+        Assert.Equal("edited", reopened.Settings.Value);
+        Assert.False(reopened.IsChanged);
     }
 
     [Fact]
     public async Task ValidationAndAbortDoNotPersistDraftChanges()
     {
-        using var configuration = new SampleConfiguration();
-        using var draft = Assert.IsType<SampleConfiguration>(await configuration.CreatePageAsync());
+        var configuration = new SampleConfiguration();
+        using var draft = Assert.IsType<SampleDraft>(await configuration.CreatePageAsync());
         draft.Settings.Value = "";
 
         var validation = await draft.ValidateAsync();
@@ -63,28 +66,29 @@ public sealed class PluginConfigurationPageTests
     }
 
     [Fact]
-    public async Task NonGenericInterfaceForwardsCancellationToTypedCreation()
+    public async Task PageAndDraftSupportCancellation()
     {
-        using IPluginConfigurationPage page = new SampleConfiguration();
+        IPluginConfigurationPage page = new SampleConfiguration();
+        using var draft = await page.CreatePageAsync();
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
         await Assert.ThrowsAsync<OperationCanceledException>(() => page.CreatePageAsync(cancellation.Token));
-        await Assert.ThrowsAsync<OperationCanceledException>(() => page.ValidateAsync(cancellation.Token));
-        await Assert.ThrowsAsync<OperationCanceledException>(() => page.CommitAsync(cancellation.Token));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => draft.ValidateAsync(cancellation.Token));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => draft.CommitAsync(cancellation.Token));
     }
 
     [Fact]
-    public async Task IsolatedPageMayUseDefaultAbort()
+    public async Task IsolatedDraftMayUseDefaultAbort()
     {
-        using IPluginConfigurationPage page = new IsolatedPage();
-        await page.AbortAsync();
+        using IPluginConfigurationPageDraft draft = new IsolatedDraft();
+        await draft.AbortAsync();
     }
 
     [Fact]
     public async Task ConfigurationPageExposesNavigationThroughTheSameContract()
     {
-        using var sample = new SampleConfiguration();
+        var sample = new SampleConfiguration();
         IPluginConfigurationPage page = sample;
         using var cancellation = new CancellationTokenSource();
 
@@ -101,14 +105,32 @@ public sealed class PluginConfigurationPageTests
 
     private sealed class SampleConfiguration : IPluginConfigurationPage<SampleSettings>
     {
+        public string Title => "General";
+        public SampleSettings Persisted { get; } = new();
+        public CancellationToken? OpenedWith { get; private set; }
+
+        public Task<IPluginConfigurationPageDraft> CreatePageAsync(CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult<IPluginConfigurationPageDraft>(new SampleDraft(Persisted));
+        }
+
+        public Task OpenAsync(CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            OpenedWith = cancellationToken;
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class SampleDraft(SampleSettings persisted) : IPluginConfigurationPageDraft
+    {
         private bool disposed;
         private object? content;
-        private string savedValue = "stored";
-        public string Title => "General";
-        public SampleSettings Settings { get; } = new();
-        public SampleSettings Persisted { get; } = new();
+        private string savedValue = persisted.Value;
+        public SampleSettings Settings { get; } = new() { Value = persisted.Value };
+        public SampleSettings Persisted => persisted;
         public bool IsChanged => Settings.Value != savedValue;
-        public CancellationToken? OpenedWith { get; private set; }
 
         public object Content
         {
@@ -117,12 +139,6 @@ public sealed class PluginConfigurationPageTests
                 ObjectDisposedException.ThrowIf(disposed, this);
                 return content ??= new object();
             }
-        }
-
-        public Task<IPluginConfigurationPage<SampleSettings>> CreatePageAsync(CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            return Task.FromResult<IPluginConfigurationPage<SampleSettings>>(new SampleConfiguration());
         }
 
         public Task<PluginConfigurationValidationResult> ValidateAsync(CancellationToken cancellationToken = default)
@@ -150,13 +166,6 @@ public sealed class PluginConfigurationPageTests
             return Task.CompletedTask;
         }
 
-        public Task OpenAsync(CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            OpenedWith = cancellationToken;
-            return Task.CompletedTask;
-        }
-
         public void Dispose()
         {
             disposed = true;
@@ -164,17 +173,13 @@ public sealed class PluginConfigurationPageTests
         }
     }
 
-    private sealed class IsolatedPage : IPluginConfigurationPage<SampleSettings>
+    private sealed class IsolatedDraft : IPluginConfigurationPageDraft
     {
-        public string Title => "Isolated";
         public object Content { get; } = new();
         public bool IsChanged => false;
-        public Task<IPluginConfigurationPage<SampleSettings>> CreatePageAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IPluginConfigurationPage<SampleSettings>>(new IsolatedPage());
         public Task<PluginConfigurationValidationResult> ValidateAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult(new PluginConfigurationValidationResult { IsValid = true });
         public Task CommitAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task OpenAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
         public void Dispose() { }
     }
 
