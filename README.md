@@ -131,7 +131,8 @@ to change its configuration, and declare credential names with `IHasSecretProper
 `IMetadataGatherer` with `MetadataTarget` (`MatchesHost`, `IsAbsoluteHttpUrl`) and a `MetadataGatheringInput`,
 return `MetadataGatheringResult.Skip` to decline input, and read description fields from
 `KnownPropertyKeys.PreferredName` and `KnownPropertyKeys.Tags`. `IRemoteCatalogMessageProvider` localizes remote
-errors, and `IUserConfigurationService.OpenPageAsync` opens a contributed Options page by ID.
+errors, and `IUserInterfaceService.OpenOptionsPageAsync` opens a contributed Options page by ID. Its `AvailableDetailsColumns` property
+provides the searchable `IDetailsColumn` contributions, including their supported comparisons and filter expressions.
 
 ### Depending on another plugin
 
@@ -148,7 +149,7 @@ null rather than throwing (`FindByIdAsync`, `IPluginCollection.Get`); exceptions
 `PluginIconResolutionException` and the typed `Ai*Exception` types. Ownership is explicit:
 `ICatalogFileSource.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `IFileReader.ReadAsync` populates
 the supplied `ICatalog`, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and
-`IStatusBarService.ShowMessage` hand back disposables. Property updates use
+`IUserInterfaceService.ShowStatusMessage` hand back disposables. Property updates use
 `ExecuteUpdateAsync(setters => setters.SetProperty(record => record.Properties[key], value))`, which removes the
 property when the value is null; unsupported query expressions throw `NotSupportedException`, and
 `ITranslationService.Get` returns the key itself when untranslated. No type claims thread safety, and the shared
