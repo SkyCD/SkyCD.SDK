@@ -34,7 +34,7 @@ public sealed class PluginConfigurationPageTests
         firstInstance.Settings.Value = "edited";
         Assert.True(first.IsChanged);
         Assert.False(second.IsChanged);
-        Assert.True((await first.ValidateAsync()).IsValid);
+        Assert.True(await first.ValidateAsync());
         Assert.Equal("stored", secondInstance.Settings.Value);
         Assert.Equal("stored", Assert.IsType<SampleConfiguration>(configuration).Persisted.Value);
 
@@ -55,7 +55,7 @@ public sealed class PluginConfigurationPageTests
 
         Assert.IsType<SampleInstance>(general);
         Assert.IsType<IsolatedInstance>(other);
-        Assert.True((await other.ValidateAsync()).IsValid);
+        Assert.True(await other.ValidateAsync());
     }
 
     [Fact]
@@ -66,11 +66,15 @@ public sealed class PluginConfigurationPageTests
         instance.Settings.Value = "";
 
         var validation = await instance.ValidateAsync();
-        Assert.False(validation.IsValid);
-        Assert.Equal("A value is required.", validation.Error);
+        Assert.False(validation);
+        Assert.Equal("A value is required.", instance.ValidationError);
         Assert.Equal("stored", instance.Persisted.Value);
         Assert.True(instance.IsChanged);
 
+        instance.Settings.Value = "corrected";
+        Assert.True(await instance.ValidateAsync());
+        Assert.Null(instance.ValidationError);
+        Assert.Equal("stored", instance.Persisted.Value);
         await instance.AbortAsync();
         Assert.Equal("stored", instance.Settings.Value);
         Assert.False(instance.IsChanged);
@@ -179,17 +183,15 @@ public sealed class PluginConfigurationPageTests
         public SampleSettings Persisted => persisted;
         public bool IsChanged => Settings.Value != savedValue;
         public int AbortCount { get; private set; }
+        public string? ValidationError { get; private set; }
         public object Content => content ??= new object();
 
-        public Task<PluginConfigurationValidationResult> ValidateAsync(CancellationToken cancellationToken = default)
+        public Task<bool> ValidateAsync(CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var valid = !string.IsNullOrWhiteSpace(Settings.Value);
-            return Task.FromResult(new PluginConfigurationValidationResult
-            {
-                IsValid = valid,
-                Error = valid ? null : "A value is required."
-            });
+            ValidationError = valid ? null : "A value is required.";
+            return Task.FromResult(valid);
         }
 
         public Task CommitAsync(CancellationToken cancellationToken = default)
@@ -220,8 +222,8 @@ public sealed class PluginConfigurationPageTests
     {
         public object Content { get; } = new();
         public bool IsChanged => false;
-        public Task<PluginConfigurationValidationResult> ValidateAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult(new PluginConfigurationValidationResult { IsValid = true });
+        public Task<bool> ValidateAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(true);
         public Task CommitAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 

@@ -17,8 +17,9 @@ public interface IPluginConfigurationPageInstance : IDisposable
     /// <summary>Gets whether the instance contains changes that have not been committed.</summary>
     bool IsChanged { get; }
 
-    /// <summary>Validates the instance without persisting settings or mutating running capabilities.</summary>
-    Task<PluginConfigurationValidationResult> ValidateAsync(CancellationToken cancellationToken = default);
+    /// <summary>Validates the instance and updates its own validation errors without persisting settings or mutating running capabilities.</summary>
+    /// <returns>True when the instance can be committed; otherwise false.</returns>
+    Task<bool> ValidateAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Persists the validated changes and clears the changed state after a successful save.</summary>
     Task CommitAsync(CancellationToken cancellationToken = default);
