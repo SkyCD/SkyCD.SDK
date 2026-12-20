@@ -1,19 +1,17 @@
-using System.Threading;
-using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Configuration;
-
 namespace SkyCD.SDK.Capabilities.Catalog;
 
-/// <summary>A per-entry Properties tab that optionally participates in the dialog's editing lifecycle.</summary>
-/// <remarks>Read-only tabs and tabs with independent actions need only provide content. Editable tabs
-/// override the change tracking, validation, commit and abort methods to manage their draft.</remarks>
-public interface ICatalogItemPropertiesTab : IPluginConfigurationPageInstance
+/// <summary>A per-entry tab contributed to the host's Properties dialog.</summary>
+public interface ICatalogItemPropertiesTab
 {
-    bool IConfigurationArea.IsChanged => false;
+    /// <summary>Gets the non-empty stable key the host uses to select and de-duplicate the tab.</summary>
+    string Key { get; }
 
-    Task<bool> IConfigurationArea.ValidateAsync(CancellationToken cancellationToken) => Task.FromResult(true);
+    /// <summary>Gets the non-empty localized tab header.</summary>
+    string Title { get; }
 
-    Task IPluginConfigurationPageInstance.CommitAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    /// <summary>Gets the relative order among plugin tabs.</summary>
+    int Order => 0;
 
-    Task IPluginConfigurationPageInstance.AbortAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    /// <summary>Creates an isolated instance for a Properties session. The host owns and disposes it.</summary>
+    ICatalogItemPropertiesTabInstance CreateTab();
 }

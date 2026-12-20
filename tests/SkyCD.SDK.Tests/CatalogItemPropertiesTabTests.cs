@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -10,7 +11,8 @@ public sealed class CatalogItemPropertiesTabTests
     [Fact]
     public async Task ReadOnlyTabUsesDefaultConfigurationLifecycle()
     {
-        var contribution = new EntryDetailsTabContribution("read-only", "Read only", 0, () => new ReadOnlyTab());
+        var contribution = new TestTab(() => new ReadOnlyTab());
+        Assert.Equal(0, ((ICatalogItemPropertiesTab)contribution).Order);
         using var tab = contribution.CreateTab();
         Assert.False(tab.IsChanged);
         Assert.True(await tab.ValidateAsync());
@@ -22,18 +24,25 @@ public sealed class CatalogItemPropertiesTabTests
     public void DisposingEditableTabAbortsItsDraft()
     {
         var instance = new EditableTab();
-        var contribution = new EntryDetailsTabContribution("editable", "Editable", 0, () => instance);
+        var contribution = new TestTab(() => instance);
         contribution.CreateTab().Dispose();
         Assert.False(instance.IsChanged);
         Assert.Equal(1, instance.AbortCount);
     }
 
-    private sealed class ReadOnlyTab : ICatalogItemPropertiesTab
+    private sealed class TestTab(Func<ICatalogItemPropertiesTabInstance> create) : ICatalogItemPropertiesTab
+    {
+        public string Key => "test";
+        public string Title => "Test";
+        public ICatalogItemPropertiesTabInstance CreateTab() => create();
+    }
+
+    private sealed class ReadOnlyTab : ICatalogItemPropertiesTabInstance
     {
         public object Content { get; } = new();
     }
 
-    private sealed class EditableTab : ICatalogItemPropertiesTab
+    private sealed class EditableTab : ICatalogItemPropertiesTabInstance
     {
         public object Content { get; } = new();
         public bool IsChanged { get; private set; } = true;
