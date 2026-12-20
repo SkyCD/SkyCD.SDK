@@ -4,7 +4,6 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Plugins;
 using SkyCD.SDK.Capabilities.Sources.Exceptions;
 using SkyCD.SDK.Properties;
@@ -24,17 +23,21 @@ public interface ILiveSource : ICatalogFileSource
     /// <summary>Gets the stable source type IDs this plugin handles.</summary>
     IReadOnlyCollection<string> SupportedFolderTypes { get; }
 
-    /// <summary>Creates extra configuration fields for the selected folder type, or returns null.</summary>
+    /// <summary>Creates an isolated configuration area for the selected live source.</summary>
     /// <remarks>
-    /// SkyCD owns the page lifetime and saves its accepted settings to the source folder.
-    /// Creating or accepting the page does not register the source or modify the catalog.
+    /// On source creation, the host validates the area even if it has no edits and obtains its validated model using
+    /// <see cref="ILiveSourceConfigurationArea.Configuration"/>. The host persists the configuration on the new
+    /// folder before registration. A source without editable fields still returns an area with its default configuration.
+    /// Creating, validating, reading or disposing the area must not modify the catalog.
     /// </remarks>
     /// <param name="folderType">The selected folder type ID from <see cref="SupportedFolderTypes"/>.</param>
     /// <param name="catalogPath">The current catalog path, or null if the catalog has no saved path.</param>
     /// <param name="catalogParentId">The target parent ID, or null for the catalog root.</param>
-    /// <param name="cancellationToken">Cancels creation of the setup page.</param>
-    Task<PluginConfigurationPage?> GetFormFieldsForCreateAsync(string folderType, string? catalogPath,
-        string? catalogParentId, CancellationToken cancellationToken = default);
+    /// <param name="initialConfiguration">The initial model, or null for a new folder. The area must leave this instance unmodified.</param>
+    /// <param name="cancellationToken">Cancels creation of the configuration area.</param>
+    Task<ILiveSourceConfigurationArea> CreateConfigurationAreaAsync(string folderType, string? catalogPath,
+        string? catalogParentId, ILiveSourceConfigurationModel? initialConfiguration,
+        CancellationToken cancellationToken = default);
 
     /// <summary>Starts work for the assigned folder using its host-issued write token.</summary>
     /// <remarks>The folder's live-source configuration property contains an instance of <see cref="ConfigurationModelType"/>.</remarks>

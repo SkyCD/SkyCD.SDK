@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Capabilities.Configuration;
 
 namespace SkyCD.SDK.Services;
 
@@ -20,12 +19,7 @@ public interface IUserInterfaceService
     /// <param name="text">Optional text shown beside the progress bar.</param>
     IStatusBarProgress ShowStatusProgressBar(double? maximum = null, string? text = null);
 
-    /// <summary>
-    /// Opens Options at the supplied
-    /// <see cref="Capabilities.Configuration.PluginConfigurationDescriptor.ConfigurationId"/>
-    /// and completes when the dialog closes. An unavailable page or host UI completes without opening a dialog.
-    /// </summary>
-    /// <param name="pageId">The ID of a page contributed by the calling plugin.</param>
-    /// <param name="cancellationToken">Cancels the request before the host starts opening the dialog.</param>
-    Task OpenOptionsPageAsync(string pageId, CancellationToken cancellationToken = default);
+    /// <summary>Gets the configuration pages contributed by enabled plugins, keyed by their qualified Options IDs.</summary>
+    /// <remarks>Keys use the format <c>plugin:pluginId/pageId</c>, so pages from different plugins cannot collide.</remarks>
+    IReadOnlyDictionary<string, IPluginConfigurationPage> AvailableConfigurationPages { get; }
 }

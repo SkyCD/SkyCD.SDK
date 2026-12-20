@@ -8,7 +8,7 @@ using SkyCD.SDK.Models;
 namespace SkyCD.SDK.Collections;
 
 /// <summary>Queryable collection of catalogs available to a plugin.</summary>
-public interface ICatalogCollection : ICatalogQueryableCollection<ICatalog>
+public interface ICatalogCollection : IQueryableCollection<ICatalog, string>
 {
     /// <summary>Gets the application's current catalog.</summary>
     ICatalog Active { get; }

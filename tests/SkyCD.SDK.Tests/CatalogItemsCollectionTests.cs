@@ -64,6 +64,25 @@ public sealed class CatalogItemsCollectionTests
         Assert.Empty(catalog.Items);
     }
 
+    [Fact]
+    public void CollectionReportsAddedUpdatedAndRemovedItemsAfterChange()
+    {
+        var original = new CatalogItem("item", "Original", CatalogItemKind.File);
+        var updated = original with { Name = "Updated" };
+        var added = new CatalogItem("added", "Added", CatalogItemKind.File);
+        IQueryableCollection<CatalogItem, string> items = new MutableCatalog(original).Items;
+        var changes = new List<(CatalogItem Item, CatalogItem? Current)>();
+        items.Changed += (_, item) => changes.Add((item, items.FindById(item.Id)));
+
+        items.Add(updated);
+        items.Add(added);
+        items.Add(added);
+        items.Remove(updated);
+        items.Clear();
+
+        Assert.Equal([(updated, updated), (added, added), (updated, null), (added, null)], changes);
+    }
+
     private sealed class MutableCatalog : ICatalog, ICatalogItemsCollection
     {
         private List<CatalogItem> records;
@@ -76,6 +95,7 @@ public sealed class CatalogItemsCollectionTests
         public string Id => "catalog";
         public PropertiesCollection Properties { get; } = new();
         public ICatalogItemsCollection Items => this;
+        public event EventHandler<CatalogItem>? Changed;
         private IQueryable<CatalogItem> Queryable => records.AsQueryable();
 
         public Type ElementType => Queryable.ElementType;
@@ -96,7 +116,16 @@ public sealed class CatalogItemsCollectionTests
                 replacement.Add(record);
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
+            var previous = records.ToDictionary(record => record.Id);
+            var next = replacement.ToDictionary(record => record.Id);
+            var changed = replacement.Where(record => !previous.TryGetValue(record.Id, out var old) || old != record)
+                .Concat(records.Where(record => !next.ContainsKey(record.Id))).ToList();
             records = replacement;
+            foreach (var record in changed)
+            {
+                Changed?.Invoke(this, record);
+            }
         }
 
         public Task UpsertAsync(ICatalogMediaToken token, CatalogItem record,
