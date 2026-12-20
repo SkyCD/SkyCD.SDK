@@ -30,6 +30,9 @@ public interface ICatalog : ICatalogObject, IDisposable
     /// <summary>Gets the queryable collection of items in this catalog.</summary>
     ICatalogItemsCollection Items { get; }
 
+    /// <summary>Gets the read-only, queryable history of committed mutations.</summary>
+    ICatalogActionLogCollection ActionLog => EmptyCatalogActionLogCollection.Instance;
+
     /// <summary>Persists the current catalog-level properties.</summary>
     /// <remarks>
     /// The host protects declared secrets and preserves values with no active model provider.

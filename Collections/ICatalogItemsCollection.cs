@@ -10,10 +10,10 @@ using SkyCD.SDK.Models;
 namespace SkyCD.SDK.Collections;
 
 /// <summary>Queryable collection of items belonging to a catalog.</summary>
-public interface ICatalogItemsCollection : ICatalogQueryableCollection<CatalogItem>
+public interface ICatalogItemsCollection : IQueryableCollection<CatalogItem, string>
 {
     /// <summary>Gets or replaces the item with the supplied catalog ID.</summary>
-    /// <remarks>Reading returns the item found by <see cref="ICatalogQueryableCollection{T}.FindById"/>; assigning replaces the existing item or inserts a new one.</remarks>
+    /// <remarks>Reading returns the item found by <see cref="IQueryableCollection{T,TId}.FindById"/>; assigning replaces the existing item or inserts a new one.</remarks>
     new CatalogItem? this[string id]
     {
         get => FindById(id);
@@ -26,7 +26,7 @@ public interface ICatalogItemsCollection : ICatalogQueryableCollection<CatalogIt
                 throw new ArgumentException("The item ID must match the index key.", nameof(value));
             }
 
-            ReplaceItemAsync(this, value).GetAwaiter().GetResult();
+            UpsertAsync(value).GetAwaiter().GetResult();
         }
     }
 
@@ -41,7 +41,7 @@ public interface ICatalogItemsCollection : ICatalogQueryableCollection<CatalogIt
     void ICollection<CatalogItem>.Add(CatalogItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        ReplaceItemAsync(this, item).GetAwaiter().GetResult();
+        UpsertAsync(item).GetAwaiter().GetResult();
     }
 
     void ICollection<CatalogItem>.Clear() =>
@@ -50,19 +50,12 @@ public interface ICatalogItemsCollection : ICatalogQueryableCollection<CatalogIt
     bool ICollection<CatalogItem>.Remove(CatalogItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        var existing = ReadItemsAsync(this, CancellationToken.None).GetAwaiter().GetResult();
-        if (existing.RemoveAll(record => string.Equals(record.Id, item.Id, StringComparison.Ordinal)) == 0)
-        {
-            return false;
-        }
-
-        ReplaceAsync(existing.ToAsyncEnumerable()).GetAwaiter().GetResult();
-        return true;
+        return DeleteAsync(item.Id).GetAwaiter().GetResult();
     }
 
     /// <summary>Finds a single item by catalog ID.</summary>
     /// <remarks>The lookup runs in the catalog store and does not load the full catalog.</remarks>
-    CatalogItem? ICatalogQueryableCollection<CatalogItem>.FindById(string id)
+    CatalogItem? IQueryableCollection<CatalogItem, string>.FindById(string id)
     {
         ArgumentNullException.ThrowIfNull(id);
         return this.Where(record => record.Id == id).Take(1).ToList().SingleOrDefault();
@@ -73,10 +66,11 @@ public interface ICatalogItemsCollection : ICatalogQueryableCollection<CatalogIt
     Task ReplaceAsync(IAsyncEnumerable<CatalogItem> documents,
         CancellationToken cancellationToken = default);
 
-    private static async Task ReplaceItemAsync(ICatalogItemsCollection items, CatalogItem item,
-        CancellationToken cancellationToken = default)
+    /// <summary>Inserts or replaces the item with the supplied catalog ID.</summary>
+    async Task UpsertAsync(CatalogItem item, CancellationToken cancellationToken = default)
     {
-        var records = await ReadItemsAsync(items, cancellationToken).ConfigureAwait(false);
+        ArgumentNullException.ThrowIfNull(item);
+        var records = await ReadItemsAsync(this, cancellationToken).ConfigureAwait(false);
         var index = records.FindIndex(record => string.Equals(record.Id, item.Id, StringComparison.Ordinal));
         if (index < 0)
         {
@@ -86,8 +80,20 @@ public interface ICatalogItemsCollection : ICatalogQueryableCollection<CatalogIt
         {
             records[index] = item;
         }
+        await ReplaceAsync(records.ToAsyncEnumerable(), cancellationToken).ConfigureAwait(false);
+    }
 
-        await items.ReplaceAsync(records.ToAsyncEnumerable(), cancellationToken).ConfigureAwait(false);
+    /// <summary>Deletes an item identified by its catalog ID and reports whether it existed.</summary>
+    async Task<bool> DeleteAsync(string id, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        var records = await ReadItemsAsync(this, cancellationToken).ConfigureAwait(false);
+        if (records.RemoveAll(record => string.Equals(record.Id, id, StringComparison.Ordinal)) == 0)
+        {
+            return false;
+        }
+        await ReplaceAsync(records.ToAsyncEnumerable(), cancellationToken).ConfigureAwait(false);
+        return true;
     }
 
     private static async Task<List<CatalogItem>> ReadItemsAsync(ICatalogItemsCollection items,

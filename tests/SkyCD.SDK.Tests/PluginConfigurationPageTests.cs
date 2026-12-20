@@ -1,66 +1,231 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Configuration;
+using SkyCD.SDK.Models;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;
 
 public sealed class PluginConfigurationPageTests
 {
-    [Fact]
-    public async Task AcceptUsesTheDraftWithoutCreatingTheView()
+    private sealed class SampleSettings : IModel<string>
     {
-        using var tokenSource = new CancellationTokenSource();
-        var result = new PluginConfigurationResult { Success = true };
-        using var page = new PluginConfigurationPage(
-            () => throw new InvalidOperationException("Acceptance must not create the view."),
-            token =>
+        public string Id => "settings";
+        public string Value { get; set; } = "stored";
+    }
+
+    [Fact]
+    public async Task CapabilityCreatesIndependentPluginDefinedPages()
+    {
+        IPluginConfigurationCapability capability = new SampleCapability();
+        var configuration = capability.ConfigurationPages["general"];
+        Assert.Equal("General", configuration.Title);
+
+        using var first = await configuration.CreatePageAsync();
+        using var second = await configuration.CreatePageAsync();
+        var firstInstance = Assert.IsType<SampleInstance>(first);
+        var secondInstance = Assert.IsType<SampleInstance>(second);
+        Assert.NotSame(firstInstance, secondInstance);
+        Assert.NotSame(configuration, firstInstance);
+        Assert.NotSame(firstInstance.Content, secondInstance.Content);
+        Assert.False(first.IsChanged);
+
+        firstInstance.Settings.Value = "edited";
+        Assert.True(first.IsChanged);
+        Assert.False(second.IsChanged);
+        Assert.True(await first.ValidateAsync());
+        Assert.Equal("stored", secondInstance.Settings.Value);
+        Assert.Equal("stored", Assert.IsType<SampleConfiguration>(configuration).Persisted.Value);
+
+        await first.CommitAsync();
+        Assert.Equal("edited", firstInstance.Persisted.Value);
+        Assert.False(first.IsChanged);
+        using var reopened = Assert.IsType<SampleInstance>(await configuration.CreatePageAsync());
+        Assert.Equal("edited", reopened.Settings.Value);
+        Assert.False(reopened.IsChanged);
+    }
+
+    [Fact]
+    public async Task CapabilityCanExposePagesWithIndependentSettingsImplementations()
+    {
+        IPluginConfigurationCapability capability = new SampleCapability();
+        using var general = await capability.ConfigurationPages["general"].CreatePageAsync();
+        using var other = await capability.ConfigurationPages["other"].CreatePageAsync();
+
+        Assert.IsType<SampleInstance>(general);
+        Assert.IsType<IsolatedInstance>(other);
+        Assert.True(await other.ValidateAsync());
+    }
+
+    [Fact]
+    public async Task ValidationAndAbortDoNotPersistInstanceChanges()
+    {
+        var configuration = new SampleConfiguration();
+        using var instance = Assert.IsType<SampleInstance>(await configuration.CreatePageAsync());
+        instance.Settings.Value = "";
+
+        var validation = await instance.ValidateAsync();
+        Assert.False(validation);
+        Assert.Equal("A value is required.", instance.ValidationError);
+        Assert.Equal("stored", instance.Persisted.Value);
+        Assert.True(instance.IsChanged);
+
+        instance.Settings.Value = "corrected";
+        Assert.True(await instance.ValidateAsync());
+        Assert.Null(instance.ValidationError);
+        Assert.Equal("stored", instance.Persisted.Value);
+        await instance.AbortAsync();
+        Assert.Equal("stored", instance.Settings.Value);
+        Assert.False(instance.IsChanged);
+    }
+
+    [Fact]
+    public async Task DisposingChangedInstanceAbortsUncommittedChanges()
+    {
+        var configuration = new SampleConfiguration();
+        var instance = await configuration.CreatePageAsync();
+        var sample = Assert.IsType<SampleInstance>(instance);
+        sample.Settings.Value = "edited";
+        instance.Dispose();
+
+        Assert.False(instance.IsChanged);
+        Assert.Equal(1, sample.AbortCount);
+        Assert.Equal("stored", sample.Settings.Value);
+        Assert.Equal("stored", configuration.Persisted.Value);
+    }
+
+    [Fact]
+    public async Task DisposingUnchangedOrCommittedInstanceSkipsAbort()
+    {
+        var configuration = new SampleConfiguration();
+        var unchanged = await configuration.CreatePageAsync();
+        unchanged.Dispose();
+        Assert.Equal(0, Assert.IsType<SampleInstance>(unchanged).AbortCount);
+
+        var instance = await configuration.CreatePageAsync();
+        var sample = Assert.IsType<SampleInstance>(instance);
+        sample.Settings.Value = "edited";
+        await instance.CommitAsync();
+        instance.Dispose();
+
+        Assert.Equal(0, sample.AbortCount);
+        Assert.Equal("edited", configuration.Persisted.Value);
+    }
+
+    [Fact]
+    public async Task PageAndInstanceSupportCancellation()
+    {
+        IPluginConfigurationPage page = new SampleConfiguration();
+        using var instance = await page.CreatePageAsync();
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => page.CreatePageAsync(cancellation.Token));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => instance.ValidateAsync(cancellation.Token));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => instance.CommitAsync(cancellation.Token));
+    }
+
+    [Fact]
+    public async Task IsolatedInstanceMayUseDefaultAbort()
+    {
+        using IPluginConfigurationPageInstance instance = new IsolatedInstance();
+        await instance.AbortAsync();
+    }
+
+    [Fact]
+    public async Task ConfigurationPageExposesNavigationThroughTheSameContract()
+    {
+        var sample = new SampleConfiguration();
+        IPluginConfigurationPage page = sample;
+        using var cancellation = new CancellationTokenSource();
+
+        await page.OpenAsync(cancellation.Token);
+
+        Assert.Equal(cancellation.Token, sample.OpenedWith);
+    }
+
+    private sealed class SampleCapability : IPluginConfigurationCapability
+    {
+        public IReadOnlyDictionary<string, IPluginConfigurationPage> ConfigurationPages { get; } =
+            new Dictionary<string, IPluginConfigurationPage>
             {
-                Assert.Equal(tokenSource.Token, token);
-                return Task.FromResult(result);
-            });
-
-        Assert.Same(result, await page.AcceptAsync(tokenSource.Token));
+                ["general"] = new SampleConfiguration(),
+                ["other"] = new IsolatedConfiguration()
+            };
     }
 
-    [Fact]
-    public void ContentIsCreatedOnceAndDisposedOnce()
+    private sealed class SampleConfiguration : IPluginConfigurationPage
     {
-        var creations = 0;
-        var releases = 0;
-        var content = new TrackingContent();
-        using var page = new PluginConfigurationPage(
-            () =>
-            {
-                creations++;
-                return content;
-            },
-            _ => throw new InvalidOperationException("Disposal must not accept the draft."),
-            () => releases++);
+        public string Title => "General";
+        public SampleSettings Persisted { get; } = new();
+        public CancellationToken? OpenedWith { get; private set; }
 
-        Assert.Same(content, page.Content);
-        Assert.Same(content, page.Content);
-        page.Dispose();
-        page.Dispose();
+        public Task<IPluginConfigurationPageInstance> CreatePageAsync(CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult<IPluginConfigurationPageInstance>(new SampleInstance(Persisted));
+        }
 
-        Assert.Equal(1, creations);
-        Assert.Equal(1, releases);
-        Assert.Equal(1, content.DisposalCount);
-        Assert.Throws<ObjectDisposedException>(() => page.Content);
+        public Task OpenAsync(CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            OpenedWith = cancellationToken;
+            return Task.CompletedTask;
+        }
     }
 
-    [Fact]
-    public async Task CanceledAcceptanceSkipsTheCallback()
+    private sealed class SampleInstance(SampleSettings persisted) : IPluginConfigurationPageInstance
     {
-        using var page = new PluginConfigurationPage(
-            () => new object(),
-            _ => throw new InvalidOperationException("Canceled acceptance must not call the plugin."));
+        private object? content;
+        private string savedValue = persisted.Value;
+        public SampleSettings Settings { get; } = new() { Value = persisted.Value };
+        public SampleSettings Persisted => persisted;
+        public bool IsChanged => Settings.Value != savedValue;
+        public int AbortCount { get; private set; }
+        public string? ValidationError { get; private set; }
+        public object Content => content ??= new object();
 
-        await Assert.ThrowsAsync<OperationCanceledException>(() => page.AcceptAsync(new CancellationToken(true)));
+        public Task<bool> ValidateAsync(CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var valid = !string.IsNullOrWhiteSpace(Settings.Value);
+            ValidationError = valid ? null : "A value is required.";
+            return Task.FromResult(valid);
+        }
+
+        public Task CommitAsync(CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Persisted.Value = Settings.Value;
+            savedValue = Settings.Value;
+            return Task.CompletedTask;
+        }
+
+        public Task AbortAsync(CancellationToken cancellationToken = default)
+        {
+            AbortCount++;
+            Settings.Value = savedValue;
+            return Task.CompletedTask;
+        }
     }
 
-    private sealed class TrackingContent : IDisposable
+    private sealed class IsolatedConfiguration : IPluginConfigurationPage
     {
-        public int DisposalCount { get; private set; }
-
-        public void Dispose() => DisposalCount++;
+        public string Title => "Other";
+        public Task<IPluginConfigurationPageInstance> CreatePageAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IPluginConfigurationPageInstance>(new IsolatedInstance());
+        public Task OpenAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
+
+    private sealed class IsolatedInstance : IPluginConfigurationPageInstance
+    {
+        public object Content { get; } = new();
+        public bool IsChanged => false;
+        public Task<bool> ValidateAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(true);
+        public Task CommitAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+    }
+
 }

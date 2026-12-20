@@ -54,8 +54,11 @@ public sealed class CatalogCollectionTests
     {
         ICatalogCollection catalogs = new TestCatalogCollection(new TestCatalog("active"));
 
+        var changes = new List<ICatalog>();
+        catalogs.Changed += (_, changed) => changes.Add(changed);
         var temporary = catalogs.CreateTemporary();
 
+        Assert.Same(temporary, Assert.Single(changes));
         Assert.Same(temporary, catalogs[temporary.Id]);
         Assert.Contains(temporary, await catalogs.GetAll().ToArrayAsync());
     }
@@ -85,6 +88,7 @@ public sealed class CatalogCollectionTests
         public string Id => id;
         public PropertiesCollection Properties { get; } = new();
         public ICatalogItemsCollection Items => this;
+        public event EventHandler<CatalogItem>? Changed { add { } remove { } }
         public Type ElementType => Queryable.ElementType;
         public System.Linq.Expressions.Expression Expression => Queryable.Expression;
         public IQueryProvider Provider => Queryable.Provider;
@@ -108,6 +112,7 @@ public sealed class CatalogCollectionTests
         private readonly List<ICatalog> catalogs = [.. catalogs];
 
         public ICatalog Active => catalogs[0];
+        public event EventHandler<ICatalog>? Changed;
 
         private IQueryable<ICatalog> Queryable => catalogs.AsQueryable();
 
@@ -121,6 +126,7 @@ public sealed class CatalogCollectionTests
         {
             var catalog = new TestCatalog("temp-" + Guid.NewGuid().ToString("N"));
             catalogs.Add(catalog);
+            Changed?.Invoke(this, catalog);
             return catalog;
         }
 

@@ -4,7 +4,6 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Plugins;
 using SkyCD.SDK.Capabilities.Sources.Exceptions;
 using SkyCD.SDK.Properties;
@@ -24,21 +23,25 @@ public interface ILiveSource : ICatalogFileSource
     /// <summary>Gets the stable source type IDs this plugin handles.</summary>
     IReadOnlyCollection<string> SupportedFolderTypes { get; }
 
-    /// <summary>Creates extra configuration fields for the selected folder type, or returns null.</summary>
+    /// <summary>Creates an isolated configuration area for the selected live source.</summary>
     /// <remarks>
-    /// SkyCD owns the page lifetime and saves its accepted settings to the source folder.
-    /// Creating or accepting the page does not register the source or modify the catalog.
+    /// On source creation, the host validates the area even if it has no edits and obtains its validated model using
+    /// <see cref="ILiveSourceConfigurationArea.Configuration"/>. The host persists the configuration on the new
+    /// folder before registration. A source without editable fields still returns an area with its default configuration.
+    /// Creating, validating, reading or disposing the area must not modify the catalog.
     /// </remarks>
     /// <param name="folderType">The selected folder type ID from <see cref="SupportedFolderTypes"/>.</param>
     /// <param name="catalogPath">The current catalog path, or null if the catalog has no saved path.</param>
     /// <param name="catalogParentId">The target parent ID, or null for the catalog root.</param>
-    /// <param name="cancellationToken">Cancels creation of the setup page.</param>
-    Task<PluginConfigurationPage?> GetFormFieldsForCreateAsync(string folderType, string? catalogPath,
-        string? catalogParentId, CancellationToken cancellationToken = default);
+    /// <param name="initialConfiguration">The initial model, or null for a new folder. The area must leave this instance unmodified.</param>
+    /// <param name="cancellationToken">Cancels creation of the configuration area.</param>
+    Task<ILiveSourceConfigurationArea> CreateConfigurationAreaAsync(string folderType, string? catalogPath,
+        string? catalogParentId, ILiveSourceConfigurationModel? initialConfiguration,
+        CancellationToken cancellationToken = default);
 
-    /// <summary>Starts work for the assigned folder using its host-issued writer.</summary>
+    /// <summary>Starts work for the assigned folder.</summary>
     /// <remarks>The folder's live-source configuration property contains an instance of <see cref="ConfigurationModelType"/>.</remarks>
-    Task RegisterAsync(CatalogItem folder, ILiveSourceWriter writer, CancellationToken cancellationToken);
+    Task RegisterAsync(CatalogItem folder, CancellationToken cancellationToken);
 
     /// <summary>Creates standalone tasks for a registered folder.</summary>
     /// <remarks>
@@ -46,22 +49,22 @@ public interface ILiveSource : ICatalogFileSource
     /// <see cref="UnregisterAsync"/>. By default Internet folders with automatic refresh enabled
     /// receive an hourly refresh task. Sources can return their own tasks or an empty list.
     /// </remarks>
-    IReadOnlyList<IBackgroundTask> CreateBackgroundTasks(CatalogItem folder, ILiveSourceWriter writer) =>
+    IReadOnlyList<IBackgroundTask> CreateBackgroundTasks(CatalogItem folder) =>
         Type == LiveSourceType.InternetSource &&
         folder.Properties.GetValue<ILiveSourceConfigurationModel>(KnownPropertyKeys.LiveSourceConfiguration)?.IsEnabled == true
-            ? [new LiveSourceRefreshTask(this, folder, writer)]
+            ? [new LiveSourceRefreshTask(this, folder)]
             : [];
 
     /// <summary>Handles explicit Refresh for the current registered folder record and optionally reports progress from 0 to 100.</summary>
     /// <remarks>
-    /// The default refresh reloads an opted-in Internet folder using its existing writer.
+    /// The default refresh reloads an opted-in Internet folder.
     /// Sources can override this to perform a different refresh operation or to report progress.
     /// </remarks>
-    Task RefreshAsync(CatalogItem folder, ILiveSourceWriter writer, IProgress<int>? progress,
+    Task RefreshAsync(CatalogItem folder, IProgress<int>? progress,
         CancellationToken cancellationToken) =>
         Type == LiveSourceType.InternetSource &&
         folder.Properties.GetValue<ILiveSourceConfigurationModel>(KnownPropertyKeys.LiveSourceConfiguration)?.IsEnabled == true
-            ? RegisterAsync(folder, writer, cancellationToken)
+            ? RegisterAsync(folder, cancellationToken)
             : Task.CompletedTask;
 
     /// <inheritdoc />
@@ -70,6 +73,6 @@ public interface ILiveSource : ICatalogFileSource
             ? Task.FromCanceled<Stream>(cancellationToken)
             : Task.FromException<Stream>(new CatalogFileSourceNotSupportedException(file.Name));
 
-    /// <summary>Stops work for a folder whose writer has already been revoked.</summary>
-    Task UnregisterAsync(ILiveSourceWriter writer, CancellationToken cancellationToken);
+    /// <summary>Stops work for a folder.</summary>
+    Task UnregisterAsync(string folderId, CancellationToken cancellationToken);
 }

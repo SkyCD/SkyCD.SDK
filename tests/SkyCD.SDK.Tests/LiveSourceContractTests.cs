@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Text.Json;
@@ -25,12 +26,12 @@ public sealed class LiveSourceContractTests
     }
 
     [Fact]
-    public async Task OptedInInternetFolderRefreshesUsingTheExistingWriter()
+    public async Task OptedInInternetFolderRefreshesUsingTheRegisteredFolder()
     {
         var implementation = new TestLiveSource();
         ILiveSource source = implementation;
         var folder = new CatalogItem("folder", "Folder", CatalogItemKind.Folder);
-        Assert.Empty(source.CreateBackgroundTasks(folder, new TestWriter()));
+        Assert.Empty(source.CreateBackgroundTasks(folder));
 
         folder = folder with
         {
@@ -39,14 +40,13 @@ public sealed class LiveSourceContractTests
                 [KnownPropertyKeys.LiveSourceConfiguration] = new TestConfiguration { IsEnabled = true }
             }
         };
-        var writer = new TestWriter();
-        var task = Assert.Single(source.CreateBackgroundTasks(folder, writer));
+        var task = Assert.Single(source.CreateBackgroundTasks(folder));
         Assert.Equal(3600, task.RescheduleInterval);
 
         await task.RunAsync(CancellationToken.None);
-        Assert.Empty(implementation.RefreshWriters);
+        Assert.Empty(implementation.RefreshedFolders);
         await task.RunAsync(CancellationToken.None);
-        Assert.Same(writer, Assert.Single(implementation.RefreshWriters));
+        Assert.Same(folder, Assert.Single(implementation.RefreshedFolders));
     }
 
     [Fact]
@@ -78,7 +78,85 @@ public sealed class LiveSourceContractTests
         Assert.Empty(source.CreateBackgroundTasks(folder with
         {
             Properties = new PropertiesCollection { [KnownPropertyKeys.LiveSourceConfiguration] = configuration }
-        }, new TestWriter()));
+        }));
+    }
+
+    [Fact]
+    public async Task ConfigurationAreaReturnsValidatedSettingsWithoutMutatingInitialModel()
+    {
+        ILiveSource source = new TestLiveSource(requiresEndpoint: true);
+        var initial = new TestConfiguration { Endpoint = "https://initial.test/", IsEnabled = false };
+        using var configuration = await source.CreateConfigurationAreaAsync("test", null, null, initial);
+        var area = Assert.IsType<SourceConfigurationArea>(configuration);
+        Assert.IsAssignableFrom<IConfigurationArea>(area);
+        Assert.Equal("https://initial.test/", area.Endpoint);
+
+        area.Endpoint = "";
+        Assert.False(await area.ValidateAsync());
+        Assert.Equal("https://initial.test/", initial.Endpoint);
+        area.Endpoint = "https://edited.test/";
+        Assert.True(await area.ValidateAsync());
+
+        var accepted = Assert.IsType<TestConfiguration>(area.Configuration);
+        Assert.Equal("https://edited.test/", accepted.Endpoint);
+        Assert.False(accepted.IsEnabled);
+        Assert.NotSame(initial, accepted);
+        Assert.Equal("https://initial.test/", initial.Endpoint);
+        area.Endpoint = "https://later.test/";
+        Assert.Equal("https://edited.test/", accepted.Endpoint);
+    }
+
+    [Fact]
+    public async Task DisposingSourceAreaDoesNotChangeInitialConfiguration()
+    {
+        ILiveSource source = new TestLiveSource(requiresEndpoint: true);
+        var initial = new TestConfiguration { Endpoint = "https://initial.test/" };
+        var configuration = await source.CreateConfigurationAreaAsync("test", null, null, initial);
+        var area = Assert.IsType<SourceConfigurationArea>(configuration);
+        area.Endpoint = "https://edited.test/";
+        Assert.True(area.IsChanged);
+
+        area.Dispose();
+
+        Assert.Equal("https://initial.test/", initial.Endpoint);
+        Assert.Throws<ObjectDisposedException>(() => area.Configuration);
+    }
+
+    [Fact]
+    public async Task LiveSourceWithoutExtraFieldsProvidesDefaultConfigurationArea()
+    {
+        ILiveSource source = new TestLiveSource();
+        using var area = await source.CreateConfigurationAreaAsync("test", null, null, null);
+        Assert.False(area.IsChanged);
+        Assert.True(await area.ValidateAsync());
+        Assert.True(Assert.IsType<TestConfiguration>(area.Configuration).IsEnabled);
+    }
+
+    private sealed class SourceConfigurationArea(ILiveSourceConfigurationModel? initialConfiguration, bool requiresEndpoint) : ILiveSourceConfigurationArea
+    {
+        private bool disposed;
+        private readonly string? initialEndpoint = (initialConfiguration as TestConfiguration)?.Endpoint;
+        public string? Endpoint { get; set; } = (initialConfiguration as TestConfiguration)?.Endpoint;
+        public object Content { get; } = new();
+        public bool IsChanged => Endpoint != initialEndpoint;
+
+        public Task<bool> ValidateAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(!requiresEndpoint || !string.IsNullOrWhiteSpace(Endpoint));
+
+        public ILiveSourceConfigurationModel Configuration
+        {
+            get
+            {
+                ObjectDisposedException.ThrowIf(disposed, this);
+                return new TestConfiguration
+                {
+                    Endpoint = Endpoint,
+                    IsEnabled = initialConfiguration?.IsEnabled ?? true
+                };
+            }
+        }
+
+        public void Dispose() => disposed = true;
     }
 
     private sealed class TestConfiguration : ILiveSourceConfigurationModel
@@ -90,31 +168,27 @@ public sealed class LiveSourceContractTests
         public bool InitialScanComplete { get; init; }
     }
 
-    private sealed class TestWriter : ILiveSourceWriter
-    {
-        public Task UpsertAsync(CatalogItem record, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task DeleteAsync(string sourceRecordId, CancellationToken cancellationToken = default) => Task.CompletedTask;
-    }
 
-    private sealed class TestLiveSource : ILiveSource
+    private sealed class TestLiveSource(bool requiresEndpoint = false) : ILiveSource
     {
         public System.Type ConfigurationModelType => typeof(TestConfiguration);
         public LiveSourceType Type => LiveSourceType.InternetSource;
         public IReadOnlyCollection<string> SupportedFolderTypes => [];
 
-        public Task<PluginConfigurationPage?> GetFormFieldsForCreateAsync(string folderType, string? catalogPath,
-            string? catalogParentId, CancellationToken cancellationToken = default) =>
-            Task.FromResult<PluginConfigurationPage?>(null);
+        public Task<ILiveSourceConfigurationArea> CreateConfigurationAreaAsync(string folderType, string? catalogPath,
+            string? catalogParentId, ILiveSourceConfigurationModel? initialConfiguration,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<ILiveSourceConfigurationArea>(new SourceConfigurationArea(initialConfiguration, requiresEndpoint));
 
-        public List<ILiveSourceWriter> RefreshWriters { get; } = [];
+        public List<CatalogItem> RefreshedFolders { get; } = [];
 
-        public Task RegisterAsync(CatalogItem folder, ILiveSourceWriter writer, CancellationToken cancellationToken)
+        public Task RegisterAsync(CatalogItem folder, CancellationToken cancellationToken)
         {
-            RefreshWriters.Add(writer);
+            RefreshedFolders.Add(folder);
             return Task.CompletedTask;
         }
 
-        public Task UnregisterAsync(ILiveSourceWriter writer, CancellationToken cancellationToken) =>
+        public Task UnregisterAsync(string folderId, CancellationToken cancellationToken) =>
             Task.CompletedTask;
     }
 }

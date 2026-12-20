@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Properties;
@@ -21,8 +23,7 @@ public sealed record CatalogItem(string Id, string Name, CatalogItemKind Kind) :
     /// <summary>The parent item ID, or null for a root-level item.</summary>
     /// <remarks>
     /// A root-level item may represent real catalog data; a null parent does not identify a
-    /// synthetic item. A catalog can contain multiple root-level items. The host chooses
-    /// the parent for live source mutations.
+    /// synthetic item. A catalog can contain multiple root-level items. Live source imports supply the source folder ID.
     /// </remarks>
     public string? ParentId { get; init; }
 
@@ -43,6 +44,33 @@ public sealed record CatalogItem(string Id, string Name, CatalogItemKind Kind) :
 
     /// <summary>The stable live source type assigned to a source folder.</summary>
     public string? SourceType { get; init; }
+
+    /// <summary>The source's original record identifier, when the item comes from a live source.</summary>
+    public string? SourceRecordId { get; init; }
+
+    /// <summary>Assigns catalog identity and parent to a source item with its original source record ID.</summary>
+    public CatalogItem InSourceFolder(string pluginId, string folderId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(pluginId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(folderId);
+        var sourceId = SourceRecordId ?? Id;
+        return this with
+        {
+            Id = GetSourceItemId(pluginId, folderId, sourceId),
+            ParentId = folderId,
+            SourceRecordId = sourceId
+        };
+    }
+
+    /// <summary>Computes a stable catalog ID from a source record's plugin, folder and original ID.</summary>
+    public static string GetSourceItemId(string pluginId, string folderId, string sourceRecordId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(pluginId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(folderId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(sourceRecordId);
+        var identity = $"4:live{pluginId.Length}:{pluginId}{folderId.Length}:{folderId}{sourceRecordId.Length}:{sourceRecordId}";
+        return "source-" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
+    }
 
     /// <summary>An optional physical file produced by a live source and validated by SkyCD before import.</summary>
     public string? SourceFilePath { get; init; }
@@ -80,6 +108,7 @@ public sealed record CatalogItem(string Id, string Name, CatalogItemKind Kind) :
         string.Equals(UnresolvedStatusName, other.UnresolvedStatusName, StringComparison.Ordinal) &&
         string.Equals(SourceType, other.SourceType, StringComparison.Ordinal) &&
         string.Equals(SourceFilePath, other.SourceFilePath, StringComparison.Ordinal) &&
+        string.Equals(SourceRecordId, other.SourceRecordId, StringComparison.Ordinal) &&
         EqualityComparer<PropertiesCollection>.Default.Equals(Properties, other.Properties);
 
     /// <inheritdoc/>
@@ -98,6 +127,7 @@ public sealed record CatalogItem(string Id, string Name, CatalogItemKind Kind) :
         hash.Add(UnresolvedStatusName, StringComparer.Ordinal);
         hash.Add(SourceType, StringComparer.Ordinal);
         hash.Add(SourceFilePath, StringComparer.Ordinal);
+        hash.Add(SourceRecordId, StringComparer.Ordinal);
         hash.Add(Properties);
         return hash.ToHashCode();
     }

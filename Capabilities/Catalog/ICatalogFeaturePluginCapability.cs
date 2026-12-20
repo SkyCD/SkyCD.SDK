@@ -38,5 +38,5 @@ public interface ICatalogFeaturePluginCapability : IPluginCapability
     /// Gets the optional tabs this plugin embeds in the host's Properties dialog for the given entry.
     /// Return an empty list when the entry cannot host the plugin's surface.
     /// </summary>
-    IReadOnlyList<EntryDetailsTabContribution> GetEntryDetailsTabs(CatalogItem entry) => [];
+    IReadOnlyList<ICatalogItemPropertiesTab> GetEntryDetailsTabs(CatalogItem entry) => [];
 }
