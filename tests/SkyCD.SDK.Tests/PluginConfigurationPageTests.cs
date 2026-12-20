@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Configuration;
@@ -64,6 +65,50 @@ public sealed class PluginConfigurationPageTests
             _ => throw new InvalidOperationException("Canceled acceptance must not call the plugin."));
 
         await Assert.ThrowsAsync<OperationCanceledException>(() => page.AcceptAsync(new CancellationToken(true)));
+    }
+
+    [Fact]
+    public async Task ConfigurationPageFactoryPreservesTypedSettingsThroughTheNonGenericContract()
+    {
+        IPluginConfigurationCapability capability = new SampleCapability();
+        var configuration = capability.ConfigurationPages["general"];
+        Assert.Equal("General", configuration.Title);
+        Assert.Equal(typeof(SampleSettings), configuration.SettingsType);
+
+        var settings = new SampleSettings { Value = "stored" };
+        using var draft = await configuration.CreatePageAsync(settings);
+        Assert.IsType<PluginConfigurationPage<SampleSettings>>(draft);
+        var result = await draft.AcceptAsync();
+        Assert.True(result.Success);
+        Assert.Same(settings, result.SettingsModel);
+    }
+
+    [Fact]
+    public async Task ConfigurationPageFactoryRejectsAnUnrelatedSettingsModel()
+    {
+        IPluginConfiguration configuration = new SampleConfiguration();
+        await Assert.ThrowsAsync<ArgumentException>(() => configuration.CreatePageAsync(new OtherSettings()));
+    }
+
+    private sealed class OtherSettings : IModel;
+
+    private sealed class SampleCapability : IPluginConfigurationCapability
+    {
+        public IReadOnlyDictionary<string, IPluginConfiguration> ConfigurationPages { get; } =
+            new Dictionary<string, IPluginConfiguration> { ["general"] = new SampleConfiguration() };
+    }
+
+    private sealed class SampleConfiguration : IPluginConfiguration<SampleSettings>
+    {
+        public string Title => "General";
+
+        public Task<PluginConfigurationPage<SampleSettings>> CreatePageAsync(SampleSettings currentSettings,
+            CancellationToken cancellationToken = default) => Task.FromResult(new PluginConfigurationPage<SampleSettings>(
+                () => new object(), _ => Task.FromResult(new PluginConfigurationResult<SampleSettings>
+                {
+                    Success = true,
+                    Settings = currentSettings
+                })));
     }
 
     [Fact]

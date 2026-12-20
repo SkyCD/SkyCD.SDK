@@ -28,7 +28,7 @@ public sealed class EmbeddedTranslationCatalogTests
         _ = new StubCapability(registry);
 
         var catalog = Assert.IsType<EmbeddedTranslationCatalog>(registry.Registered);
-        Assert.Equivalent(new[] { "en", "lt" }, catalog.GetSupportedCultures());
+        Assert.Equivalent(new[] { "en", "lt" }, catalog.SupportedCultures);
         Assert.Contains("Catalog title", catalog.GetCatalog("en"));
         Assert.Null(catalog.GetCatalog("fr"));
     }
@@ -61,7 +61,7 @@ public sealed class EmbeddedTranslationCatalogTests
     [Fact]
     public void SupportedCulturesAreEnglishAndLithuanian()
     {
-        Assert.Equivalent(new[] { "en", "lt" }, Catalogs().GetSupportedCultures());
+        Assert.Equivalent(new[] { "en", "lt" }, Catalogs().SupportedCultures);
     }
 
     [Fact]

@@ -28,7 +28,7 @@ package read access, and map the feed to `SkyCD.*` identifiers with `<packageSou
 
 ```powershell
 dotnet nuget add source https://nuget.pkg.github.com/SkyCD/index.json --name skycd
-dotnet add package SkyCD.SDK --version 3.0.0-alpha.87
+dotnet add package SkyCD.SDK --version 3.0.0-alpha.103
 ```
 
 ### From source
@@ -44,13 +44,13 @@ dotnet nuget add source "$PWD/artifacts" --name skycd-sdk-local
 
 ## Usage
 
-The contract is 184 public types, 65 of them interfaces. A plugin declares identity with assembly attributes and
+A plugin declares identity with assembly attributes and
 implements capability interfaces; the host injects services.
 
 ### Plugin identity and capabilities
 
 The six attributes (`PluginIdAttribute`, `MinHostVersionAttribute`, `MaxHostVersionAttribute`,
-`RequiredPluginAttribute`, `RequiresRuntimeAttribute`, `NamedServiceAttribute`) are in
+`RequiredPluginAttribute`, `NamedServiceAttribute`) are in
 [`SkyCD.SDK.Attributes`](Attributes).
 
 ```csharp
@@ -59,7 +59,7 @@ using SkyCD.SDK.Capabilities.Configuration;
 
 [assembly: PluginId("com.example.myplugin")]
 [assembly: MinHostVersion("3.0.0")]
-public sealed class MyPlugin : IPluginConfigurationCapability<MySettings>
+public sealed class MyPlugin : IPluginConfigurationCapability
 {
     // Implement each capability member the host calls.
 }
@@ -74,8 +74,8 @@ guides are in <https://github.com/SkyCD/SkyCD/tree/main/docs/plugins>.
 
 ### Services, storage and diagnostics
 
-Host services are constructor parameters, which keeps a capability testable with fakes: `ICatalogService` for catalog
-records and live sources, `IPluginDatabaseService` for typed plugin settings and data tables, and
+Host services are constructor parameters, which keeps a capability testable with fakes: `ICatalogCollection` for catalogs,
+catalog records and live sources, `IPluginDatabaseService` for typed plugin settings and data tables, and
 `SkyCD.SDK.Capabilities.Logging.ILogger` for diagnostics. Application-scoped storage needs no open catalog, and
 migrating storage needs only the same plugin ID and table names.
 
@@ -136,14 +136,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Collections;
 using SkyCD.SDK.Extensions;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Models;
 
 public static class Reports
 {
-    public static Task<List<CatalogRecord>> LargeEntriesAsync(ICatalogService catalog, CancellationToken ct) =>
-        catalog.QueryDocuments().Where(record => record.Size > 1_000_000_000).ToListAsync(ct);
+    public static Task<List<CatalogItem>> LargeEntriesAsync(ICatalogCollection catalogs, CancellationToken ct) =>
+        catalogs.Active.Items
+            .Where(record => record.Size > 1_000_000_000).ToListAsync(ct);
 }
 ```
 
@@ -155,24 +156,39 @@ to change its configuration, and declare credential names with `IHasSecretProper
 `IMetadataGatherer` with `MetadataTarget` (`MatchesHost`, `IsAbsoluteHttpUrl`) and a `MetadataGatheringInput`,
 return `MetadataGatheringResult.Skip` to decline input, and read description fields from
 `KnownPropertyKeys.PreferredName` and `KnownPropertyKeys.Tags`. `IRemoteCatalogMessageProvider` localizes remote
-errors, and `IUserConfigurationService.OpenPageAsync` opens a contributed Options page by ID.
+errors. `IUserInterfaceService.AvailableConfigurationPages` exposes host-bound configuration pages keyed by
+`plugin:pluginId/pageId`. Call the selected page’s `OpenAsync` to open it in Options.
+`AvailableDetailsColumns` provides the searchable `IDetailsColumn` contributions and their supported comparisons.
+
+For catalog-bound background work, implement `ILiveSource.RegisterAsync` and `UnregisterAsync` and return
+standalone `IBackgroundTask` instances from `CreateBackgroundTasks`. SkyCD starts these tasks for each
+registered folder and cancels them before unregistration. Plugin-wide background work uses standalone
+`IBackgroundTask` implementations discovered from the plugin assembly. These contracts replace
+`IActivatablePluginCapability`, which was removed in SDK 3.0.0-alpha.101.
+
+Plugins expose Options pages in `IPluginConfigurationCapability.ConfigurationPages`, keyed by their local page IDs.
+Implement `IPluginConfiguration<TSettings>` on each configuration object to create an isolated
+`PluginConfigurationPage<TSettings>` draft from the host-provided settings snapshot. The host can access a draft
+through the non-generic `PluginConfigurationPage` and validates accepted settings before committing them.
+Consumers of `IUserInterfaceService.AvailableConfigurationPages` receive host-bound `IPluginConfigurationPage`
+objects with `CreatePageAsync()` and `OpenAsync()` so they can navigate to a page from any enabled plugin.
 
 ### Depending on another plugin
 
-Declare the provider with `[assembly: RequiredPlugin("plugin.id")]` and implement `IRequiredPluginConsumer` under
-`SkyCD.SDK.Capabilities.Provisioning`, whose `ProviderId` names the provider and whose `InitializeRequiredPlugin`
-receives the provider's `IPluginServiceContainer` to resolve its contract from; a `[NamedService("name")]` class comes
-back as an `object` from `GetService("name")`. The host passes null when the provider is missing or disabled and never
-falls back to another plugin. AI providers expose services through
+Declare each provider with `[assembly: RequiredPlugin("plugin.id")]` and request
+`IPluginServiceContainer` from `SkyCD.SDK.Capabilities.Provisioning` in the consumer's constructor.
+Resolve services when performing work after activation using `GetService<TService>()` or
+`GetService("name")` for a `[NamedService("name")]` class. Lookup searches declared enabled dependencies
+in declaration order and returns null for an unavailable service. AI providers expose services through
 `IArtifactIntelligentServicesProvider.AvailableAIServiceProviders`, or a consumer takes the host's
 `IArtifactIntelligentService` and calls `AskAsync`.
 
 What a caller has to know: host methods take an optional `CancellationToken`, and most observable members return
-null rather than throwing (`GetDocumentAsync`, `IPluginTableRepository.Get`); exceptions stay for failures such as
+null rather than throwing (`FindByIdAsync`, `IPluginTableRepository.Get`); exceptions stay for failures such as
 `PluginIconResolutionException` and the typed `Ai*Exception` types. Ownership is explicit:
-`ICatalogFileSource.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `FileReadResult.Records` is
-forward-only, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and
-`IStatusBarService.ShowMessage` hand back disposables. Property updates use
+`ICatalogFileSource.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `IFileReader.ReadAsync` populates
+the supplied `ICatalog`, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and
+`IUserInterfaceService.ShowStatusMessage` hand back disposables. Property updates use
 `ExecuteUpdateAsync(setters => setters.SetProperty(record => record.Properties[key], value))`, which removes the
 property when the value is null; unsupported query expressions throw `NotSupportedException`, and
 `ITranslationService.Get` returns the key itself when untranslated. No type claims thread safety, and the shared
@@ -198,7 +214,7 @@ The `SDK NuGet` workflow (`.github/workflows/nuget.yml`) runs that sequence in i
 workflow pins, which `global.json` selects with `rollForward: latestFeature`. The project enables
 `Nullable`, disables `ImplicitUsings`, generates an XML documentation file and commits resolved versions,
 and `.editorconfig` keeps style rules at suggestion severity, so the `-warnaserror` pack is the real warning
-gate. `tests/SkyCD.SDK.Tests` runs on xUnit: 61 `[Fact]` and `[Theory]` methods across 21 files.
+gate. `tests/SkyCD.SDK.Tests` runs on xUnit: 72 `[Fact]` and `[Theory]` methods across 26 files.
 
 ## Contributing
 
@@ -208,10 +224,10 @@ gate. `tests/SkyCD.SDK.Tests` runs on xUnit: 61 `[Fact]` and `[Theory]` methods 
 - Commit messages begin with `[<issue-number>]`, as in `[12] Fix relative UNC path handling`.
 - Pull requests target `main`, start with `Fixes #<issue-number>: <issue title>`, and list the commands you ran.
 - Before committing, run the two `dotnet format` checks listed in [Testing & Quality](#testing--quality).
-- New NuGet dependencies must pass the SkyCD license gate, which rejects GPL, LGPL, AGPL, SSPL-1.0 and CC-BY-NC
-  (<https://github.com/SkyCD/SkyCD/blob/main/docs/legal/dependency-policy.md>), and restore runs with `--locked-mode`.
-- Releasing: bump `Version` on `main`, tag that commit with the matching name such as `v3.0.0-alpha.87`, and let the
+- Releasing: bump `Version` on `main`, tag that commit with the matching name such as `v3.0.0-alpha.94`, and let the
   workflow verify the tag against `PackageVersion` before `publish` pushes to GitHub Packages with `--skip-duplicate`.
 
 The package adds no third-party code or
 assets, and the base class library is its only runtime dependency.
+
+Runtime providers and requirement declarations are available in the separate [SkyCD.Runtime.Environments](https://github.com/SkyCD/SkyCD.Runtime.Environments) package.

@@ -4,7 +4,7 @@
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <Version>3.0.0-alpha.95</Version>
+        <Version>3.0.0-alpha.103</Version>
         <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
         <!-- The single, versioned plugin-authoring surface third-party authors reference (#1014). -->
         <IsPackable>true</IsPackable>
@@ -22,5 +22,7 @@
     <ItemGroup>
         <Compile Remove="tests/**/*.cs" />
         <None Update="README.md;LICENSE" Pack="true" PackagePath="\" />
+        <InternalsVisibleTo Include="SkyCD.Presentation" />
+        <InternalsVisibleTo Include="SkyCD.SDK.Tests" />
     </ItemGroup>
 </Project>

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using SkyCD.SDK.Capabilities;
-using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Collections;
 using SkyCD.SDK.Capabilities.Storage;
 using SkyCD.SDK.Models;
 using SkyCD.SDK.Repositories;
@@ -46,12 +46,12 @@ public sealed class SettingsStorageContractTests
     {
         var capability = new SettingsCapability(new InMemorySettingsStorage());
 
-        Assert.IsAssignableFrom<IModel>(new CatalogRecord("entry", "Entry", CatalogRecordKind.File));
+        Assert.IsAssignableFrom<IModel>(new CatalogItem("entry", "Entry", CatalogItemKind.File));
         Assert.IsAssignableFrom<IModel>(new PluginSettings());
         Assert.IsAssignableFrom<IModel>(new TrustedHost());
         Assert.IsAssignableFrom<IRepository<PluginSettings>>(capability.Settings);
         Assert.IsAssignableFrom<IRepository<TrustedHost>>(capability.TrustedHosts);
-        Assert.True(typeof(IRepository<CatalogRecord>).IsAssignableFrom(typeof(ICatalogReadRepository)));
+        Assert.True(typeof(IRepository<CatalogItem>).IsAssignableFrom(typeof(ICatalogItemsCollection)));
         var queried = Assert.Single(((IRepository<PluginSettings>)capability.Settings).Query().ToList());
         Assert.Equal("Default greeting", queried.Greeting);
     }

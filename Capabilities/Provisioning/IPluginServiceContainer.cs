@@ -1,12 +1,14 @@
 namespace SkyCD.SDK.Capabilities.Provisioning;
 
 /// <summary>
-/// The service container of one plugin, handed to a <see cref="IRequiredPluginConsumer"/>. It holds only
-/// what that plugin publishes, so the package graph decides which provider a consumer talks to.
+/// Service lookup scoped to the enabled plugins declared by the consumer's assembly through
+/// <see cref="SkyCD.SDK.Attributes.RequiredPluginAttribute"/>. Request this container in a plugin
+/// constructor and resolve services when performing work, after plugin discovery and activation.
+/// If several dependencies publish the same service, the first declared matching dependency supplies it.
 /// </summary>
 public interface IPluginServiceContainer
 {
-    /// <summary>Returns the plugin's service for the requested contract, or <see langword="null"/>.</summary>
+    /// <summary>Returns a dependency's published service for the requested contract, or <see langword="null"/>.</summary>
     TService? GetService<TService>()
         where TService : class;
 
