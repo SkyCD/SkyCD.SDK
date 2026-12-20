@@ -1,5 +1,5 @@
-using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Menu;
+using SkyCD.SDK.Models;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;
@@ -17,41 +17,70 @@ public sealed class ContextMenuContributionsTests
     [Fact]
     public void DirectItem_NeedsNoLocation()
     {
-        var contribution = new MenuContribution("demo.open", "Open");
+        IMenuContribution contribution = Assert.Single(new MenuOnlyPlugin().MenuContributions);
 
         Assert.Equal("", contribution.Location);
         Assert.Equal(0, contribution.Order);
         Assert.Null(contribution.Description);
-        Assert.Null(contribution.CanExecute);
+        Assert.True(contribution.CanExecute(new MenuCommandAvailabilityContext([], false)));
         Assert.False(contribution.RequiresLocalFile);
         Assert.False(contribution.RequiresWritableFormat);
     }
 
     [Fact]
-    public void Contribution_CarriesSubmenuLocationAndAvailabilityMetadata()
+    public async Task ToggleableContribution_ExposesAvailabilityAndExecutesWithSelection()
     {
-        var contribution = new MenuContribution(
-            "demo.locate", "Open in Locations", "Locations", 5, RequiresLocalFile: true,
-            RequiresWritableFormat: true)
-        {
-            Description = "Opens the selected entry in Locations",
-            CanExecute = _ => true
-        };
+        IMenuToggleableContribution contribution = new ToggleMenuItem();
+        var selectedItem = new CatalogItem("item", "Item", CatalogItemKind.File);
+        var context = new MenuCommandContext { Selection = [selectedItem] };
 
         Assert.Equal("Locations", contribution.Location);
         Assert.Equal(5, contribution.Order);
         Assert.True(contribution.RequiresLocalFile);
         Assert.True(contribution.RequiresWritableFormat);
         Assert.Equal("Opens the selected entry in Locations", contribution.Description);
-        Assert.NotNull(contribution.CanExecute);
+        Assert.False(contribution.CanExecute(new MenuCommandAvailabilityContext([], false)));
+        Assert.True(contribution.CanExecute(new MenuCommandAvailabilityContext(context.Selection, true)));
+        Assert.False(contribution.IsActivated);
+
+        await contribution.Execute(context);
+
+        Assert.True(contribution.IsActivated);
+        await contribution.Execute(context);
+        Assert.False(contribution.IsActivated);
     }
 
     private sealed class MenuOnlyPlugin : IMenuPluginCapability
     {
-        public IReadOnlyCollection<MenuContribution> MenuContributions => [];
+        public IReadOnlyCollection<IMenuContribution> MenuContributions => [new DirectMenuItem()];
+    }
 
-        public System.Threading.Tasks.Task ExecuteMenuCommandAsync(string commandId, MenuCommandContext context,
-            System.Threading.CancellationToken cancellationToken = default) =>
-            System.Threading.Tasks.Task.CompletedTask;
+    private sealed class DirectMenuItem : IMenuContribution
+    {
+        public string CommandId => "demo.open";
+        public string Title => "Open";
+        public Task Execute(MenuCommandContext context, CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
+    }
+
+    private sealed class ToggleMenuItem : IMenuToggleableContribution
+    {
+        public string CommandId => "demo.locate";
+        public string Title => "Open in Locations";
+        public string Location => "Locations";
+        public int Order => 5;
+        public bool RequiresLocalFile => true;
+        public bool RequiresWritableFormat => true;
+        public string Description => "Opens the selected entry in Locations";
+        public bool IsActivated { get; private set; }
+
+        public bool CanExecute(MenuCommandAvailabilityContext context) => context.Selection.Count == 1;
+
+        public Task Execute(MenuCommandContext context, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            IsActivated = context.Selection.Count == 1 && !IsActivated;
+            return Task.CompletedTask;
+        }
     }
 }

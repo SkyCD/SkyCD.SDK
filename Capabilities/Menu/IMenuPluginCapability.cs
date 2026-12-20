@@ -1,28 +1,16 @@
 using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace SkyCD.SDK.Capabilities.Menu;
 
-/// <summary>
-/// Capability contract for plugins that contribute host menu commands.
-/// </summary>
+/// <summary>Capability contract for plugins that contribute host menu commands.</summary>
 public interface IMenuPluginCapability : IPluginCapability
 {
-    /// <summary>
-    /// Gets declarative menu contributions.
-    /// </summary>
-    IReadOnlyCollection<MenuContribution> MenuContributions { get; }
+    /// <summary>Gets the main-menu contributions.</summary>
+    IReadOnlyCollection<IMenuContribution> MenuContributions { get; }
 
     /// <summary>
-    /// Gets declarative context-menu contributions for the browser list and catalog tree context menus.
-    /// <see cref="MenuContribution.Location"/> names the submenu; leave it empty to place the item directly.
+    /// Gets context-menu contributions for the browser list and catalog tree context menus.
+    /// <see cref="IMenuItem.Location"/> names the submenu; leave it empty to place the item directly.
     /// </summary>
-    IReadOnlyCollection<MenuContribution> ContextMenuContributions => [];
-
-    /// <summary>
-    /// Executes a contributed command.
-    /// </summary>
-    Task ExecuteMenuCommandAsync(string commandId, MenuCommandContext context,
-        CancellationToken cancellationToken = default);
+    IReadOnlyCollection<IMenuContribution> ContextMenuContributions => [];
 }
