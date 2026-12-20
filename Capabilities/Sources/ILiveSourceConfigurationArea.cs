@@ -6,7 +6,7 @@ namespace SkyCD.SDK.Capabilities.Sources;
 public interface ILiveSourceConfigurationArea : IConfigurationArea
 {
     /// <summary>Gets a snapshot of the validated configuration matching the source's <see cref="ILiveSource.ConfigurationModelType"/>.</summary>
-    /// <remarks>The host calls this after successful validation and persists the returned model on the folder.
-    /// This operation must neither modify the catalog nor mutate the initial configuration supplied by the host.</remarks>
-    ILiveSourceConfigurationModel GetConfiguration();
+    /// <remarks>The host reads this after successful validation and persists the model on the folder.
+    /// Reading this property must neither modify the catalog nor mutate the initial configuration supplied by the host.</remarks>
+    ILiveSourceConfigurationModel Configuration { get; }
 }

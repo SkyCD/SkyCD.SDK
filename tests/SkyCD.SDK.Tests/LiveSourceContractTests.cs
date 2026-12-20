@@ -98,7 +98,7 @@ public sealed class LiveSourceContractTests
         area.Endpoint = "https://edited.test/";
         Assert.True(await area.ValidateAsync());
 
-        var accepted = Assert.IsType<TestConfiguration>(area.GetConfiguration());
+        var accepted = Assert.IsType<TestConfiguration>(area.Configuration);
         Assert.Equal("https://edited.test/", accepted.Endpoint);
         Assert.False(accepted.IsEnabled);
         Assert.NotSame(initial, accepted);
@@ -120,7 +120,7 @@ public sealed class LiveSourceContractTests
         area.Dispose();
 
         Assert.Equal("https://initial.test/", initial.Endpoint);
-        Assert.Throws<ObjectDisposedException>(() => area.GetConfiguration());
+        Assert.Throws<ObjectDisposedException>(() => area.Configuration);
     }
 
     [Fact]
@@ -141,14 +141,17 @@ public sealed class LiveSourceContractTests
         public Task<bool> ValidateAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult(!string.IsNullOrWhiteSpace(Endpoint));
 
-        public ILiveSourceConfigurationModel GetConfiguration()
+        public ILiveSourceConfigurationModel Configuration
         {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            return new TestConfiguration
+            get
             {
-                Endpoint = Endpoint,
-                IsEnabled = initialConfiguration?.IsEnabled ?? true
-            };
+                ObjectDisposedException.ThrowIf(disposed, this);
+                return new TestConfiguration
+                {
+                    Endpoint = Endpoint,
+                    IsEnabled = initialConfiguration?.IsEnabled ?? true
+                };
+            }
         }
 
         public void Dispose() => disposed = true;

@@ -151,7 +151,7 @@ public static class Reports
 
 An `ILiveSource` returns an embedded `ILiveSourceConfigurationArea` from `CreateConfigurationAreaAsync` when a source needs
 extra fields. The host passes the folder type, catalog path, target parent and optional initial configuration.
-On creation, the host validates the area even if unchanged, then calls `GetConfiguration()` to retrieve its validated
+On creation, the host validates the area even if unchanged, then reads `Configuration` to retrieve its validated
 typed model. The host persists that model on the folder before
 `RegisterAsync`. Returning null means the standard fields suffice. Use the folder's token to upsert and delete
 records with stable IDs and a relative catalog path or an authorized physical path, upsert the folder's own ID

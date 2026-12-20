@@ -26,7 +26,7 @@ public interface ILiveSource : ICatalogFileSource
     /// <summary>Creates an isolated configuration area for the selected live source, or returns null when no extra fields are needed.</summary>
     /// <remarks>
     /// On source creation, the host validates the area even if it has no edits and obtains its validated model using
-    /// <see cref="ILiveSourceConfigurationArea.GetConfiguration"/>. The host persists the configuration on the new
+    /// <see cref="ILiveSourceConfigurationArea.Configuration"/>. The host persists the configuration on the new
     /// folder before registration. Creating, validating, reading or disposing the area must not modify the catalog.
     /// </remarks>
     /// <param name="folderType">The selected folder type ID from <see cref="SupportedFolderTypes"/>.</param>
