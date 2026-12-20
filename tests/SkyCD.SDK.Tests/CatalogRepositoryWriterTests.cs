@@ -48,7 +48,7 @@ public sealed class CatalogRepositoryWriterTests
         public string Id => "catalog";
         public PropertiesCollection Properties { get; } = new() { ["custom"] = 42 };
         public ICatalogItemsCollection Items => this;
-        public ICatalogActionLogCollection ActionLog { get; } = new CatalogActionLogSnapshot([]);
+        public IActionLogCollection ActionLog { get; } = new ActionLogSnapshot([]);
         public event EventHandler<CatalogItem>? Changed { add { } remove { } }
         bool System.Collections.Generic.ICollection<CatalogItem>.IsReadOnly => true;
 

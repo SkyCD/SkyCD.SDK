@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -17,14 +18,15 @@ public sealed class CatalogCollectionTests
     [Fact]
     public void ActionLogSnapshotQueriesAndCopiesSuppliedHistory()
     {
-        var action = new CatalogAction("action", "items", "entry", DateTimeOffset.UtcNow,
-            "plugin", "plugin-id", "insert", null, "{}");
-        var list = new List<CatalogAction> { action };
-        ICatalogActionLogCollection snapshot = new CatalogActionLogSnapshot(list);
+        var action = new ActionLogItem("action", typeof(CatalogItem), "entry", DateTime.UtcNow,
+            "plugin-id", ActionLogOperation.Created, "items");
+        var list = new List<IActionLogItem> { action };
+        IActionLogCollection snapshot = new ActionLogSnapshot(list);
         list.Clear();
 
         Assert.Equal(action, snapshot.FindById(action.Id));
-        Assert.Single(snapshot.Where(entry => entry.ActorId == "plugin-id"));
+        Assert.Equal(action, JsonSerializer.Deserialize<IActionLogItem>(JsonSerializer.Serialize<IActionLogItem>(action)));
+        Assert.Single(snapshot.Where(entry => entry.PluginId == "plugin-id"));
         Assert.True(snapshot.IsReadOnly);
         Assert.Throws<NotSupportedException>(() => snapshot.Add(action));
     }
@@ -103,7 +105,7 @@ public sealed class CatalogCollectionTests
         public string Id => id;
         public PropertiesCollection Properties { get; } = new();
         public ICatalogItemsCollection Items => this;
-        public ICatalogActionLogCollection ActionLog { get; } = new CatalogActionLogSnapshot([]);
+        public IActionLogCollection ActionLog { get; } = new ActionLogSnapshot([]);
         public event EventHandler<CatalogItem>? Changed { add { } remove { } }
         public Type ElementType => Queryable.ElementType;
         public System.Linq.Expressions.Expression Expression => Queryable.Expression;

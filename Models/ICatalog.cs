@@ -31,7 +31,7 @@ public interface ICatalog : ICatalogObject, IDisposable
     ICatalogItemsCollection Items { get; }
 
     /// <summary>Gets the read-only, queryable history of committed mutations.</summary>
-    ICatalogActionLogCollection ActionLog { get; }
+    IActionLogCollection ActionLog { get; }
 
     /// <summary>Persists the current catalog-level properties.</summary>
     /// <remarks>

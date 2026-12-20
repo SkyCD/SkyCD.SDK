@@ -7,22 +7,22 @@ using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Collections;
 
-/// <summary>A read-only snapshot of a supplied catalog action history.</summary>
-public sealed class CatalogActionLogSnapshot : ICatalogActionLogCollection
+/// <summary>A read-only snapshot of a supplied action history.</summary>
+public sealed class ActionLogSnapshot : IActionLogCollection
 {
-    private readonly IQueryable<CatalogAction> query;
+    private readonly IQueryable<IActionLogItem> query;
 
-    /// <summary>Copies the supplied actions for a catalog snapshot.</summary>
-    public CatalogActionLogSnapshot(IEnumerable<CatalogAction> actions)
+    /// <summary>Copies the supplied actions for a snapshot.</summary>
+    public ActionLogSnapshot(IEnumerable<IActionLogItem> actions)
     {
         ArgumentNullException.ThrowIfNull(actions);
         query = actions.ToArray().AsQueryable();
     }
 
     /// <inheritdoc/>
-    public event EventHandler<CatalogAction>? Changed { add { } remove { } }
+    public event EventHandler<IActionLogItem>? Changed { add { } remove { } }
     /// <inheritdoc/>
-    public CatalogAction? FindById(string id) => query.SingleOrDefault(action => action.Id == id);
+    public IActionLogItem? FindById(string id) => query.SingleOrDefault(action => action.Id == id);
     /// <inheritdoc/>
     public Type ElementType => query.ElementType;
     /// <inheritdoc/>
@@ -30,6 +30,6 @@ public sealed class CatalogActionLogSnapshot : ICatalogActionLogCollection
     /// <inheritdoc/>
     public IQueryProvider Provider => query.Provider;
     /// <inheritdoc/>
-    public IEnumerator<CatalogAction> GetEnumerator() => query.GetEnumerator();
+    public IEnumerator<IActionLogItem> GetEnumerator() => query.GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
