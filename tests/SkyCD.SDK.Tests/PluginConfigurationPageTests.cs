@@ -129,7 +129,7 @@ public sealed class PluginConfigurationPageTests
     [Fact]
     public async Task IsolatedInstanceMayUseDefaultAbort()
     {
-        using IConfigurationArea instance = new IsolatedInstance();
+        using IPluginConfigurationPageInstance instance = new IsolatedInstance();
         await instance.AbortAsync();
     }
 
@@ -161,10 +161,10 @@ public sealed class PluginConfigurationPageTests
         public SampleSettings Persisted { get; } = new();
         public CancellationToken? OpenedWith { get; private set; }
 
-        public Task<IConfigurationArea> CreatePageAsync(CancellationToken cancellationToken = default)
+        public Task<IPluginConfigurationPageInstance> CreatePageAsync(CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            return Task.FromResult<IConfigurationArea>(new SampleInstance(Persisted));
+            return Task.FromResult<IPluginConfigurationPageInstance>(new SampleInstance(Persisted));
         }
 
         public Task OpenAsync(CancellationToken cancellationToken = default)
@@ -175,7 +175,7 @@ public sealed class PluginConfigurationPageTests
         }
     }
 
-    private sealed class SampleInstance(SampleSettings persisted) : IConfigurationArea
+    private sealed class SampleInstance(SampleSettings persisted) : IPluginConfigurationPageInstance
     {
         private object? content;
         private string savedValue = persisted.Value;
@@ -213,12 +213,12 @@ public sealed class PluginConfigurationPageTests
     private sealed class IsolatedConfiguration : IPluginConfigurationPage
     {
         public string Title => "Other";
-        public Task<IConfigurationArea> CreatePageAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IConfigurationArea>(new IsolatedInstance());
+        public Task<IPluginConfigurationPageInstance> CreatePageAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IPluginConfigurationPageInstance>(new IsolatedInstance());
         public Task OpenAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
-    private sealed class IsolatedInstance : IConfigurationArea
+    private sealed class IsolatedInstance : IPluginConfigurationPageInstance
     {
         public object Content { get; } = new();
         public bool IsChanged => false;

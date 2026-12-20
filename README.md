@@ -149,10 +149,10 @@ public static class Reports
 }
 ```
 
-An `ILiveSource` returns an embedded `IConfigurationArea` from `CreateConfigurationAreaAsync` when a source needs
-extra fields. The host passes the folder type, catalog path, target parent, optional initial configuration and a
-callback that receives the committed model. On creation, the host validates and commits the area even if unchanged.
-The area submits its typed model through the callback, and the host persists that model on the folder before
+An `ILiveSource` returns an embedded `ILiveSourceConfigurationArea` from `CreateConfigurationAreaAsync` when a source needs
+extra fields. The host passes the folder type, catalog path, target parent and optional initial configuration.
+On creation, the host validates the area even if unchanged, then calls `GetConfiguration()` to retrieve its validated
+typed model. The host persists that model on the folder before
 `RegisterAsync`. Returning null means the standard fields suffice. Use the folder's token to upsert and delete
 records with stable IDs and a relative catalog path or an authorized physical path, upsert the folder's own ID
 to change its configuration, and declare credential names with `IHasSecretProperties`. Gatherers implement
@@ -171,8 +171,9 @@ registered folder and cancels them before unregistration. Plugin-wide background
 
 Plugins expose `IPluginConfigurationPage` objects in `IPluginConfigurationCapability.ConfigurationPages`, keyed by
 local page IDs. Each plugin-defined `IPluginConfigurationPage` creates a new isolated
-`IConfigurationArea` for an Options session. A page chooses the settings models and storage it needs. Each instance exposes `IsChanged`,
-`ValidateAsync`, `CommitAsync` and `AbortAsync`. `ValidateAsync` returns a boolean and the page instance owns its
+`IPluginConfigurationPageInstance` for an Options session. Both configuration variants inherit `IConfigurationArea`
+for content, change tracking and validation. An Options page chooses the settings models and storage it needs and exposes
+`CommitAsync` and `AbortAsync`. `ValidateAsync` returns a boolean and the page instance owns its
 validation error display. On Save, the host validates all changed pages before committing any of them. `CommitAsync` persists that page's validated changes and resets the
 changed state after a successful save. Disposal automatically calls `AbortAsync` if `IsChanged` is true, so a page's
 changes need to be committed to be retained. `AbortAsync` can revert uncommitted changes or release resources; its

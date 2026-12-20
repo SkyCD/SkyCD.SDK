@@ -15,8 +15,8 @@ public interface IPluginConfigurationPage
     /// <summary>Gets the relative order among plugin pages.</summary>
     int Order => 0;
 
-    /// <summary>Creates an isolated configuration area for an Options session.</summary>
-    Task<IConfigurationArea> CreatePageAsync(CancellationToken cancellationToken = default);
+    /// <summary>Creates an isolated page instance for an Options session.</summary>
+    Task<IPluginConfigurationPageInstance> CreatePageAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Opens the page in Options and completes when the dialog closes. An unavailable page or host UI completes without opening a dialog.</summary>
     Task OpenAsync(CancellationToken cancellationToken = default);
