@@ -14,9 +14,9 @@ public interface IActionLogItem : IModel<Guid>
     [JsonPropertyName("item_id")]
     string ItemId { get; }
 
-    /// <summary>The UTC time when the action was recorded.</summary>
+    /// <summary>The time and UTC offset when the action was recorded.</summary>
     [JsonPropertyName("date")]
-    DateTime Date { get; }
+    DateTimeOffset Date { get; }
 
     /// <summary>The plugin that performed the action, or null for a host action.</summary>
     [JsonPropertyName("plugin_id")]

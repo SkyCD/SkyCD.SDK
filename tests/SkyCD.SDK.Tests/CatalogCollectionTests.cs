@@ -22,7 +22,7 @@ public sealed class CatalogCollectionTests
             Id = Guid.NewGuid(),
             ModelType = typeof(CatalogItem),
             ItemId = "entry",
-            Date = DateTime.UtcNow,
+            Date = DateTimeOffset.UtcNow,
             PluginId = "plugin-id",
             Operation = ActionLogOperation.Created,
             CollectionName = "items"
