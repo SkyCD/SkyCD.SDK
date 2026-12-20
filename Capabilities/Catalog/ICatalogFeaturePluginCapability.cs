@@ -15,8 +15,8 @@ public interface ICatalogFeaturePluginCapability : IPluginCapability
     /// <summary>Raised when plugin-owned data changes so the host re-queries its decorations and columns.</summary>
     event EventHandler? DataChanged;
 
-    /// <summary>Computes decorations for the given entries in one batch.</summary>
-    IReadOnlyList<EntryDecoration> GetEntryDecorations(IReadOnlyList<CatalogItem> entries);
+    /// <summary>Gets declarative decorations evaluated for each catalog item.</summary>
+    IReadOnlyCollection<ICatalogItemDecoration> CatalogItemDecorations { get; }
 
     /// <summary>Gets the details columns this plugin contributes.</summary>
     IReadOnlyList<DetailsColumnContribution> DetailsColumns { get; }
