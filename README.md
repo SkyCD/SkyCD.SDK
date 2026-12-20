@@ -166,12 +166,12 @@ registered folder and cancels them before unregistration. Plugin-wide background
 `IBackgroundTask` implementations discovered from the plugin assembly. These contracts replace
 `IActivatablePluginCapability`, which was removed in SDK 3.0.0-alpha.101.
 
-Plugins expose Options pages in `IPluginConfigurationCapability.ConfigurationPages`, keyed by their local page IDs.
-Implement `IPluginConfiguration<TSettings>` on each configuration object to create an isolated
-`PluginConfigurationPage<TSettings>` draft from the host-provided settings snapshot. The host can access a draft
+Plugins expose `IPluginConfigurationPage` objects in `IPluginConfigurationCapability.ConfigurationPages`, keyed by
+local page IDs. Implement `IPluginConfigurationPage<TSettings>` to create an isolated typed
+`PluginConfigurationPage<TSettings>` draft using the owning plugin's settings repository. The host can access a draft
 through the non-generic `PluginConfigurationPage` and validates accepted settings before committing them.
-Consumers of `IUserInterfaceService.AvailableConfigurationPages` receive host-bound `IPluginConfigurationPage`
-objects with `CreatePageAsync()` and `OpenAsync()` so they can navigate to a page from any enabled plugin.
+`IUserInterfaceService.AvailableConfigurationPages` exposes the same page contract with qualified IDs and host-bound
+navigation. A contributed page can delegate its `OpenAsync` to the corresponding host-bound page in this registry.
 
 ### Depending on another plugin
 

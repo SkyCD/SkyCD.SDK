@@ -75,40 +75,54 @@ public sealed class PluginConfigurationPageTests
         Assert.Equal("General", configuration.Title);
         Assert.Equal(typeof(SampleSettings), configuration.SettingsType);
 
-        var settings = new SampleSettings { Value = "stored" };
-        using var draft = await configuration.CreatePageAsync(settings);
+        using var draft = await configuration.CreatePageAsync();
         Assert.IsType<PluginConfigurationPage<SampleSettings>>(draft);
         var result = await draft.AcceptAsync();
         Assert.True(result.Success);
-        Assert.Same(settings, result.SettingsModel);
+        Assert.Equal("stored", Assert.IsType<SampleSettings>(result.SettingsModel).Value);
     }
 
     [Fact]
-    public async Task ConfigurationPageFactoryRejectsAnUnrelatedSettingsModel()
+    public async Task ConfigurationPageExposesNavigationThroughTheSameContract()
     {
-        IPluginConfiguration configuration = new SampleConfiguration();
-        await Assert.ThrowsAsync<ArgumentException>(() => configuration.CreatePageAsync(new OtherSettings()));
-    }
+        var sample = new SampleConfiguration();
+        IPluginConfigurationPage page = sample;
+        using var cancellation = new CancellationTokenSource();
 
-    private sealed class OtherSettings : IModel;
+        await page.OpenAsync(cancellation.Token);
+
+        Assert.Equal(cancellation.Token, sample.OpenedWith);
+    }
 
     private sealed class SampleCapability : IPluginConfigurationCapability
     {
-        public IReadOnlyDictionary<string, IPluginConfiguration> ConfigurationPages { get; } =
-            new Dictionary<string, IPluginConfiguration> { ["general"] = new SampleConfiguration() };
+        public IReadOnlyDictionary<string, IPluginConfigurationPage> ConfigurationPages { get; } =
+            new Dictionary<string, IPluginConfigurationPage> { ["general"] = new SampleConfiguration() };
     }
 
-    private sealed class SampleConfiguration : IPluginConfiguration<SampleSettings>
+    private sealed class SampleConfiguration : IPluginConfigurationPage<SampleSettings>
     {
         public string Title => "General";
+        public CancellationToken? OpenedWith { get; private set; }
 
-        public Task<PluginConfigurationPage<SampleSettings>> CreatePageAsync(SampleSettings currentSettings,
-            CancellationToken cancellationToken = default) => Task.FromResult(new PluginConfigurationPage<SampleSettings>(
+        public Task<PluginConfigurationPage<SampleSettings>> CreatePageAsync(CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var settings = new SampleSettings { Value = "stored" };
+            return Task.FromResult(new PluginConfigurationPage<SampleSettings>(
                 () => new object(), _ => Task.FromResult(new PluginConfigurationResult<SampleSettings>
                 {
                     Success = true,
-                    Settings = currentSettings
+                    Settings = settings
                 })));
+        }
+
+        public Task OpenAsync(CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            OpenedWith = cancellationToken;
+            return Task.CompletedTask;
+        }
     }
 
     [Fact]
