@@ -1,11 +1,11 @@
 namespace SkyCD.SDK.Capabilities.Toolbars;
 
-/// <summary>An entry command and the host icon used to represent it.</summary>
+/// <summary>A context-menu command and the host icon used to represent it.</summary>
 public sealed record ToolbarButtonContribution(string CommandId, string IconKey)
 {
-    /// <summary>Optional localized button label. Defaults to the entry command title.</summary>
+    /// <summary>Optional localized button label. Defaults to the context-menu command title.</summary>
     public string? Label { get; init; }
 
-    /// <summary>Optional localized status-bar description. Defaults to the entry command description.</summary>
+    /// <summary>Optional localized status-bar description. Defaults to the context-menu command description.</summary>
     public string? Description { get; init; }
 }
