@@ -6,7 +6,7 @@
         "type": "Direct",
         "requested": "[1.4.0, 2.0.0)",
         "resolved": "1.4.0",
-        "contentHash": "I+ue8R6h2FzQY+1d+o0wFs2eYxF8zf8q3pLwXLl+Y7uB4zsXCWDfTBnT6jhlXXsrRCUVF9JKc+ZYu2Mf3u8DCw==",
+        "contentHash": "rfsDyJUfwpjYhWqoYyPvF5E5MZve3UgkpkMp9OELxEICUmlCyKMcapbGS9ty3BBOuMW8heVb9sL6cX6CZm/fyQ==",
         "dependencies": {
           "GirCore.Gio-2.0": "[0.8.1]"
         }
