@@ -25,6 +25,8 @@ public sealed class ContextMenuContributionsTests
         Assert.Equal("", contribution.Location);
         Assert.Equal(0, contribution.Order);
         Assert.Null(contribution.Description);
+        Assert.False(contribution.SeparatorBefore);
+        Assert.False(contribution.SeparatorAfter);
         Assert.True(await contribution.IsEnabledAsync(catalog));
         Assert.True(await contribution.IsVisibleAsync(catalog));
         await contribution.ExecuteAsync(catalog);
@@ -40,6 +42,8 @@ public sealed class ContextMenuContributionsTests
 
         Assert.Equal("Locations", contribution.Location);
         Assert.Equal(5, contribution.Order);
+        Assert.True(contribution.SeparatorBefore);
+        Assert.True(contribution.SeparatorAfter);
         Assert.Equal("Opens the selected entry in Locations", contribution.Description);
         Assert.False(await contribution.IsEnabledAsync(catalog));
         Assert.True(await contribution.IsEnabledAsync(catalog, selection));
@@ -91,6 +95,8 @@ public sealed class ContextMenuContributionsTests
         public string Title => "Open in Locations";
         public string Location => "Locations";
         public int Order => 5;
+        public bool SeparatorBefore => true;
+        public bool SeparatorAfter => true;
         public string Description => "Opens the selected entry in Locations";
         public bool IsActivated { get; private set; }
 

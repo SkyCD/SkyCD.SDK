@@ -23,6 +23,14 @@ public interface IMenuItem
     /// <summary>Gets an optional localized status-bar description.</summary>
     string? Description => null;
 
+    /// <summary>Gets whether a separator should precede this item when it is visible.</summary>
+    /// <remarks>The host omits leading, trailing and duplicate separators after evaluating visibility.</remarks>
+    bool SeparatorBefore => false;
+
+    /// <summary>Gets whether a separator should follow this item when it is visible.</summary>
+    /// <remarks>The host omits leading, trailing and duplicate separators after evaluating visibility.</remarks>
+    bool SeparatorAfter => false;
+
     /// <summary>Checks whether the menu item is enabled when no catalog items are selected.</summary>
     Task<bool> IsEnabledAsync(ICatalog activeCatalog) => IsEnabledAsync(activeCatalog, []);
 
