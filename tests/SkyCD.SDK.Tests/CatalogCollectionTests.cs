@@ -16,19 +16,19 @@ namespace SkyCD.SDK.Tests;
 public sealed class CatalogCollectionTests
 {
     [Fact]
-    public void ActionLogSnapshotQueriesAndCopiesSuppliedHistory()
+    public void ActionLogItemCanBeSerializedAndQueried()
     {
         var action = new ActionLogItem("action", typeof(CatalogItem), "entry", DateTime.UtcNow,
             "plugin-id", ActionLogOperation.Created, "items");
-        var list = new List<IActionLogItem> { action };
-        IActionLogCollection snapshot = new ActionLogSnapshot(list);
-        list.Clear();
+        var history = new TestActionLogCollection();
+        history.Append(action);
+        IActionLogCollection actionLog = history;
 
-        Assert.Equal(action, snapshot.FindById(action.Id));
+        Assert.Equal(action, actionLog.FindById(action.Id));
         Assert.Equal(action, JsonSerializer.Deserialize<IActionLogItem>(JsonSerializer.Serialize<IActionLogItem>(action)));
-        Assert.Single(snapshot.Where(entry => entry.PluginId == "plugin-id"));
-        Assert.True(snapshot.IsReadOnly);
-        Assert.Throws<NotSupportedException>(() => snapshot.Add(action));
+        Assert.Single(actionLog.Where(entry => entry.PluginId == "plugin-id"));
+        Assert.True(actionLog.IsReadOnly);
+        Assert.Throws<NotSupportedException>(() => actionLog.Add(action));
     }
 
     [Fact]
@@ -105,7 +105,7 @@ public sealed class CatalogCollectionTests
         public string Id => id;
         public PropertiesCollection Properties { get; } = new();
         public ICatalogItemsCollection Items => this;
-        public IActionLogCollection ActionLog { get; } = new ActionLogSnapshot([]);
+        public IActionLogCollection ActionLog { get; } = new TestActionLogCollection();
         public event EventHandler<CatalogItem>? Changed { add { } remove { } }
         public Type ElementType => Queryable.ElementType;
         public System.Linq.Expressions.Expression Expression => Queryable.Expression;

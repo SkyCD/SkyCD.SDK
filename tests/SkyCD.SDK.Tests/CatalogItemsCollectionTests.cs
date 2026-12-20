@@ -95,7 +95,7 @@ public sealed class CatalogItemsCollectionTests
         public string Id => "catalog";
         public PropertiesCollection Properties { get; } = new();
         public ICatalogItemsCollection Items => this;
-        public IActionLogCollection ActionLog { get; } = new ActionLogSnapshot([]);
+        public IActionLogCollection ActionLog { get; } = new TestActionLogCollection();
         public event EventHandler<CatalogItem>? Changed;
         private IQueryable<CatalogItem> Queryable => records.AsQueryable();
 
