@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Models;
@@ -28,15 +29,21 @@ public interface IMenuItem
     /// <summary>Gets whether the command requires a writable catalog file format.</summary>
     bool RequiresWritableFormat => false;
 
+    /// <summary>Checks whether the menu item is enabled when no catalog items are selected.</summary>
+    Task<bool> IsEnabledAsync(ICatalog activeCatalog) => IsEnabledAsync(activeCatalog, []);
+
     /// <summary>
     /// Checks availability when the selection changes, when the menu opens, or before execution.
     /// Implementations must be free of side effects.
     /// </summary>
-    Task<bool> CanExecuteAsync(ICatalog activeCatalog, params ICatalogItem[] selectedCatalogItems) =>
+    Task<bool> IsEnabledAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems) =>
         Task.FromResult(true);
 
+    /// <summary>Checks whether the menu item is visible when no catalog items are selected.</summary>
+    Task<bool> IsVisibleAsync(ICatalog activeCatalog) => IsVisibleAsync(activeCatalog, []);
+
     /// <summary>Checks whether the menu item should be displayed for the current catalog and selection.</summary>
-    Task<bool> IsVisibleAsync(ICatalog activeCatalog, params ICatalogItem[] selectedCatalogItems) =>
+    Task<bool> IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems) =>
         Task.FromResult(true);
 
     /// <summary>Executes this menu item when no catalog items are selected.</summary>
@@ -44,6 +51,6 @@ public interface IMenuItem
         ExecuteAsync(activeCatalog, [], cancellationToken);
 
     /// <summary>Executes this menu item with the current catalog and selection.</summary>
-    Task ExecuteAsync(ICatalog activeCatalog, ICatalogItem[] selectedCatalogItems,
+    Task ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems,
         CancellationToken cancellationToken = default);
 }

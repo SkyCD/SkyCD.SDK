@@ -25,7 +25,7 @@ public sealed class ContextMenuContributionsTests
         Assert.Equal("", contribution.Location);
         Assert.Equal(0, contribution.Order);
         Assert.Null(contribution.Description);
-        Assert.True(await contribution.CanExecuteAsync(catalog));
+        Assert.True(await contribution.IsEnabledAsync(catalog));
         Assert.True(await contribution.IsVisibleAsync(catalog));
         await contribution.ExecuteAsync(catalog);
         Assert.False(contribution.RequiresLocalFile);
@@ -38,15 +38,15 @@ public sealed class ContextMenuContributionsTests
         IToggleableMenu contribution = new ToggleMenuItem();
         var selectedItem = new CatalogItem("item", "Item", CatalogItemKind.File);
         using var catalog = new TestCatalog();
-        ICatalogItem[] selection = [selectedItem];
+        IReadOnlyCollection<ICatalogItem> selection = new List<ICatalogItem> { selectedItem }.AsReadOnly();
 
         Assert.Equal("Locations", contribution.Location);
         Assert.Equal(5, contribution.Order);
         Assert.True(contribution.RequiresLocalFile);
         Assert.True(contribution.RequiresWritableFormat);
         Assert.Equal("Opens the selected entry in Locations", contribution.Description);
-        Assert.False(await contribution.CanExecuteAsync(catalog));
-        Assert.True(await contribution.CanExecuteAsync(catalog, selection));
+        Assert.False(await contribution.IsEnabledAsync(catalog));
+        Assert.True(await contribution.IsEnabledAsync(catalog, selection));
         Assert.False(await contribution.IsVisibleAsync(catalog));
         Assert.True(await contribution.IsVisibleAsync(catalog, selection));
         Assert.False(contribution.IsActivated);
@@ -78,7 +78,7 @@ public sealed class ContextMenuContributionsTests
     {
         public string CommandId => "demo.open";
         public string Title => "Open";
-        public Task ExecuteAsync(ICatalog activeCatalog, ICatalogItem[] selectedCatalogItems,
+        public Task ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems,
             CancellationToken cancellationToken = default)
         {
             Assert.Empty(selectedCatalogItems);
@@ -97,17 +97,17 @@ public sealed class ContextMenuContributionsTests
         public string Description => "Opens the selected entry in Locations";
         public bool IsActivated { get; private set; }
 
-        public Task<bool> CanExecuteAsync(ICatalog activeCatalog, params ICatalogItem[] selectedCatalogItems) =>
-            Task.FromResult(activeCatalog.Id == "catalog" && selectedCatalogItems.Length == 1);
+        public Task<bool> IsEnabledAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems) =>
+            Task.FromResult(activeCatalog.Id == "catalog" && selectedCatalogItems.Count == 1);
 
-        public Task<bool> IsVisibleAsync(ICatalog activeCatalog, params ICatalogItem[] selectedCatalogItems) =>
-            Task.FromResult(activeCatalog.Id == "catalog" && selectedCatalogItems.Length > 0);
+        public Task<bool> IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems) =>
+            Task.FromResult(activeCatalog.Id == "catalog" && selectedCatalogItems.Count > 0);
 
-        public Task ExecuteAsync(ICatalog activeCatalog, ICatalogItem[] selectedCatalogItems,
+        public Task ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems,
             CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            IsActivated = activeCatalog.Id == "catalog" && selectedCatalogItems.Length == 1 && !IsActivated;
+            IsActivated = activeCatalog.Id == "catalog" && selectedCatalogItems.Count == 1 && !IsActivated;
             return Task.CompletedTask;
         }
     }
