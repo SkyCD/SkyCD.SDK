@@ -21,7 +21,6 @@ public sealed class PluginConfigurationPageTests
         IPluginConfigurationCapability capability = new SampleCapability();
         var configuration = capability.ConfigurationPages["general"];
         Assert.Equal("General", configuration.Title);
-        Assert.Equal(typeof(SampleSettings), configuration.SettingsType);
 
         using var first = await configuration.CreatePageAsync();
         using var second = await configuration.CreatePageAsync();
@@ -45,6 +44,18 @@ public sealed class PluginConfigurationPageTests
         using var reopened = Assert.IsType<SampleInstance>(await configuration.CreatePageAsync());
         Assert.Equal("edited", reopened.Settings.Value);
         Assert.False(reopened.IsChanged);
+    }
+
+    [Fact]
+    public async Task CapabilityCanExposePagesWithIndependentSettingsImplementations()
+    {
+        IPluginConfigurationCapability capability = new SampleCapability();
+        using var general = await capability.ConfigurationPages["general"].CreatePageAsync();
+        using var other = await capability.ConfigurationPages["other"].CreatePageAsync();
+
+        Assert.IsType<SampleInstance>(general);
+        Assert.IsType<IsolatedInstance>(other);
+        Assert.True((await other.ValidateAsync()).IsValid);
     }
 
     [Fact]
@@ -133,10 +144,14 @@ public sealed class PluginConfigurationPageTests
     private sealed class SampleCapability : IPluginConfigurationCapability
     {
         public IReadOnlyDictionary<string, IPluginConfigurationPage> ConfigurationPages { get; } =
-            new Dictionary<string, IPluginConfigurationPage> { ["general"] = new SampleConfiguration() };
+            new Dictionary<string, IPluginConfigurationPage>
+            {
+                ["general"] = new SampleConfiguration(),
+                ["other"] = new IsolatedConfiguration()
+            };
     }
 
-    private sealed class SampleConfiguration : IPluginConfigurationPage<SampleSettings>
+    private sealed class SampleConfiguration : IPluginConfigurationPage
     {
         public string Title => "General";
         public SampleSettings Persisted { get; } = new();
@@ -191,6 +206,14 @@ public sealed class PluginConfigurationPageTests
             Settings.Value = savedValue;
             return Task.CompletedTask;
         }
+    }
+
+    private sealed class IsolatedConfiguration : IPluginConfigurationPage
+    {
+        public string Title => "Other";
+        public Task<IPluginConfigurationPageInstance> CreatePageAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IPluginConfigurationPageInstance>(new IsolatedInstance());
+        public Task OpenAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     private sealed class IsolatedInstance : IPluginConfigurationPageInstance

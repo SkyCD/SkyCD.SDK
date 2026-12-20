@@ -168,10 +168,10 @@ registered folder and cancels them before unregistration. Plugin-wide background
 `IActivatablePluginCapability`, which was removed in SDK 3.0.0-alpha.101.
 
 Plugins expose `IPluginConfigurationPage` objects in `IPluginConfigurationCapability.ConfigurationPages`, keyed by
-local page IDs. Implement `IPluginConfigurationPage<TSettings>` in a plugin-defined class whose `CreatePageAsync`
-returns a new isolated `IPluginConfigurationPageInstance` using the owning plugin's settings collection. Each instance exposes `IsChanged`,
+local page IDs. Each plugin-defined `IPluginConfigurationPage` creates a new isolated
+`IPluginConfigurationPageInstance` for an Options session. A page chooses the settings models and storage it needs. Each instance exposes `IsChanged`,
 `ValidateAsync`, `CommitAsync` and `AbortAsync`. On Save, the host validates all changed pages before committing
-any of them. `CommitAsync` persists that page's validated changes using the plugin's database and resets the
+any of them. `CommitAsync` persists that page's validated changes and resets the
 changed state after a successful save. Disposal automatically calls `AbortAsync` if `IsChanged` is true, so a page's
 changes need to be committed to be retained. `AbortAsync` can revert uncommitted changes or release resources; its
 default implementation completes immediately for isolated instances. An instance that implements its own disposal

@@ -6,6 +6,6 @@ namespace SkyCD.SDK.Capabilities.Configuration;
 public interface IPluginConfigurationCapability : IPluginCapability
 {
     /// <summary>Gets the configuration pages keyed by their stable IDs within the owning plugin.</summary>
-    /// <remarks>All pages of a plugin use the same settings model.</remarks>
+    /// <remarks>Each page independently determines how it loads, validates and persists its configuration.</remarks>
     IReadOnlyDictionary<string, IPluginConfigurationPage> ConfigurationPages { get; }
 }

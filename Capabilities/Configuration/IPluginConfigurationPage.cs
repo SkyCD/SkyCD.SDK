@@ -1,7 +1,5 @@
-using System;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Capabilities.Configuration;
 
@@ -17,20 +15,9 @@ public interface IPluginConfigurationPage
     /// <summary>Gets the relative order among plugin pages.</summary>
     int Order => 0;
 
-    /// <summary>Gets the persisted settings model used by the page.</summary>
-    Type SettingsType { get; }
-
-    /// <summary>Creates an isolated page instance using the owning plugin's current settings.</summary>
+    /// <summary>Creates an isolated page instance for an Options session.</summary>
     Task<IPluginConfigurationPageInstance> CreatePageAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Opens the page in Options and completes when the dialog closes. An unavailable page or host UI completes without opening a dialog.</summary>
     Task OpenAsync(CancellationToken cancellationToken = default);
-}
-
-/// <summary>A configuration page with a strongly typed settings model.</summary>
-/// <typeparam name="TSettings">The persisted settings model of the owning plugin.</typeparam>
-public interface IPluginConfigurationPage<TSettings> : IPluginConfigurationPage
-    where TSettings : class, IModel, new()
-{
-    Type IPluginConfigurationPage.SettingsType => typeof(TSettings);
 }

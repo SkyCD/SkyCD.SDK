@@ -20,7 +20,7 @@ public interface IPluginConfigurationPageInstance : IDisposable
     /// <summary>Validates the instance without persisting settings or mutating running capabilities.</summary>
     Task<PluginConfigurationValidationResult> ValidateAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>Persists the validated changes to the owning plugin's database and clears the changed state after a successful save.</summary>
+    /// <summary>Persists the validated changes and clears the changed state after a successful save.</summary>
     Task CommitAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Reverts uncommitted changes and releases any resources reserved for them. Isolated instances can use the default implementation.</summary>
