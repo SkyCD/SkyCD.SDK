@@ -4,17 +4,14 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Models;
-using SkyCD.SDK.Repositories;
 
 namespace SkyCD.SDK.Collections;
 
-/// <summary>Queryable collection of catalog records addressable by identifier.</summary>
-/// <typeparam name="T">The catalog record type.</typeparam>
-public interface ICatalogQueryableCollection<T> : IQueryable<T>, ICollection<T>, IRepository<T>
+/// <summary>Queryable collection of records addressable by identifier.</summary>
+/// <typeparam name="T">The record type.</typeparam>
+public interface ICatalogQueryableCollection<T> : IQueryable<T>, ICollection<T>
     where T : class, IModel
 {
-    IQueryable<T> IRepository<T>.Query() => this;
-
     /// <summary>Gets the record with the supplied identifier.</summary>
     T? this[string id] { get => FindById(id); }
 

@@ -84,6 +84,7 @@ using System.Linq;
 using SkyCD.SDK.Capabilities;
 using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.SDK.Capabilities.Storage;
+using SkyCD.SDK.Collections;
 using SkyCD.SDK.Models;
 using SkyCD.SDK.Services;
 
@@ -101,26 +102,26 @@ public sealed class TrustedHost : IPluginRecord
 
 public sealed class TrustCapability(IPluginDatabaseService storage, ILogger logger) : IPluginCapability
 {
-    private readonly IPluginSettingsRepository<PluginSettings> settings = storage.OpenMainTable<PluginSettings>();
-    private readonly IPluginTableRepository<TrustedHost> trustedHosts = storage.OpenTable<TrustedHost>("trusted-hosts");
+    private readonly IPluginSettingsCollection<PluginSettings> settings = storage.OpenMainTable<PluginSettings>();
+    private readonly IPluginTableCollection<TrustedHost> trustedHosts = storage.OpenTable<TrustedHost>("trusted-hosts");
 
     public void Trust(string hostKey, string fingerprint)
     {
         logger.Log(PluginLogLevel.Debug, $"Storing a trusted host key for {hostKey}.");
-        trustedHosts.Upsert(new TrustedHost { Id = hostKey, Fingerprint = fingerprint });
+        trustedHosts[hostKey] = new TrustedHost { Id = hostKey, Fingerprint = fingerprint };
     }
 
     public bool IsTrusted(string hostKey) =>
-        trustedHosts.Query().Any(host => host.Id == hostKey);
+        trustedHosts.Any(host => host.Id == hostKey);
 }
 ```
 
 All plugins share the main settings table, but each plugin only reads and writes its own record through
 `OpenMainTable<TSettings>()`. Lists and advanced data use plugin-owned tables opened by name through
 `OpenTable<TRecord>(name)`; each table is isolated to the owning plugin, keeps records typed through
-`IPluginRecord`, and runs filters, ordering, paging, scalar projections, `Count`, `LongCount` and `Any` in the
+`IPluginRecord`, implements `ICatalogQueryableCollection<T>`, and runs filters, ordering, paging, scalar projections, `Count`, `LongCount` and `Any` in the
 storage host. Unsupported query expressions throw `NotSupportedException`. Use `CreateTemporaryTable<TRecord>` for
-short-lived data that is removed when the returned repository is disposed.
+short-lived data that is removed when the returned collection is disposed.
 
 Log levels match `--log-level`: 0 None, 1 Critical, 2 Error, 3 Warning, 4 Information, 5 Debug, 6 Trace. Read
 `MinimumLevel` for the host's threshold, guard expensive messages with `IsEnabled(PluginLogLevel.Debug)`, alias the
@@ -168,7 +169,7 @@ registered folder and cancels them before unregistration. Plugin-wide background
 
 Plugins expose `IPluginConfigurationPage` objects in `IPluginConfigurationCapability.ConfigurationPages`, keyed by
 local page IDs. Implement `IPluginConfigurationPage<TSettings>` to create an isolated typed
-`PluginConfigurationPage<TSettings>` draft using the owning plugin's settings repository. The host can access a draft
+`PluginConfigurationPage<TSettings>` draft using the owning plugin's settings collection. The host can access a draft
 through the non-generic `PluginConfigurationPage` and validates accepted settings before committing them.
 `IUserInterfaceService.AvailableConfigurationPages` exposes the same page contract with qualified IDs and host-bound
 navigation. A contributed page can delegate its `OpenAsync` to the corresponding host-bound page in this registry.
@@ -184,7 +185,7 @@ in declaration order and returns null for an unavailable service. AI providers e
 `IArtifactIntelligentService` and calls `AskAsync`.
 
 What a caller has to know: host methods take an optional `CancellationToken`, and most observable members return
-null rather than throwing (`FindByIdAsync`, `IPluginTableRepository.Get`); exceptions stay for failures such as
+null rather than throwing (`FindByIdAsync`, `IPluginTableCollection.FindById`); exceptions stay for failures such as
 `PluginIconResolutionException` and the typed `Ai*Exception` types. Ownership is explicit:
 `ICatalogFileSource.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `IFileReader.ReadAsync` populates
 the supplied `ICatalog`, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and
