@@ -8,10 +8,10 @@ namespace SkyCD.SDK.Capabilities.Catalog;
 /// </summary>
 public sealed class EntryDetailsTabContribution
 {
-    private readonly Func<EntryDetailsTab> createTab;
+    private readonly Func<ICatalogItemPropertiesTab> createTab;
 
-    /// <summary>Creates a contribution identified by <paramref name="key"/> and titled <paramref name="title"/>.</summary>
-    public EntryDetailsTabContribution(string key, string title, int order, Func<EntryDetailsTab> createTab)
+    /// <summary>Creates a contribution with a factory for a read-only or editable tab instance.</summary>
+    public EntryDetailsTabContribution(string key, string title, int order, Func<ICatalogItemPropertiesTab> createTab)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
@@ -32,59 +32,7 @@ public sealed class EntryDetailsTabContribution
     public int Order { get; }
 
     /// <summary>Creates the tab instance; the host owns the returned instance and disposes it.</summary>
-    public EntryDetailsTab CreateTab() => createTab();
-}
-
-/// <summary>
-/// One instantiated per-entry tab. <see cref="Content"/> is created once on first access and is an
-/// embeddable Avalonia control (never a Window); the host disposes the instance when the Properties
-/// dialog closes.
-/// </summary>
-public sealed class EntryDetailsTab : IDisposable
-{
-    private readonly Func<object> createContent;
-    private readonly Action? dispose;
-    private object? content;
-    private bool disposed;
-
-    /// <summary>Creates a tab whose content is produced by <paramref name="createContent"/> on first access.</summary>
-    public EntryDetailsTab(Func<object> createContent, Action? dispose = null)
-    {
-        ArgumentNullException.ThrowIfNull(createContent);
-        this.createContent = createContent;
-        this.dispose = dispose;
-    }
-
-    /// <summary>Gets the cached embeddable control rendered inside the tab.</summary>
-    public object Content
-    {
-        get
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            return content ??= createContent();
-        }
-    }
-
-    /// <summary>Releases the tab content without returning it to the host.</summary>
-    public void Dispose()
-    {
-        if (disposed)
-        {
-            return;
-        }
-
-        disposed = true;
-        var ownedContent = content;
-        content = null;
-        try
-        {
-            dispose?.Invoke();
-        }
-        finally
-        {
-            (ownedContent as IDisposable)?.Dispose();
-        }
-    }
+    public ICatalogItemPropertiesTab CreateTab() => createTab();
 }
 
 /// <summary>
