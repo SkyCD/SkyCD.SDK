@@ -16,6 +16,20 @@ namespace SkyCD.SDK.Tests;
 public sealed class LiveSourceContractTests
 {
     [Fact]
+    public void SourceIdentityIsStoredInProperties()
+    {
+        var record = new CatalogItem("plugin-defined-id", "File", CatalogItemKind.File)
+        {
+            ParentId = "folder",
+            Properties = new PropertiesCollection { [KnownPropertyKeys.LiveSourceRecordId] = "original" }
+        };
+
+        Assert.Equal("original", record.Properties.GetValue<string>(KnownPropertyKeys.LiveSourceRecordId));
+        Assert.Equal("plugin-defined-id", record.Id);
+        Assert.Equal("folder", record.ParentId);
+    }
+
+    [Fact]
     public async Task LiveSourceWithoutAFileImplementationDeclinesTheFile()
     {
         ILiveSource source = new TestLiveSource();
@@ -26,12 +40,12 @@ public sealed class LiveSourceContractTests
     }
 
     [Fact]
-    public async Task OptedInInternetFolderRefreshesUsingTheExistingToken()
+    public async Task OptedInInternetFolderRefreshesUsingTheRegisteredFolder()
     {
         var implementation = new TestLiveSource();
         ILiveSource source = implementation;
         var folder = new CatalogItem("folder", "Folder", CatalogItemKind.Folder);
-        Assert.Empty(source.CreateBackgroundTasks(folder, new TestToken()));
+        Assert.Empty(source.CreateBackgroundTasks(folder));
 
         folder = folder with
         {
@@ -40,14 +54,13 @@ public sealed class LiveSourceContractTests
                 [KnownPropertyKeys.LiveSourceConfiguration] = new TestConfiguration { IsEnabled = true }
             }
         };
-        var token = new TestToken();
-        var task = Assert.Single(source.CreateBackgroundTasks(folder, token));
+        var task = Assert.Single(source.CreateBackgroundTasks(folder));
         Assert.Equal(3600, task.RescheduleInterval);
 
         await task.RunAsync(CancellationToken.None);
-        Assert.Empty(implementation.RefreshTokens);
+        Assert.Empty(implementation.RefreshedFolders);
         await task.RunAsync(CancellationToken.None);
-        Assert.Same(token, Assert.Single(implementation.RefreshTokens));
+        Assert.Same(folder, Assert.Single(implementation.RefreshedFolders));
     }
 
     [Fact]
@@ -79,7 +92,7 @@ public sealed class LiveSourceContractTests
         Assert.Empty(source.CreateBackgroundTasks(folder with
         {
             Properties = new PropertiesCollection { [KnownPropertyKeys.LiveSourceConfiguration] = configuration }
-        }, new TestToken()));
+        }));
     }
 
     [Fact]
@@ -169,7 +182,6 @@ public sealed class LiveSourceContractTests
         public bool InitialScanComplete { get; init; }
     }
 
-    private sealed class TestToken : ICatalogMediaToken;
 
     private sealed class TestLiveSource(bool requiresEndpoint = false) : ILiveSource
     {
@@ -182,15 +194,15 @@ public sealed class LiveSourceContractTests
             CancellationToken cancellationToken = default) =>
             Task.FromResult<ILiveSourceConfigurationArea>(new SourceConfigurationArea(initialConfiguration, requiresEndpoint));
 
-        public List<ICatalogMediaToken> RefreshTokens { get; } = [];
+        public List<CatalogItem> RefreshedFolders { get; } = [];
 
-        public Task RegisterAsync(CatalogItem folder, ICatalogMediaToken token, CancellationToken cancellationToken)
+        public Task RegisterAsync(CatalogItem folder, CancellationToken cancellationToken)
         {
-            RefreshTokens.Add(token);
+            RefreshedFolders.Add(folder);
             return Task.CompletedTask;
         }
 
-        public Task UnregisterAsync(ICatalogMediaToken token, CancellationToken cancellationToken) =>
+        public Task UnregisterAsync(string folderId, CancellationToken cancellationToken) =>
             Task.CompletedTask;
     }
 }
