@@ -6,7 +6,7 @@ namespace SkyCD.SDK.Capabilities.Configuration;
 
 /// <summary>
 /// One dynamic setup-form draft whose accepted values are text field values. Use
-/// <see cref="PluginConfigurationPage{TSettings}"/> for typed plugin settings pages.
+/// <see cref="IPluginConfigurationPage{TSettings}"/> for typed plugin settings pages.
 /// </summary>
 public sealed class PluginFormPage(
     Func<object> createContent,

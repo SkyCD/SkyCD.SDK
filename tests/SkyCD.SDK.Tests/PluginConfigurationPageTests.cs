@@ -16,76 +16,54 @@ public sealed class PluginConfigurationPageTests
     }
 
     [Fact]
-    public async Task AcceptUsesTheDraftWithoutCreatingTheView()
-    {
-        using var tokenSource = new CancellationTokenSource();
-        var result = new PluginConfigurationResult<SampleSettings> { Success = true, Settings = new SampleSettings() };
-        using var page = new PluginConfigurationPage<SampleSettings>(
-            () => throw new InvalidOperationException("Acceptance must not create the view."),
-            token =>
-            {
-                Assert.Equal(tokenSource.Token, token);
-                return Task.FromResult(result);
-            });
-
-        Assert.Same(result, await page.AcceptAsync(tokenSource.Token));
-    }
-
-    [Fact]
-    public void ContentIsCreatedOnceAndDisposedOnce()
-    {
-        var creations = 0;
-        var releases = 0;
-        var content = new TrackingContent();
-        using var page = new PluginConfigurationPage<SampleSettings>(
-            () =>
-            {
-                creations++;
-                return content;
-            },
-            _ => throw new InvalidOperationException("Disposal must not accept the draft."),
-            () => releases++);
-
-        Assert.Same(content, page.Content);
-        Assert.Same(content, page.Content);
-        page.Dispose();
-        page.Dispose();
-
-        Assert.Equal(1, creations);
-        Assert.Equal(1, releases);
-        Assert.Equal(1, content.DisposalCount);
-        Assert.Throws<ObjectDisposedException>(() => page.Content);
-    }
-
-    [Fact]
-    public async Task CanceledAcceptanceSkipsTheCallback()
-    {
-        using var page = new PluginConfigurationPage<SampleSettings>(
-            () => new object(),
-            _ => throw new InvalidOperationException("Canceled acceptance must not call the plugin."));
-
-        await Assert.ThrowsAsync<OperationCanceledException>(() => page.AcceptAsync(new CancellationToken(true)));
-    }
-
-    [Fact]
-    public async Task ConfigurationPageFactoryPreservesTypedSettingsThroughTheNonGenericContract()
+    public async Task CapabilityCreatesPluginDefinedPagesThroughTheNonGenericContract()
     {
         IPluginConfigurationCapability capability = new SampleCapability();
-        var configuration = capability.ConfigurationPages["general"];
+        using var configuration = capability.ConfigurationPages["general"];
         Assert.Equal("General", configuration.Title);
         Assert.Equal(typeof(SampleSettings), configuration.SettingsType);
 
-        using var draft = await configuration.CreatePageAsync();
-        Assert.IsType<PluginConfigurationPage<SampleSettings>>(draft);
-        var result = await draft.AcceptAsync();
+        using var first = await configuration.CreatePageAsync();
+        using var second = await configuration.CreatePageAsync();
+        var firstDraft = Assert.IsType<SampleConfiguration>(first);
+        var secondDraft = Assert.IsType<SampleConfiguration>(second);
+        Assert.NotSame(firstDraft, secondDraft);
+        Assert.NotSame(configuration, firstDraft);
+        Assert.NotSame(firstDraft.Content, secondDraft.Content);
+
+        firstDraft.Settings.Value = "edited";
+        var result = await first.AcceptAsync();
         Assert.True(result.Success);
-        Assert.Equal("stored", Assert.IsType<SampleSettings>(result.SettingsModel).Value);
+        Assert.Equal("edited", Assert.IsType<SampleSettings>(result.SettingsModel).Value);
+        Assert.Equal("stored", secondDraft.Settings.Value);
+        Assert.Equal("stored", Assert.IsType<SampleConfiguration>(configuration).Settings.Value);
+    }
+
+    [Fact]
+    public async Task NonGenericInterfaceForwardsCancellationToTypedMethods()
+    {
+        using IPluginConfigurationPage page = new SampleConfiguration();
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => page.CreatePageAsync(cancellation.Token));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => page.AcceptAsync(cancellation.Token));
+    }
+
+    [Fact]
+    public async Task TypedPageExposesItsTypedDraftAndResult()
+    {
+        using IPluginConfigurationPage<SampleSettings> configuration = new SampleConfiguration();
+        using var page = await configuration.CreatePageAsync();
+        PluginConfigurationResult<SampleSettings> result = await page.AcceptAsync();
+
+        Assert.Equal("stored", result.Settings?.Value);
     }
 
     [Fact]
     public async Task ConfigurationPageExposesNavigationThroughTheSameContract()
     {
-        var sample = new SampleConfiguration();
+        using var sample = new SampleConfiguration();
         IPluginConfigurationPage page = sample;
         using var cancellation = new CancellationTokenSource();
 
@@ -102,19 +80,36 @@ public sealed class PluginConfigurationPageTests
 
     private sealed class SampleConfiguration : IPluginConfigurationPage<SampleSettings>
     {
+        private bool disposed;
+        private object? content;
         public string Title => "General";
+        public SampleSettings Settings { get; } = new() { Value = "stored" };
         public CancellationToken? OpenedWith { get; private set; }
 
-        public Task<PluginConfigurationPage<SampleSettings>> CreatePageAsync(CancellationToken cancellationToken = default)
+        public object Content
+        {
+            get
+            {
+                ObjectDisposedException.ThrowIf(disposed, this);
+                return content ??= new object();
+            }
+        }
+
+        public Task<IPluginConfigurationPage<SampleSettings>> CreatePageAsync(CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var settings = new SampleSettings { Value = "stored" };
-            return Task.FromResult(new PluginConfigurationPage<SampleSettings>(
-                () => new object(), _ => Task.FromResult(new PluginConfigurationResult<SampleSettings>
-                {
-                    Success = true,
-                    Settings = settings
-                })));
+            return Task.FromResult<IPluginConfigurationPage<SampleSettings>>(new SampleConfiguration());
+        }
+
+        public Task<PluginConfigurationResult<SampleSettings>> AcceptAsync(CancellationToken cancellationToken = default)
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult(new PluginConfigurationResult<SampleSettings>
+            {
+                Success = true,
+                Settings = new SampleSettings { Value = Settings.Value }
+            });
         }
 
         public Task OpenAsync(CancellationToken cancellationToken = default)
@@ -122,6 +117,12 @@ public sealed class PluginConfigurationPageTests
             cancellationToken.ThrowIfCancellationRequested();
             OpenedWith = cancellationToken;
             return Task.CompletedTask;
+        }
+
+        public void Dispose()
+        {
+            disposed = true;
+            content = null;
         }
     }
 
@@ -131,7 +132,7 @@ public sealed class PluginConfigurationPageTests
         var result = new PluginFormResult
         {
             Success = true,
-            Values = new System.Collections.Generic.Dictionary<string, string?> { ["endpoint"] = "https://example.test" }
+            Values = new Dictionary<string, string?> { ["endpoint"] = "https://example.test" }
         };
         using var page = new PluginFormPage(() => new object(), _ => Task.FromResult(result));
 
@@ -139,12 +140,5 @@ public sealed class PluginConfigurationPageTests
 
         Assert.True(accepted.Success);
         Assert.Equal("https://example.test", accepted.Values["endpoint"]);
-    }
-
-    private sealed class TrackingContent : IDisposable
-    {
-        public int DisposalCount { get; private set; }
-
-        public void Dispose() => DisposalCount++;
     }
 }

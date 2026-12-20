@@ -6,7 +6,10 @@ using SkyCD.SDK.Models;
 namespace SkyCD.SDK.Capabilities.Configuration;
 
 /// <summary>A configuration page contributed by a plugin and available through the host UI service.</summary>
-public interface IPluginConfigurationPage
+/// <remarks>The contributed instance creates a fresh draft for every Options session. The host accesses the draft's
+/// content on its UI thread and can accept it without requiring a view in headless mode. Creation and acceptance
+/// must neither persist settings nor mutate running capabilities. The host owns persistence and disposes each draft.</remarks>
+public interface IPluginConfigurationPage : IDisposable
 {
     /// <summary>Gets the page title shown in Options.</summary>
     string Title { get; }
@@ -21,7 +24,13 @@ public interface IPluginConfigurationPage
     Type SettingsType { get; }
 
     /// <summary>Creates an isolated draft using the owning plugin's current settings.</summary>
-    Task<PluginConfigurationPage> CreatePageAsync(CancellationToken cancellationToken = default);
+    Task<IPluginConfigurationPage> CreatePageAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the draft's cached, embeddable UI control. In the desktop host this is an Avalonia Control.</summary>
+    object Content { get; }
+
+    /// <summary>Validates and snapshots the draft without persisting it. May be called again after a failed Save.</summary>
+    Task<PluginConfigurationResult> AcceptAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Opens the page in Options and completes when the dialog closes. An unavailable page or host UI completes without opening a dialog.</summary>
     Task OpenAsync(CancellationToken cancellationToken = default);
@@ -35,8 +44,14 @@ public interface IPluginConfigurationPage<TSettings> : IPluginConfigurationPage
     Type IPluginConfigurationPage.SettingsType => typeof(TSettings);
 
     /// <summary>Creates an isolated draft using the current typed settings.</summary>
-    new Task<PluginConfigurationPage<TSettings>> CreatePageAsync(CancellationToken cancellationToken = default);
+    new Task<IPluginConfigurationPage<TSettings>> CreatePageAsync(CancellationToken cancellationToken = default);
 
-    async Task<PluginConfigurationPage> IPluginConfigurationPage.CreatePageAsync(CancellationToken cancellationToken) =>
+    async Task<IPluginConfigurationPage> IPluginConfigurationPage.CreatePageAsync(CancellationToken cancellationToken) =>
         await CreatePageAsync(cancellationToken).ConfigureAwait(false);
+
+    /// <summary>Validates and snapshots the typed draft without persisting it.</summary>
+    new Task<PluginConfigurationResult<TSettings>> AcceptAsync(CancellationToken cancellationToken = default);
+
+    async Task<PluginConfigurationResult> IPluginConfigurationPage.AcceptAsync(CancellationToken cancellationToken) =>
+        await AcceptAsync(cancellationToken).ConfigureAwait(false);
 }

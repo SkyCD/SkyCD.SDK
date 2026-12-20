@@ -168,9 +168,10 @@ registered folder and cancels them before unregistration. Plugin-wide background
 `IActivatablePluginCapability`, which was removed in SDK 3.0.0-alpha.101.
 
 Plugins expose `IPluginConfigurationPage` objects in `IPluginConfigurationCapability.ConfigurationPages`, keyed by
-local page IDs. Implement `IPluginConfigurationPage<TSettings>` to create an isolated typed
-`PluginConfigurationPage<TSettings>` draft using the owning plugin's settings collection. The host can access a draft
-through the non-generic `PluginConfigurationPage` and validates accepted settings before committing them.
+local page IDs. Implement `IPluginConfigurationPage<TSettings>` in a plugin-defined class whose `CreatePageAsync`
+returns a new isolated page instance using the owning plugin's settings collection. The instance owns its content,
+acceptance and disposal. The host accesses each draft through `IPluginConfigurationPage` and validates accepted
+settings before committing them.
 `IUserInterfaceService.AvailableConfigurationPages` exposes the same page contract with qualified IDs and host-bound
 navigation. A contributed page can delegate its `OpenAsync` to the corresponding host-bound page in this registry.
 
@@ -195,7 +196,7 @@ property when the value is null; unsupported query expressions throw `NotSupport
 `ITranslationService.Get` returns the key itself when untranslated. No type claims thread safety, and the shared
 `IHttpClient` spaces requests per origin and leaves request, response and body-read cancellation to the caller.
 
-UI values cross as `object` because the package references no UI framework: `PluginConfigurationPage<TSettings>.Content`
+UI values cross as `object` because the package references no UI framework: `IPluginConfigurationPage.Content`
 and `PluginFormPage.Content` are `object` values the host puts on screen on its UI thread and disposes with the page,
 and the `IPluginIconResolver`
 methods return an Avalonia `IImage` that their documentation comments name without the package depending on it.
