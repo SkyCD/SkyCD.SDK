@@ -1,9 +1,10 @@
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Capabilities.Menu;
 
-/// <summary>Describes a plugin-provided menu command, its availability, and execution.</summary>
+/// <summary>Describes a plugin-provided menu command, its availability, visibility, and execution.</summary>
 public interface IMenuItem
 {
     /// <summary>Gets the stable command identifier.</summary>
@@ -29,10 +30,20 @@ public interface IMenuItem
 
     /// <summary>
     /// Checks availability when the selection changes, when the menu opens, or before execution.
-    /// Implementations must be fast and free of side effects.
+    /// Implementations must be free of side effects.
     /// </summary>
-    bool CanExecute(MenuCommandAvailabilityContext context) => true;
+    Task<bool> CanExecuteAsync(ICatalog activeCatalog, params ICatalogItem[] selectedCatalogItems) =>
+        Task.FromResult(true);
+
+    /// <summary>Checks whether the menu item should be displayed for the current catalog and selection.</summary>
+    Task<bool> IsVisibleAsync(ICatalog activeCatalog, params ICatalogItem[] selectedCatalogItems) =>
+        Task.FromResult(true);
+
+    /// <summary>Executes this menu item when no catalog items are selected.</summary>
+    Task ExecuteAsync(ICatalog activeCatalog, CancellationToken cancellationToken = default) =>
+        ExecuteAsync(activeCatalog, [], cancellationToken);
 
     /// <summary>Executes this menu item with the current catalog and selection.</summary>
-    Task Execute(MenuCommandContext context, CancellationToken cancellationToken = default);
+    Task ExecuteAsync(ICatalog activeCatalog, ICatalogItem[] selectedCatalogItems,
+        CancellationToken cancellationToken = default);
 }

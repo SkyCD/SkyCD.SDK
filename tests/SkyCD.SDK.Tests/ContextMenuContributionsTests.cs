@@ -17,14 +17,17 @@ public sealed class ContextMenuContributionsTests
     }
 
     [Fact]
-    public void DirectItem_NeedsNoLocation()
+    public async Task DirectItem_NeedsNoLocation()
     {
         IMenuItem contribution = Assert.Single(new MenuOnlyPlugin().MenuContributions);
+        using var catalog = new TestCatalog();
 
         Assert.Equal("", contribution.Location);
         Assert.Equal(0, contribution.Order);
         Assert.Null(contribution.Description);
-        Assert.True(contribution.CanExecute(new MenuCommandAvailabilityContext([], false)));
+        Assert.True(await contribution.CanExecuteAsync(catalog));
+        Assert.True(await contribution.IsVisibleAsync(catalog));
+        await contribution.ExecuteAsync(catalog);
         Assert.False(contribution.RequiresLocalFile);
         Assert.False(contribution.RequiresWritableFormat);
     }
@@ -35,23 +38,23 @@ public sealed class ContextMenuContributionsTests
         IToggleableMenu contribution = new ToggleMenuItem();
         var selectedItem = new CatalogItem("item", "Item", CatalogItemKind.File);
         using var catalog = new TestCatalog();
-        var context = new MenuCommandContext { ActiveCatalog = catalog, Selection = [selectedItem] };
-
-        Assert.Same(catalog, context.ActiveCatalog);
+        ICatalogItem[] selection = [selectedItem];
 
         Assert.Equal("Locations", contribution.Location);
         Assert.Equal(5, contribution.Order);
         Assert.True(contribution.RequiresLocalFile);
         Assert.True(contribution.RequiresWritableFormat);
         Assert.Equal("Opens the selected entry in Locations", contribution.Description);
-        Assert.False(contribution.CanExecute(new MenuCommandAvailabilityContext([], false)));
-        Assert.True(contribution.CanExecute(new MenuCommandAvailabilityContext(context.Selection, true)));
+        Assert.False(await contribution.CanExecuteAsync(catalog));
+        Assert.True(await contribution.CanExecuteAsync(catalog, selection));
+        Assert.False(await contribution.IsVisibleAsync(catalog));
+        Assert.True(await contribution.IsVisibleAsync(catalog, selection));
         Assert.False(contribution.IsActivated);
 
-        await contribution.Execute(context);
+        await contribution.ExecuteAsync(catalog, selection);
 
         Assert.True(contribution.IsActivated);
-        await contribution.Execute(context);
+        await contribution.ExecuteAsync(catalog, selection);
         Assert.False(contribution.IsActivated);
     }
 
@@ -75,8 +78,12 @@ public sealed class ContextMenuContributionsTests
     {
         public string CommandId => "demo.open";
         public string Title => "Open";
-        public Task Execute(MenuCommandContext context, CancellationToken cancellationToken = default) =>
-            Task.CompletedTask;
+        public Task ExecuteAsync(ICatalog activeCatalog, ICatalogItem[] selectedCatalogItems,
+            CancellationToken cancellationToken = default)
+        {
+            Assert.Empty(selectedCatalogItems);
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class ToggleMenuItem : IToggleableMenu
@@ -90,12 +97,17 @@ public sealed class ContextMenuContributionsTests
         public string Description => "Opens the selected entry in Locations";
         public bool IsActivated { get; private set; }
 
-        public bool CanExecute(MenuCommandAvailabilityContext context) => context.Selection.Count == 1;
+        public Task<bool> CanExecuteAsync(ICatalog activeCatalog, params ICatalogItem[] selectedCatalogItems) =>
+            Task.FromResult(activeCatalog.Id == "catalog" && selectedCatalogItems.Length == 1);
 
-        public Task Execute(MenuCommandContext context, CancellationToken cancellationToken = default)
+        public Task<bool> IsVisibleAsync(ICatalog activeCatalog, params ICatalogItem[] selectedCatalogItems) =>
+            Task.FromResult(activeCatalog.Id == "catalog" && selectedCatalogItems.Length > 0);
+
+        public Task ExecuteAsync(ICatalog activeCatalog, ICatalogItem[] selectedCatalogItems,
+            CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            IsActivated = context.Selection.Count == 1 && !IsActivated;
+            IsActivated = activeCatalog.Id == "catalog" && selectedCatalogItems.Length == 1 && !IsActivated;
             return Task.CompletedTask;
         }
     }
