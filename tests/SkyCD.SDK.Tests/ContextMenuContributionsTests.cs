@@ -19,9 +19,8 @@ public sealed class ContextMenuContributionsTests
     [Fact]
     public async Task DirectItem_HasDefaultStateAndNoChildren()
     {
-        var registration = Assert.Single(new MenuOnlyPlugin().MenuContributions);
-        Assert.Equal("Tools", registration.Key);
-        IMenuItem contribution = Assert.Single(registration.Value);
+        IMenuItem contribution = Assert.Single(new MenuOnlyPlugin().MenuContributions);
+        Assert.IsNotAssignableFrom<IAttachesToExistingMenu>(contribution);
         using var catalog = new TestCatalog();
 
         Assert.Empty(contribution.Submenus);
@@ -82,6 +81,25 @@ public sealed class ContextMenuContributionsTests
         await parent.ExecuteAsync(catalog);
     }
 
+    [Fact]
+    public void AttachedMenu_IdentifiesExistingHostMenu()
+    {
+        IMenuItem item = new AttachedMenuItem();
+        var attachment = Assert.IsAssignableFrom<IAttachesToExistingMenu>(item);
+
+        Assert.Equal("Tools", attachment.Location);
+        Assert.Equal("Plugin actions", attachment.Title);
+        Assert.IsNotAssignableFrom<IAttachesToExistingMenu>(Assert.Single(attachment.Submenus));
+    }
+
+    private sealed class AttachedMenuItem : IAttachesToExistingMenu
+    {
+        public string CommandId => "demo.attached";
+        public string Title => "Plugin actions";
+        public string Location => "Tools";
+        public IReadOnlyCollection<IMenuItem> Submenus => [new DirectMenuItem()];
+    }
+
     private sealed class SubmenuItem(string commandId, string title, IReadOnlyCollection<IMenuItem> submenus) : IMenuItem
     {
         public string CommandId => commandId;
@@ -102,8 +120,7 @@ public sealed class ContextMenuContributionsTests
 
     private sealed class MenuOnlyPlugin : IMenuPluginCapability
     {
-        public IReadOnlyDictionary<string, IReadOnlyCollection<IMenuItem>> MenuContributions { get; } =
-            new Dictionary<string, IReadOnlyCollection<IMenuItem>> { ["Tools"] = [new DirectMenuItem()] };
+        public IReadOnlyCollection<IMenuItem> MenuContributions => [new DirectMenuItem()];
     }
 
     private sealed class DirectMenuItem : IMenuItem
