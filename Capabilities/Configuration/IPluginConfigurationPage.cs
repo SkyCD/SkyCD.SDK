@@ -20,8 +20,8 @@ public interface IPluginConfigurationPage
     /// <summary>Gets the persisted settings model used by the page.</summary>
     Type SettingsType { get; }
 
-    /// <summary>Creates an isolated draft using the owning plugin's current settings.</summary>
-    Task<IPluginConfigurationPageDraft> CreatePageAsync(CancellationToken cancellationToken = default);
+    /// <summary>Creates an isolated page instance using the owning plugin's current settings.</summary>
+    Task<IPluginConfigurationPageInstance> CreatePageAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Opens the page in Options and completes when the dialog closes. An unavailable page or host UI completes without opening a dialog.</summary>
     Task OpenAsync(CancellationToken cancellationToken = default);
