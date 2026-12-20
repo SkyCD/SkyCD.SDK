@@ -24,11 +24,11 @@ plugin to do, which is why both are built against the same one.
 Packages go to GitHub Packages at `https://nuget.pkg.github.com/SkyCD/index.json`, conventionally under the source
 name `skycd`; this repository ships no `NuGet.config` of its own. GitHub Packages needs a token with the
 `read:packages` scope even for public packages, so use a classic personal access token or a GitHub Actions token with
-package read access, and map the feed to `SkyCD.*` identifiers with `<packageSourceMapping>`.
+package read access, and map the feed to `SkyCD.*` identifiers with `<packageSourceMapping>`. Map `SkyCD.IO.FileSystem` and `GirCore.*` to NuGet.org.
 
 ```powershell
 dotnet nuget add source https://nuget.pkg.github.com/SkyCD/index.json --name skycd
-dotnet add package SkyCD.SDK --version 3.0.0-alpha.103
+dotnet add package SkyCD.SDK --version 3.0.0-alpha.114
 ```
 
 ### From source
@@ -241,7 +241,6 @@ gate. `tests/SkyCD.SDK.Tests` runs on xUnit: 72 `[Fact]` and `[Theory]` methods 
 - Releasing: bump `Version` on `main`, tag that commit with the matching name such as `v3.0.0-alpha.94`, and let the
   workflow verify the tag against `PackageVersion` before `publish` pushes to GitHub Packages with `--skip-duplicate`.
 
-The package adds no third-party code or
-assets, and the base class library is its only runtime dependency.
+The SDK uses the first-party SkyCD.IO.FileSystem package for bounded stream reads. Its public contracts use base class library types; the filesystem package also carries the GirCore dependencies used by its Linux file replacement functionality.
 
 Runtime providers and requirement declarations are available in the separate [SkyCD.Runtime.Environments](https://github.com/SkyCD/SkyCD.Runtime.Environments) package.
