@@ -52,9 +52,6 @@ public class MetadataGatheringInput : IDisposable
     /// <exception cref="MetadataInputStreamUnavailableException">The input supplies no file stream.</exception>
     protected virtual Stream OpenStream() => throw new MetadataInputStreamUnavailableException();
 
-    /// <summary>The explicit text query, such as a title or a catalog label, when supplied.</summary>
-    public string? Query { get; init; }
-
     /// <summary>The source path or URL, when available.</summary>
     public string? Path { get; init; }
 
