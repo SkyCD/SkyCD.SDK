@@ -7,7 +7,7 @@ namespace SkyCD.SDK.Collections;
 /// <typeparam name="TRecord">The plugin-defined record model.</typeparam>
 /// <remarks>Supported filters, ordering, paging, scalar projections and aggregate operations run in the store.
 /// Unsupported query expressions throw <see cref="NotSupportedException"/> when executed.</remarks>
-public interface IPluginTableCollection<TRecord> : ICatalogQueryableCollection<TRecord>
+public interface IPluginTableCollection<TRecord> : IQueryableCollection<TRecord>
     where TRecord : class, IPluginRecord
 {
     /// <summary>Gets the table name as seen by the owning plugin, without host namespacing.</summary>

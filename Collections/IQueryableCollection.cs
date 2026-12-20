@@ -9,9 +9,16 @@ namespace SkyCD.SDK.Collections;
 
 /// <summary>Queryable collection of records addressable by identifier.</summary>
 /// <typeparam name="T">The record type.</typeparam>
-public interface ICatalogQueryableCollection<T> : IQueryable<T>, ICollection<T>
+public interface IQueryableCollection<T> : IQueryable<T>, ICollection<T>
     where T : class, IModel
 {
+    /// <summary>Occurs after a record is added, updated or removed from the collection.</summary>
+    /// <remarks>The argument is the newly visible record for additions or updates, or the previous record for removals.
+    /// Bulk changes notify once per affected record after the operation succeeds. Every handle for the same underlying
+    /// collection receives changes within its authorized scope. Unsaved model edits, equivalent writes and unsuccessful
+    /// operations do not raise this event. Handlers run after the change succeeds and cannot roll back that change.</remarks>
+    event EventHandler<T>? Changed;
+
     /// <summary>Gets the record with the supplied identifier.</summary>
     T? this[string id] { get => FindById(id); }
 

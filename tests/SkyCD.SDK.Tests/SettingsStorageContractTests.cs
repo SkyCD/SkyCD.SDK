@@ -88,10 +88,10 @@ public sealed class SettingsStorageContractTests
         Assert.IsAssignableFrom<IModel>(new CatalogItem("entry", "Entry", CatalogItemKind.File));
         Assert.IsAssignableFrom<IModel>(new PluginSettings());
         Assert.IsAssignableFrom<IModel>(new TrustedHost());
-        Assert.IsAssignableFrom<ICatalogQueryableCollection<PluginSettings>>(capability.Settings);
-        Assert.IsAssignableFrom<ICatalogQueryableCollection<TrustedHost>>(capability.TrustedHosts);
-        Assert.True(typeof(ICatalogQueryableCollection<ICatalog>).IsAssignableFrom(typeof(ICatalogCollection)));
-        Assert.True(typeof(ICatalogQueryableCollection<CatalogItem>).IsAssignableFrom(typeof(ICatalogItemsCollection)));
+        Assert.IsAssignableFrom<IQueryableCollection<PluginSettings>>(capability.Settings);
+        Assert.IsAssignableFrom<IQueryableCollection<TrustedHost>>(capability.TrustedHosts);
+        Assert.True(typeof(IQueryableCollection<ICatalog>).IsAssignableFrom(typeof(ICatalogCollection)));
+        Assert.True(typeof(IQueryableCollection<CatalogItem>).IsAssignableFrom(typeof(ICatalogItemsCollection)));
         var queried = Assert.Single(capability.Settings.ToList());
         Assert.Equal("Default greeting", queried.Greeting);
     }
@@ -114,6 +114,25 @@ public sealed class SettingsStorageContractTests
         Assert.True(hosts.Remove(record));
         Assert.Null(hosts.FindById("example.com:22"));
         Assert.Empty(hosts);
+    }
+
+    [Fact]
+    public void PluginTableReportsChangedRecordsThroughCommonCollection()
+    {
+        var storage = new InMemorySettingsStorage();
+        IQueryableCollection<TrustedHost> hosts = storage.OpenTable<TrustedHost>("hosts");
+        var changes = new List<string>();
+        hosts.Changed += (_, record) => changes.Add(record.Fingerprint);
+        var first = new TrustedHost { Id = "host", Fingerprint = "one" };
+        var second = new TrustedHost { Id = "host", Fingerprint = "two" };
+
+        hosts.Add(first);
+        hosts.Add(second);
+        hosts.Add(second);
+        Assert.True(hosts.Remove(second));
+        Assert.False(hosts.Remove(second));
+
+        Assert.Equal(["one", "two", "two"], changes);
     }
 
     [Fact]
@@ -205,6 +224,7 @@ public sealed class SettingsStorageContractTests
         public IQueryProvider Provider => Query.Provider;
         public bool IsReadOnly => false;
         public string Name { get; } = name;
+        public event EventHandler<TRecord>? Changed;
 
         public TRecord? this[string id]
         {
@@ -218,10 +238,26 @@ public sealed class SettingsStorageContractTests
         }
 
         public TRecord? FindById(string id) => records.GetValueOrDefault(id);
-        public void Add(TRecord item) => records[item.Id] = item;
-        public void Clear() => records.Clear();
+        public void Add(TRecord item)
+        {
+            if (records.TryGetValue(item.Id, out var current) &&
+                JsonSerializer.Serialize(current) == JsonSerializer.Serialize(item)) return;
+            records[item.Id] = item;
+            Changed?.Invoke(this, item);
+        }
+        public void Clear()
+        {
+            var removed = records.Values.ToArray();
+            records.Clear();
+            foreach (var record in removed) Changed?.Invoke(this, record);
+        }
         public bool Contains(TRecord item) => records.ContainsKey(item.Id);
-        public bool Remove(TRecord item) => records.Remove(item.Id);
+        public bool Remove(TRecord item)
+        {
+            if (!records.Remove(item.Id, out var removed)) return false;
+            Changed?.Invoke(this, removed);
+            return true;
+        }
         public IEnumerator<TRecord> GetEnumerator() => Query.GetEnumerator();
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
         public void Dispose() => Clear();

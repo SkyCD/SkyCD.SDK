@@ -119,11 +119,12 @@ public sealed class TrustCapability(IPluginDatabaseService storage, ILogger logg
 All plugins share the main settings table, but each plugin only reads and writes its own record through
 `OpenMainTable<TSettings>()`. Lists and advanced data use plugin-owned tables opened by name through
 `OpenTable<TRecord>(name)`; each table is isolated to the owning plugin, keeps records typed through
-`IPluginRecord`, implements `ICatalogQueryableCollection<T>`, and runs filters, ordering, paging, scalar projections, `Count`, `LongCount` and `Any` in the
+`IPluginRecord`, implements `IQueryableCollection<T>`, and runs filters, ordering, paging, scalar projections, `Count`, `LongCount` and `Any` in the
 storage host. Unsupported query expressions throw `NotSupportedException`. Use `CreateTemporaryTable<TRecord>` for
 short-lived data that is removed when the returned collection is disposed.
 
-Plugins can react to committed settings changes via `IPluginSettingsCollection<TSettings>.Changed`.
+All `IQueryableCollection<T>` collections expose `Changed`, which reports affected records after successful backing-store changes.
+Plugins can react to committed settings changes via the inherited `IPluginSettingsCollection<TSettings>.Changed` event.
 Read the current settings with `Get()` when initializing the capability and subscribe to receive the new model after
 successful persistence, including changes from other pages. Uncommitted UI edits do not raise this event. UI models
 can implement `INotifyPropertyChanged` independently if their controls need live updates.
