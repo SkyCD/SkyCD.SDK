@@ -14,10 +14,11 @@ public interface IMenuItem
     /// <summary>Gets the localized menu title.</summary>
     string Title { get; }
 
-    /// <summary>Gets the host menu or context-menu submenu. An empty value places a context-menu item directly.</summary>
-    string Location => "";
+    /// <summary>Gets nested menu items displayed in a submenu under this item's localized title.</summary>
+    /// <remarks>Children are placed under their parent, and may expose their own nested items.</remarks>
+    IReadOnlyCollection<IMenuItem> Submenus => [];
 
-    /// <summary>Gets the display order within the location.</summary>
+    /// <summary>Gets the display order among sibling menu items.</summary>
     int Order => 0;
 
     /// <summary>Gets an optional localized status-bar description.</summary>
@@ -53,6 +54,7 @@ public interface IMenuItem
         ExecuteAsync(activeCatalog, [], cancellationToken);
 
     /// <summary>Executes this menu item with the current catalog and selection.</summary>
+    /// <remarks>Submenu-only items may use the default implementation.</remarks>
     Task ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default) => Task.CompletedTask;
 }

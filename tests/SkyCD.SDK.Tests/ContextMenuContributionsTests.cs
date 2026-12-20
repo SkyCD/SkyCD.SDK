@@ -17,12 +17,14 @@ public sealed class ContextMenuContributionsTests
     }
 
     [Fact]
-    public async Task DirectItem_NeedsNoLocation()
+    public async Task DirectItem_HasDefaultStateAndNoChildren()
     {
-        IMenuItem contribution = Assert.Single(new MenuOnlyPlugin().MenuContributions);
+        var registration = Assert.Single(new MenuOnlyPlugin().MenuContributions);
+        Assert.Equal("Tools", registration.Key);
+        IMenuItem contribution = Assert.Single(registration.Value);
         using var catalog = new TestCatalog();
 
-        Assert.Equal("", contribution.Location);
+        Assert.Empty(contribution.Submenus);
         Assert.Equal(0, contribution.Order);
         Assert.Null(contribution.Description);
         Assert.False(contribution.SeparatorBefore);
@@ -40,7 +42,6 @@ public sealed class ContextMenuContributionsTests
         using var catalog = new TestCatalog();
         IReadOnlyCollection<ICatalogItem> selection = new List<ICatalogItem> { selectedItem }.AsReadOnly();
 
-        Assert.Equal("Locations", contribution.Location);
         Assert.Equal(5, contribution.Order);
         Assert.True(contribution.SeparatorBefore);
         Assert.True(contribution.SeparatorAfter);
@@ -61,6 +62,33 @@ public sealed class ContextMenuContributionsTests
         Assert.False(contribution.IsActivated);
     }
 
+    [Fact]
+    public async Task MenuItems_ExposeExplicitNestedSubmenus()
+    {
+        var firstChild = new DirectMenuItem();
+        var nestedChild = new ToggleMenuItem();
+        IMenuItem secondChild = new SubmenuItem("demo.advanced", "Advanced", [nestedChild]);
+        IMenuItem parent = new SubmenuItem("demo.actions", "Actions", [firstChild, secondChild]);
+        using var catalog = new TestCatalog();
+
+        Assert.Equal("Actions", parent.Title);
+        Assert.Collection(parent.Submenus,
+            item => Assert.Same(firstChild, item),
+            item => Assert.Same(secondChild, item));
+        Assert.Equal("Advanced", secondChild.Title);
+        Assert.Same(nestedChild, Assert.Single(secondChild.Submenus));
+        Assert.True(await parent.IsEnabledAsync(catalog));
+        Assert.True(await parent.IsVisibleAsync(catalog));
+        await parent.ExecuteAsync(catalog);
+    }
+
+    private sealed class SubmenuItem(string commandId, string title, IReadOnlyCollection<IMenuItem> submenus) : IMenuItem
+    {
+        public string CommandId => commandId;
+        public string Title => title;
+        public IReadOnlyCollection<IMenuItem> Submenus => submenus;
+    }
+
     private sealed class TestCatalog : ICatalog
     {
         public string Id => "catalog";
@@ -74,7 +102,8 @@ public sealed class ContextMenuContributionsTests
 
     private sealed class MenuOnlyPlugin : IMenuPluginCapability
     {
-        public IReadOnlyCollection<IMenuItem> MenuContributions => [new DirectMenuItem()];
+        public IReadOnlyDictionary<string, IReadOnlyCollection<IMenuItem>> MenuContributions { get; } =
+            new Dictionary<string, IReadOnlyCollection<IMenuItem>> { ["Tools"] = [new DirectMenuItem()] };
     }
 
     private sealed class DirectMenuItem : IMenuItem
@@ -93,7 +122,6 @@ public sealed class ContextMenuContributionsTests
     {
         public string CommandId => "demo.locate";
         public string Title => "Open in Locations";
-        public string Location => "Locations";
         public int Order => 5;
         public bool SeparatorBefore => true;
         public bool SeparatorAfter => true;
