@@ -75,7 +75,7 @@ guides are in <https://github.com/SkyCD/SkyCD/tree/main/docs/plugins>.
 ### Services, storage and diagnostics
 
 Host services are constructor parameters, which keeps a capability testable with fakes: `ICatalogCollection` for catalogs,
-catalog records and live sources, `IPluginDatabaseService` for typed plugin settings and data collections, and
+catalog records and live sources, `IMimeTypeCollection` for MIME type mappings, `IPluginDatabaseService` for typed plugin settings and data collections, and
 `SkyCD.SDK.Capabilities.Logging.ILogger` for diagnostics. Application-scoped storage needs no open catalog, and
 migrating storage needs only the same plugin ID and table names.
 
