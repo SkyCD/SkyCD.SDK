@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Http;
-using SkyCD.SDK.Capabilities.Networking;
+using SkyCD.SDK.Services;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;
@@ -12,7 +12,7 @@ public sealed class PluginHttpClientTests
     [Fact]
     public async Task HeadUsesTheDispatcherAndReturnsStatusAndHeaders()
     {
-        IHttpClient client = new TestClient((request, interval, _) =>
+        IHttpClientService client = new TestClient((request, interval, _) =>
         {
             Assert.Equal(HttpMethod.Head, request.Method);
             Assert.Equal(Url, request.RequestUri);
@@ -42,7 +42,7 @@ public sealed class PluginHttpClientTests
             using var cancellation = new CancellationTokenSource();
             var token = cancellation.Token;
             var interval = TimeSpan.FromSeconds(2);
-            IHttpClient client = new TestClient(async (request, spacing, requestToken) =>
+            IHttpClientService client = new TestClient(async (request, spacing, requestToken) =>
             {
                 Assert.Equal(post ? HttpMethod.Post : HttpMethod.Put, request.Method);
                 Assert.Equal(Url, request.RequestUri);
@@ -75,7 +75,7 @@ public sealed class PluginHttpClientTests
     {
         byte[] expected = [0, 1, 255];
         var stream = new MemoryStream(expected);
-        IHttpClient client = new TestClient(async (request, _, token) =>
+        IHttpClientService client = new TestClient(async (request, _, token) =>
         {
             Assert.Equal(post ? HttpMethod.Post : HttpMethod.Put, request.Method);
             var content = Assert.IsType<StreamContent>(request.Content);
@@ -92,7 +92,7 @@ public sealed class PluginHttpClientTests
     }
 
     private sealed class TestClient(
-        Func<HttpRequestMessage, TimeSpan, CancellationToken, Task<HttpResponseMessage>> send) : IHttpClient
+        Func<HttpRequestMessage, TimeSpan, CancellationToken, Task<HttpResponseMessage>> send) : IHttpClientService
     {
         public Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken,
             TimeSpan minimumRequestInterval = default) => send(request, minimumRequestInterval, cancellationToken);
