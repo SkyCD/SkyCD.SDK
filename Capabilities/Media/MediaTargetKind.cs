@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace SkyCD.SDK.Capabilities.Media;
 
 /// <summary>
@@ -35,19 +32,3 @@ public enum MediaTargetKind
     /// </summary>
     SourceFolder
 }
-
-/// <summary>
-/// One media root handed to a capture. This contract carries the root location because OS identity APIs, disc
-/// readers and remote clients are addressed through it. Locations in this target must never be persisted or
-/// shown by a plugin.
-/// <paramref name="Location"/> is the address the root is opened through: a filesystem or device path, a UNC
-/// path or a URL; it is null for a <see cref="MediaTargetKind.SourceFolder"/>, which has no address.
-/// <paramref name="Name"/> is the catalog name of the root.
-/// <paramref name="Facts"/> holds the facts the host already knows about the root, using the same keys as the
-/// catalog entry properties (for example <c>VolumeLabel</c>, <c>DriveType</c> or <c>URL</c>), and may be empty.
-/// <paramref name="Settings"/> holds the persisted settings of the plugin being asked, resolved by the host
-/// per provider, because a capture may run outside any plugin configuration session.
-/// </summary>
-public sealed record MediaTarget(MediaTargetKind Kind, string? Location = null, string? Name = null,
-    IReadOnlyDictionary<string, string?>? Facts = null,
-    IReadOnlyDictionary<string, string?>? Settings = null);

@@ -27,7 +27,7 @@ public interface IMetadataGatherer : IPluginCapability
     /// Use the source information on <paramref name="input"/>. Perform I/O during gathering.
     /// </remarks>
     bool IsSupported(MetadataGatheringInput input) =>
-        input.FileName is null && input.MediaRoot is null && input.IndexSource is null;
+        input.FileName is null && input.MediaKind is null && input.IndexSource is null;
 
     /// <summary>Publishes metadata in the supplied properties for this item and for later gatherers.</summary>
     /// <remarks>

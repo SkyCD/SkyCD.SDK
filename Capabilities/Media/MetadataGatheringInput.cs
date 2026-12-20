@@ -119,8 +119,17 @@ public class MetadataGatheringInput : IDisposable
         return new FileRangeStream(source, 0, length);
     }
 
-    /// <summary>The original media root and its typed source facts.</summary>
-    public MediaTarget? MediaRoot { get; init; }
+    /// <summary>The kind of media root being gathered, or null for a non-root invocation.</summary>
+    public MediaTargetKind? MediaKind { get; init; }
+
+    /// <summary>The catalog name of the media root, when available.</summary>
+    public string? Name { get; init; }
+
+    /// <summary>Source facts already known to the host before gathering begins.</summary>
+    public IReadOnlyDictionary<string, string?>? Facts { get; init; }
+
+    /// <summary>The persisted configuration for the current gatherer, when supplied by the host.</summary>
+    public IReadOnlyDictionary<string, string?>? Settings { get; init; }
 
     /// <summary>The input being inspected for additional indexing work.</summary>
     public IndexWorkItemRequest? IndexSource { get; init; }
