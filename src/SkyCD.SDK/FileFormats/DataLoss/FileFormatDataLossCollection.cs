@@ -29,7 +29,7 @@ public sealed class FileFormatDataLossCollection : IReadOnlyCollection<KeyValueP
     /// <summary>Adds affected values or records to a standard category.</summary>
     /// <remarks>A zero count acknowledges that the category was assessed and no loss was found.
     /// Hosts should display only reasons with a positive count.</remarks>
-    /// <param name="category">The type of loss or compatibility warning.</param>
+    /// <param name="category">The type of loss.</param>
     /// <param name="count">The number of newly reported affected values or records.</param>
     public void Add(FileFormatDataLossCategories category, long count = 1)
     {
@@ -43,7 +43,7 @@ public sealed class FileFormatDataLossCollection : IReadOnlyCollection<KeyValueP
     }
 
     /// <summary>Adds affected values or records for a format-specific reason.</summary>
-    /// <param name="reason">A display-ready, localized reason shared by all affected values or records.</param>
+    /// <param name="reason">A display-ready, localized reason for data loss or a compatibility warning, shared by affected values or records.</param>
     /// <param name="count">The number of newly reported affected values or records.</param>
     /// <remarks>Reuse the same reason string for repeated losses. Reasons are compared using ordinal equality.</remarks>
     public void Add(string reason, long count = 1)

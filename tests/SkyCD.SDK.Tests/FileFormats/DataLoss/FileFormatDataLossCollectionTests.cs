@@ -51,15 +51,18 @@ public sealed class FileFormatDataLossCollectionTests
         const string recordLimit = "The format supports at most 10,000 entries";
         const string nameLength = "Record names are truncated";
         const string encoding = "Names cannot be represented in Windows-1252";
+        const string compatibility = "Older readers may not recognize these property names";
         var first = new FileFormatDataLossCollection
         {
             { recordLimit, 50L },
             nameLength,
             FileFormatDataLossCategories.EntryIds,
             "EntryIds",
-            { encoding, 7L }
+            { encoding, 7L },
+            compatibility
         };
         first.Add(recordLimit, 5);
+        first.Add(compatibility, 2);
         var second = new FileFormatDataLossCollection
         {
             { recordLimit, 20L },
@@ -69,12 +72,13 @@ public sealed class FileFormatDataLossCollectionTests
 
         first.AddRange(second);
 
-        Assert.Equal(5, first.Count);
+        Assert.Equal(6, first.Count);
         Assert.Equal(75L, first[recordLimit]);
         Assert.Equal(4L, first[nameLength]);
         Assert.Equal(3L, first[FileFormatDataLossCategories.EntryIds]);
         Assert.Equal(1L, first["EntryIds"]);
         Assert.Equal(7L, first[encoding]);
+        Assert.Equal(3L, first[compatibility]);
         Assert.Contains(first, item => item.Key is string reason && reason == recordLimit && item.Value == 75);
         Assert.Contains(first, item => item.Key is FileFormatDataLossCategories category &&
             category == FileFormatDataLossCategories.EntryIds && item.Value == 3);

@@ -156,7 +156,7 @@ Adding the same category repeatedly accumulates its 64-bit count. The collection
 enum category or distinct custom string reason. Use localized, display-ready custom reasons and reuse the same
 reason text for all affected values. Report each affected value or record once in its corresponding category.
 The shared enum covers catalog entries, core status definitions, catalog metadata, entry fields, malformed
-property values and compatibility warnings. Format-specific reasons such as unsupported text encoding,
+property values. Format-specific reasons such as compatibility warnings, unsupported text encoding,
 legacy path restrictions, entry limits and plugin-owned data are supplied by the responsible plugin as
 localized strings. For example, a legacy writer can call `Add("Names cannot be represented in Windows-1252", count)`
 using its own translation.
@@ -174,7 +174,8 @@ uses that result to replace a fallback.
 
 Save, Export and Split warnings should display each positive count with the localized enum category or the
 custom reason string. The enumerated key is either a `FileFormatDataLossCategories` value or a `string`.
-Use the general `CompatibilityWarnings` category for reader compatibility advisories that require confirmation.
+Reader compatibility advisories are reported as specific, localized custom reason strings so the user can
+understand the actual compatibility issue requiring confirmation.
 For legacy persisted catalog-scope summaries, read the old category/name/count records and map their counts to
 the shared enum or localized reason strings without retaining sample names.
 

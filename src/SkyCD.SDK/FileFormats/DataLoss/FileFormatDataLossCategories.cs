@@ -1,6 +1,6 @@
 namespace SkyCD.SDK.FileFormats.DataLoss;
 
-/// <summary>Shared, localizable categories of catalog data loss or compatibility warnings.</summary>
+/// <summary>Shared, localizable categories of catalog data loss.</summary>
 public enum FileFormatDataLossCategories
 {
     /// <summary>Catalog entries that cannot be represented.</summary>
@@ -40,8 +40,5 @@ public enum FileFormatDataLossCategories
     MalformedEntryProperties,
 
     /// <summary>Catalog-level property values that cannot be serialized because their typed data is malformed.</summary>
-    MalformedCatalogProperties,
-
-    /// <summary>Data that can be saved but may be incompatible with other readers.</summary>
-    CompatibilityWarnings
+    MalformedCatalogProperties
 }
