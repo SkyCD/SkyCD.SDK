@@ -4,7 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using SkyCD.SDK.UI.Catalog.Columns;
 using SkyCD.SDK.UI.Catalog.Columns.Exceptions;
-using SkyCD.SDK.Catalog.Items;
+using SkyCD.SDK.Database.Catalog.Items;
 using Xunit;
 
 namespace SkyCD.SDK.Tests.UI.Catalog.Columns;

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Plugins;
-using SkyCD.SDK.Storage.PluginData;
+using SkyCD.SDK.Database.PluginData;
 using SkyCD.SDK.UI.Configuration;
 
 namespace SkyCD.SDK.Localization.AutomaticTranslation;

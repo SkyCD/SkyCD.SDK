@@ -1,4 +1,4 @@
-using SkyCD.SDK.Catalog;
+using SkyCD.SDK.Database.Catalog;
 using SkyCD.SDK.FileFormats;
 using Xunit;
 

@@ -1,6 +1,6 @@
-using SkyCD.SDK.Catalog;
-using SkyCD.SDK.Catalog.Items;
-using SkyCD.SDK.Catalog.Properties;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
+using SkyCD.SDK.Database.Catalog.Properties;
 using SkyCD.SDK.UI.Menu;
 using SkyCD.SDK.UI.Toolbars;
 using Xunit;

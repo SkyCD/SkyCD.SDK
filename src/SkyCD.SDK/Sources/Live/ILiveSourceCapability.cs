@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Catalog.Items;
+using SkyCD.SDK.Database.Catalog.Items;
 using SkyCD.SDK.Plugins;
 using SkyCD.SDK.Sources;
 using SkyCD.SDK.Sources.Exceptions;

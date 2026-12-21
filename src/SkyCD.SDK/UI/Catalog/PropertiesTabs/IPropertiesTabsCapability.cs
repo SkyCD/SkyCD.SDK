@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using SkyCD.SDK.Catalog.Items;
+using SkyCD.SDK.Database.Catalog.Items;
 using SkyCD.SDK.Plugins;
 
 namespace SkyCD.SDK.UI.Catalog.PropertiesTabs;

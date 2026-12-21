@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using SkyCD.SDK.UI.Catalog.Columns.Exceptions;
-using SkyCD.SDK.Catalog.Items;
+using SkyCD.SDK.Database.Catalog.Items;
 
 namespace SkyCD.SDK.UI.Catalog.Columns;
 

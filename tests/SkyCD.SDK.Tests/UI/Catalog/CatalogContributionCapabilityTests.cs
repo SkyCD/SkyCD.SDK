@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using SkyCD.SDK.UI.Catalog.Columns;
 using SkyCD.SDK.UI.Catalog.Decorations;
 using SkyCD.SDK.UI.Catalog.PropertiesTabs;
-using SkyCD.SDK.Catalog.Items;
+using SkyCD.SDK.Database.Catalog.Items;
 using SkyCD.SDK.Plugins;
 using SkyCD.SDK.UI.Toolbars;
 using Xunit;

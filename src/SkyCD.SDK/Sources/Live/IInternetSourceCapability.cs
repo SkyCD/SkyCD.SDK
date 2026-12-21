@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Catalog.Items;
+using SkyCD.SDK.Database.Catalog.Items;
 using SkyCD.SDK.Plugins;
-using SkyCD.SDK.Catalog.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using SkyCD.SDK.Sources.Live.Configuration;
 
 namespace SkyCD.SDK.Sources.Live;

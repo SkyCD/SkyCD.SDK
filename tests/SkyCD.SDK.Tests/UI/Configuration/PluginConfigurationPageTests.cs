@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Storage.Collections;
+using SkyCD.SDK.Database.Collections;
 using SkyCD.SDK.UI.Configuration;
 using Xunit;
 

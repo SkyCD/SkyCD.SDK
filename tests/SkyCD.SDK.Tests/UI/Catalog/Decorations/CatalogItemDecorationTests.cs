@@ -1,5 +1,5 @@
 using SkyCD.SDK.UI.Catalog.Decorations;
-using SkyCD.SDK.Catalog.Items;
+using SkyCD.SDK.Database.Catalog.Items;
 using Xunit;
 
 namespace SkyCD.SDK.Tests.UI.Catalog.Decorations;

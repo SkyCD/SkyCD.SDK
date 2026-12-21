@@ -1,4 +1,4 @@
-using SkyCD.SDK.Catalog.Items;
+using SkyCD.SDK.Database.Catalog.Items;
 
 namespace SkyCD.SDK.UI.Catalog.Decorations;
 

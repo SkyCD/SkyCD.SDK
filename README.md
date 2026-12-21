@@ -90,9 +90,8 @@ migrating storage needs only the same plugin ID and table names.
 using System.Linq;
 using SkyCD.SDK.Plugins;
 using Microsoft.Extensions.Logging;
-using SkyCD.SDK.Storage;
-using SkyCD.SDK.Storage.Collections;
-using SkyCD.SDK.Storage.PluginData;
+using SkyCD.SDK.Database.Collections;
+using SkyCD.SDK.Database.PluginData;
 
 public sealed class PluginSettings : IModel<string>
 {
@@ -151,9 +150,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Catalog;
-using SkyCD.SDK.Catalog.Items;
-using SkyCD.SDK.Catalog.Queries;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
+using SkyCD.SDK.Database.Catalog.Queries;
 
 public static class Reports
 {

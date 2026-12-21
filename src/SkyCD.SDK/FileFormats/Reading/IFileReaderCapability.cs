@@ -1,6 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Catalog;
+using SkyCD.SDK.Database.Catalog;
 using SkyCD.SDK.FileFormats;
 using SkyCD.SDK.Plugins;
 

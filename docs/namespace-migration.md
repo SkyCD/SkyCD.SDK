@@ -9,11 +9,14 @@ before recompiling the host and plugins against this preview. The package ID and
 
 ## Namespace layout
 
-`Catalog` and `ActionLog` are peer domains. The catalog contracts model the open catalog and its entries,
-while the action log models committed changes across collections. `Storage` contains shared collection and
-plugin data storage abstractions used by those domains. `Catalog.Processing` groups the indexing, metadata,
-and content-filtering contracts used when catalog entries are added or updated. `Catalog.Properties` groups
-property bags, known property keys, typed property model registration and property protection.
+`Database` groups the persisted domains and their storage contracts. `Database.Catalog` models open catalogs and
+their entries, `Database.ActionLog` models committed changes across collections, and `Database.Collections`
+provides reusable database collection and model contracts. `Database.PluginData` provides plugin-owned settings
+and data storage.
+`FileSystem.Temporary` handles temporary file and directory leases for operations that need physical paths.
+`Database.Catalog.Processing` groups indexing, metadata, and content filtering used when catalog entries are
+added or updated. `Database.Catalog.Properties` groups property bags, known keys, model registration and
+property protection.
 
 The namespaces below are relative to `SkyCD.SDK`. Where an old namespace spans multiple areas, the table lists the
 replacement types belonging to each destination.
@@ -22,7 +25,7 @@ replacement types belonging to each destination.
 | --- | --- | --- |
 | `Attributes` | `Attributes` | All types in this namespace |
 | `Capabilities` | `Plugins` | `IPluginCapability` |
-| `Capabilities` | `Catalog.Properties.Security` | `IHasSecretProperties` |
+| `Capabilities` | `Database.Catalog.Properties.Security` | `IHasSecretProperties` |
 | `Capabilities.ArtificialIntelligence` | `ArtificialIntelligence` | `IArtifactIntelligentServicesProviderCapability`, `IArtificialIntelligenceService` |
 | `Capabilities.ArtificialIntelligence` | `ArtificialIntelligence.Models` | `AIReasoningLevel`, `AIResponse`, `AttachedFile` |
 | `Capabilities.ArtificialIntelligence.Exceptions` | `ArtificialIntelligence.Exceptions` | `AiGenerationException`, `AiTargetUnavailableException` |
@@ -30,22 +33,22 @@ replacement types belonging to each destination.
 | `Capabilities.Catalog` | `UI.Catalog.Columns` | `CatalogComparisonMethod`, `IDetailsColumn`, `IDetailsColumnsCapability` |
 | `Capabilities.Catalog` | `UI.Catalog.Decorations` | `ICatalogItemDecoration`, `ICatalogItemDecorationsCapability` |
 | `Capabilities.Catalog` | `UI.Catalog.PropertiesTabs` | `EntryDetailsTabRequestEventArgs`, `ICatalogItemPropertiesTab`, `ICatalogItemPropertiesTabInstance`, `IPropertiesTabsCapability` |
-| `Capabilities.Catalog` | `Catalog.Properties` | `ICatalogPropertyModelProviderCapability` |
+| `Capabilities.Catalog` | `Database.Catalog.Properties` | `ICatalogPropertyModelProviderCapability` |
 | `Capabilities.Catalog.Exceptions` | `UI.Catalog.Columns.Exceptions` | All types in this namespace |
 | `Capabilities.Cli` | `Console` | All types in this namespace |
 | `Capabilities.Cli.Exceptions` | `Console.Exceptions` | All types in this namespace |
 | `Capabilities.Configuration` | `UI.Configuration` | All types in this namespace |
-| `Capabilities.ContentFiltering` | `Catalog.Processing.ContentFiltering` | All types in this namespace |
+| `Capabilities.ContentFiltering` | `Database.Catalog.Processing.ContentFiltering` | All types in this namespace |
 | `Capabilities.FileFormats` | `FileFormats` | `FileFormatDescriptor` |
 | `Capabilities.FileFormats` | `FileFormats.DataLoss` | `FileFormatDataLossCollection`, `FileFormatDataLossCategories` (see data-loss migration below) |
 | `Capabilities.FileFormats` | `FileFormats.Detection` | `IContentAwareFileFormatCapability`, `IFolderAwareFileFormatCapability` |
 | `Capabilities.FileFormats` | `FileFormats.Reading` | `IFileReaderCapability` |
-| `Capabilities.FileFormats` | `Catalog.Properties.Security` | `IEncryptedPropertyService` |
+| `Capabilities.FileFormats` | `Database.Catalog.Properties.Security` | `IEncryptedPropertyService` |
 | `Capabilities.FileFormats` | `FileFormats.Writing` | `IFileExporterCapability`, `IFileWriterCapability` |
-| `Capabilities.Indexing` | `Catalog.Processing.Indexing` | All types in this namespace |
-| `Capabilities.Media` | `Catalog.Processing.Metadata.Gathering` | `IMetadataGathererCapability`, `MediaProgress`, `MetadataGatheringInput`, `MetadataGatheringResult` |
-| `Capabilities.Media` | `Catalog.Processing.Metadata.Suggestions` | `IMetadataSuggestionsCapability`, `MetadataSuggestion` |
-| `Capabilities.Media.Exceptions` | `Catalog.Processing.Metadata.Gathering.Exceptions` | All types in this namespace |
+| `Capabilities.Indexing` | `Database.Catalog.Processing.Indexing` | All types in this namespace |
+| `Capabilities.Media` | `Database.Catalog.Processing.Metadata.Gathering` | `IMetadataGathererCapability`, `MediaProgress`, `MetadataGatheringInput`, `MetadataGatheringResult` |
+| `Capabilities.Media` | `Database.Catalog.Processing.Metadata.Suggestions` | `IMetadataSuggestionsCapability`, `MetadataSuggestion` |
+| `Capabilities.Media.Exceptions` | `Database.Catalog.Processing.Metadata.Gathering.Exceptions` | All types in this namespace |
 | `Capabilities.Menu` | `UI.Menu` | `IMenuPluginCapability`, `IMenuItem`, `IPositionedMenuItem`, `IToggleableMenuItem` |
 | `Capabilities.Modal` | `UI.Modal` | All types in this namespace |
 | `Capabilities.Provisioning` | `Plugins` | All types in this namespace |
@@ -56,29 +59,29 @@ replacement types belonging to each destination.
 | `Capabilities.Toolbars` | `UI.Toolbars` | All types in this namespace |
 | `Capabilities.Ui` | `UI.Dialogs` | `QuestionButtons`, `QuestionResult` |
 | `Capabilities.Ui` | `UI.StatusBar` | `IStatusBarContributionCapability`, `StatusBarIcon` |
-| `Collections` | `Catalog` | `ICatalogCollection` |
-| `Collections` | `Catalog.Items` | `ICatalogItemsCollection` |
-| `Collections` | `ActionLog` | `IActionLogCollection` |
-| `Collections` | `Catalog.Processing.Metadata.MimeTypes` | `IMimeTypeCollection` |
-| `Collections` | `Storage.Collections` | `IQueryableCollection` |
-| `Collections` | `Storage.PluginData` | `IPluginCollection`, `IPluginSettingsCollection`, `IPluginTemporaryCollection` |
-| `Extensions` | `Catalog.Queries` | All types in this namespace |
-| `Extensions.Exceptions` | `Catalog.Queries.Exceptions` | All types in this namespace |
+| `Collections` | `Database.Catalog` | `ICatalogCollection` |
+| `Collections` | `Database.Catalog.Items` | `ICatalogItemsCollection` |
+| `Collections` | `Database.ActionLog` | `IActionLogCollection` |
+| `Collections` | `Database.Catalog.Processing.Metadata.MimeTypes` | `IMimeTypeCollection` |
+| `Collections` | `Database.Collections` | `IQueryableCollection` |
+| `Collections` | `Database.PluginData` | `IPluginCollection`, `IPluginSettingsCollection`, `IPluginTemporaryCollection` |
+| `Extensions` | `Database.Catalog.Queries` | All types in this namespace |
+| `Extensions.Exceptions` | `Database.Catalog.Queries.Exceptions` | All types in this namespace |
 | `Localization` | `Localization` | All types in this namespace |
-| `Models` | `Catalog` | `ICatalog`, `ICatalogObject` |
-| `Models` | `Catalog.Items` | `CatalogItem`, `CatalogItemContentsState`, `CatalogItemKind` |
-| `Models` | `ActionLog` | `ActionLogOperation`, `IActionLogItem` |
-| `Models` | `Catalog.Processing.Metadata.MimeTypes` | `MimeTypeMapping` |
-| `Models` | `Storage.Collections` | `IModel` |
+| `Models` | `Database.Catalog` | `ICatalog`, `ICatalogObject` |
+| `Models` | `Database.Catalog.Items` | `CatalogItem`, `CatalogItemContentsState`, `CatalogItemKind` |
+| `Models` | `Database.ActionLog` | `ActionLogOperation`, `IActionLogItem` |
+| `Models` | `Database.Catalog.Processing.Metadata.MimeTypes` | `MimeTypeMapping` |
+| `Models` | `Database.Collections` | `IModel` |
 | `Plugins` | `Plugins` | All types in this namespace |
-| `Properties` | `Catalog.Properties` | All types in this namespace |
+| `Properties` | `Database.Catalog.Properties` | All types in this namespace |
 | `Services` | `ArtificialIntelligence` | `IArtifactIntelligentService` |
 | `Services` | `Console` | `IConsoleCommandService` |
 | `Services` | `FileFormats` | `IFileFormatService` |
 | `Services` | `Localization` | `ITranslationService` |
 | `Services` | `Networking` | `IHttpClientService`, `INetworkAvailability` |
-| `Services` | `Storage` | `IPluginDatabaseService` |
-| `Services` | `Storage.Temporary` | `IPluginTemporaryDirectoryLease`, `IPluginTemporaryFileLease`, `IPluginTemporaryFileService` |
+| `Services` | `Database.PluginData` | `IPluginDatabaseService` |
+| `Services` | `FileSystem.Temporary` | `IPluginTemporaryDirectoryLease`, `IPluginTemporaryFileLease`, `IPluginTemporaryFileService` |
 | `Services` | `UI` | `IPluginIconResolver`, `IUserInterfaceService` |
 | `Services` | `UI.StatusBar` | `IStatusBarProgress` |
 | `Services.Exceptions` | `UI.Exceptions` | All types in this namespace |
@@ -164,7 +167,7 @@ The former numeric navigation method only reported a status message.
 
 ## Index work items
 
-`IndexWorkItem.Properties` now uses the shared `SkyCD.SDK.Catalog.Properties.PropertiesCollection` type.
+`IndexWorkItem.Properties` now uses the shared `SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection` type.
 Initialize each contributed item with a property collection or populate its default empty collection.
 Use the property bag's typed `GetValue<T>` method when reading values.
 

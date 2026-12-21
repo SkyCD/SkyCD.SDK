@@ -1,0 +1,49 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using SkyCD.SDK.Database.Collections;
+
+namespace SkyCD.SDK.Database.Catalog;
+
+/// <summary>Queryable collection of catalogs available to a plugin.</summary>
+public interface ICatalogCollection : IQueryableCollection<ICatalog, string>
+{
+    /// <summary>Gets the application's current catalog.</summary>
+    ICatalog Active { get; }
+
+    /// <summary>Gets or opens the catalog with the supplied identifier.</summary>
+    new ICatalog this[string catalogId]
+    {
+        get => FindById(catalogId) ?? throw new InvalidOperationException("The catalog is unavailable.");
+    }
+
+    bool ICollection<ICatalog>.IsReadOnly => true;
+
+    bool ICollection<ICatalog>.Contains(ICatalog item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return this.Any(catalog => string.Equals(catalog.Id, item.Id, StringComparison.Ordinal));
+    }
+
+    void ICollection<ICatalog>.Add(ICatalog item) =>
+        throw new NotSupportedException("The catalog collection is read-only.");
+
+    void ICollection<ICatalog>.Clear() =>
+        throw new NotSupportedException("The catalog collection is read-only.");
+
+    bool ICollection<ICatalog>.Remove(ICatalog item) =>
+        throw new NotSupportedException("The catalog collection is read-only.");
+
+    /// <summary>Creates a temporary catalog whose working storage is deleted on disposal.</summary>
+    ICatalog CreateTemporary();
+
+    /// <summary>Selects the entry with this ID in its parent folder in the Contents view.</summary>
+    /// <returns>True when the entry was selected. Hosts without a Contents view return false.</returns>
+    Task<bool> SelectItemAsync(string id, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(false);
+    }
+}
