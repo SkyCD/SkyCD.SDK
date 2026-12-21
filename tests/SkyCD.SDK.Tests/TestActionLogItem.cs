@@ -1,5 +1,5 @@
 using System;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Diagnostics;
 
 namespace SkyCD.SDK.Tests;
 

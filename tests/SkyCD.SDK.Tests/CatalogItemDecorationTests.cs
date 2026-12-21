@@ -1,5 +1,5 @@
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Catalog;
+using SkyCD.SDK.Catalog.Contributions;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;

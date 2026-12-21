@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Http;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Networking;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using SkyCD.SDK.Capabilities;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Toolbars;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Catalog;
+using SkyCD.SDK.Catalog.Contributions;
+using SkyCD.SDK.Plugins;
+using SkyCD.SDK.UI.Toolbars;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;
@@ -17,30 +17,30 @@ public sealed class CatalogContributionCapabilityTests
         IPluginCapability toolbars = new ToolbarProvider();
         IPluginCapability tabs = new TabsProvider();
 
-        Assert.IsAssignableFrom<IProvidesCatalogItemDecorations>(decorations);
-        Assert.IsNotAssignableFrom<IProvidesDetailsColumns>(decorations);
-        Assert.IsAssignableFrom<IProvidesDetailsColumns>(columns);
-        Assert.IsNotAssignableFrom<IProvidesCatalogItemDecorations>(columns);
-        Assert.IsAssignableFrom<IProvidesToolbar>(toolbars);
-        Assert.IsAssignableFrom<IProvidesPropertiesTabs>(tabs);
+        Assert.IsAssignableFrom<ICatalogItemDecorationsCapability>(decorations);
+        Assert.IsNotAssignableFrom<IDetailsColumnsCapability>(decorations);
+        Assert.IsAssignableFrom<IDetailsColumnsCapability>(columns);
+        Assert.IsNotAssignableFrom<ICatalogItemDecorationsCapability>(columns);
+        Assert.IsAssignableFrom<IToolbarCapability>(toolbars);
+        Assert.IsAssignableFrom<IPropertiesTabsCapability>(tabs);
     }
 
-    private sealed class DecorationProvider : IProvidesCatalogItemDecorations
+    private sealed class DecorationProvider : ICatalogItemDecorationsCapability
     {
         public IReadOnlyCollection<ICatalogItemDecoration> CatalogItemDecorations => [];
     }
 
-    private sealed class ColumnProvider : IProvidesDetailsColumns
+    private sealed class ColumnProvider : IDetailsColumnsCapability
     {
         public IReadOnlyList<IDetailsColumn> DetailsColumns => [];
     }
 
-    private sealed class ToolbarProvider : IProvidesToolbar
+    private sealed class ToolbarProvider : IToolbarCapability
     {
         public IReadOnlyList<IToolbar> Toolbars => [];
     }
 
-    private sealed class TabsProvider : IProvidesPropertiesTabs
+    private sealed class TabsProvider : IPropertiesTabsCapability
     {
         public IReadOnlyList<ICatalogItemPropertiesTab> GetEntryDetailsTabs(CatalogItem entry) => [];
     }

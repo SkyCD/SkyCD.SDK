@@ -1,6 +1,6 @@
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Metadata;
+using SkyCD.SDK.Metadata.Exceptions;
 using Xunit;
-using SkyCD.SDK.Capabilities.Media.Exceptions;
 
 namespace SkyCD.SDK.Tests;
 
@@ -9,7 +9,7 @@ public sealed class MetadataGatheringInputTests
     [Fact]
     public void DefaultGathererAcceptsLookupInputAndDeclinesLocalSourceAddresses()
     {
-        IMetadataGatherer gatherer = new DefaultGatherer();
+        IMetadataGathererCapability gatherer = new DefaultGatherer();
         using var text = new MetadataGatheringInput();
         using var url = new MetadataGatheringInput { Path = "https://example.com/item" };
         using var root = new MetadataGatheringInput { Path = Path.GetFullPath("media") };
@@ -19,7 +19,7 @@ public sealed class MetadataGatheringInputTests
         Assert.False(gatherer.IsSupported(root));
     }
 
-    private sealed class DefaultGatherer : IMetadataGatherer
+    private sealed class DefaultGatherer : IMetadataGathererCapability
     {
         public string SourceId => "test";
         public string DisplayName => "Test";

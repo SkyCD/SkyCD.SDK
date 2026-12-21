@@ -1,10 +1,7 @@
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.FileFormats;
-using SkyCD.SDK.Collections;
+using SkyCD.SDK.Catalog;
+using SkyCD.SDK.FileFormats;
 using SkyCD.SDK.Properties;
-using SkyCD.SDK.Services;
 using Xunit;
-using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Tests;
 
@@ -14,7 +11,7 @@ public sealed class CatalogRepositoryWriterTests
     public async Task DefaultAssessmentDoesNotReadTheCatalog()
     {
         var catalog = new Catalog();
-        IFileWriter writer = new TestWriter();
+        IFileWriterCapability writer = new TestWriter();
         Assert.Empty(await writer.AssessDataLossAsync("catalog.test", catalog));
         Assert.Equal(1, await writer.WriteAsync("catalog.test", catalog));
     }
@@ -23,7 +20,7 @@ public sealed class CatalogRepositoryWriterTests
     public async Task CatalogPropertiesReachWriterAssessment()
     {
         var catalog = new Catalog();
-        IFileWriter writer = new MetadataWriter();
+        IFileWriterCapability writer = new MetadataWriter();
         var item = Assert.Single(await writer.AssessDataLossAsync("catalog.test", catalog));
         Assert.Equal(FileFormatDataLossCategories.CatalogMetadata, item.Category);
         Assert.Equal("custom", item.Name);
@@ -79,7 +76,7 @@ public sealed class CatalogRepositoryWriterTests
         }
     }
 
-    private sealed class TestWriter : IFileWriter
+    private sealed class TestWriter : IFileWriterCapability
     {
         public FileFormatDescriptor SupportedFormat { get; } = new("test", "Test", [".test"], [], false, true);
 
@@ -88,7 +85,7 @@ public sealed class CatalogRepositoryWriterTests
             await catalog.Items.GetAll(cancellationToken).LongCountAsync(cancellationToken);
     }
 
-    private sealed class MetadataWriter : IFileWriter
+    private sealed class MetadataWriter : IFileWriterCapability
     {
         public FileFormatDescriptor SupportedFormat { get; } = new("test", "Test", [".test"], [], false, true);
 

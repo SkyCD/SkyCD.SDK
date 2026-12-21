@@ -1,7 +1,6 @@
 using System;
-using SkyCD.SDK.Capabilities.ArtificialIntelligence;
+using SkyCD.SDK.ArtificialIntelligence.Exceptions;
 using Xunit;
-using SkyCD.SDK.Capabilities.ArtificialIntelligence.Exceptions;
 
 namespace SkyCD.SDK.Tests;
 

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
-using SkyCD.SDK.Capabilities;
-using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Catalog.Contributions;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;
@@ -11,7 +10,7 @@ public sealed class CatalogPropertyModelContractTests
     [Fact]
     public void ProviderExposesRegisteredPropertyModels()
     {
-        ICatalogPropertyModelProvider provider = new TestPropertyModelProvider();
+        ICatalogPropertyModelProviderCapability provider = new TestPropertyModelProvider();
         var itemRegistration = Assert.Single(provider.ItemPropertyModels);
         Assert.Equal("skycd.example_model", itemRegistration.Key);
         Assert.Equal(typeof(TestExampleModel), itemRegistration.Value);
@@ -34,7 +33,7 @@ public sealed class CatalogPropertyModelContractTests
         Assert.Equal(typeof(TestExampleModel).MakeByRefType(), parameters[1].ParameterType);
     }
 
-    private sealed class TestPropertyModelProvider : ICatalogPropertyModelProvider
+    private sealed class TestPropertyModelProvider : ICatalogPropertyModelProviderCapability
     {
         public IDictionary<string, Type> ItemPropertyModels { get; } =
             new Dictionary<string, Type>

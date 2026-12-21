@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.ArtificialIntelligence;
+using SkyCD.SDK.ArtificialIntelligence;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;

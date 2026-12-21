@@ -1,7 +1,6 @@
-using SkyCD.SDK.Capabilities.Menu;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Catalog;
 using SkyCD.SDK.Properties;
+using SkyCD.SDK.UI.Menu;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;

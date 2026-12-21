@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using SkyCD.SDK.Capabilities.FileFormats;
+using SkyCD.SDK.FileFormats;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;

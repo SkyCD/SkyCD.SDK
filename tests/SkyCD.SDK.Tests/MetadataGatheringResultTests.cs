@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Metadata;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;

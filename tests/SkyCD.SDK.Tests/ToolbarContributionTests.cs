@@ -1,8 +1,7 @@
-using SkyCD.SDK.Capabilities.Menu;
-using SkyCD.SDK.Capabilities.Toolbars;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Catalog;
 using SkyCD.SDK.Properties;
+using SkyCD.SDK.UI.Menu;
+using SkyCD.SDK.UI.Toolbars;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;
@@ -12,7 +11,7 @@ public sealed class ToolbarContributionTests
     [Fact]
     public async Task ToolbarButtonsExecuteIndependentlyOfMenuContributions()
     {
-        IProvidesToolbar provider = new ToolbarProvider();
+        IToolbarCapability provider = new ToolbarProvider();
         Assert.IsNotAssignableFrom<IMenuPluginCapability>(provider);
         var toolbar = Assert.Single(provider.Toolbars);
         Assert.Equal("demo.toolbar", toolbar.Id);
@@ -55,7 +54,7 @@ public sealed class ToolbarContributionTests
         Assert.True(button.Executed);
     }
 
-    private sealed class ToolbarProvider : IProvidesToolbar
+    private sealed class ToolbarProvider : IToolbarCapability
     {
         public IReadOnlyList<IToolbar> Toolbars => [new DemoToolbar()];
     }

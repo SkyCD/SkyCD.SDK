@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Catalog.Exceptions;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Catalog;
+using SkyCD.SDK.Catalog.Contributions;
+using SkyCD.SDK.Catalog.Contributions.Exceptions;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;

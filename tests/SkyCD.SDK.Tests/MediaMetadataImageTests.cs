@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Metadata;
 using SkyCD.SDK.Properties;
 using Xunit;
 
@@ -9,7 +9,7 @@ public sealed class MediaMetadataImageTests
     [Fact]
     public async Task GathererWritesCoverAndThumbnailIndependently()
     {
-        IMetadataGatherer gatherer = new ImageGatherer();
+        IMetadataGathererCapability gatherer = new ImageGatherer();
         var properties = new Dictionary<string, object> { [KnownPropertyKeys.MimeType] = "image/png", ["Length"] = 4L };
         var input = new MetadataGatheringInput { FileName = "example.png", MimeType = "image/png" };
 
@@ -23,7 +23,7 @@ public sealed class MediaMetadataImageTests
         Assert.Equal(new byte[] { 137, 80, 78, 71 }, Assert.IsType<byte[]>(properties[KnownPropertyKeys.Thumbnail]));
     }
 
-    private sealed class ImageGatherer : IMetadataGatherer
+    private sealed class ImageGatherer : IMetadataGathererCapability
     {
         public string SourceId => "image";
         public string DisplayName => "Image";

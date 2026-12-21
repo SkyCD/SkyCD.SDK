@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Storage;
+using SkyCD.SDK.UI.Configuration;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;

@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Catalog;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Localization;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Localization.AutomaticTranslation;
 
 namespace SkyCD.SDK.Tests;
 
@@ -14,7 +14,7 @@ internal class CatalogTranslationService : ITranslationService
 
     public virtual void RegisterCatalog(EmbeddedTranslationCatalog catalog) { }
 
-    public IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+    public IReadOnlyList<ConfiguredAutomaticTranslator>
         ConfiguredAutomaticTranslators => [];
 
     public Task<string> DoAutomaticTranslatationAsync(string serviceId, string text, string? langFrom, string langTo,

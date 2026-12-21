@@ -1,15 +1,14 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Capabilities.Sources;
-using Xunit;
+using SkyCD.SDK.Catalog;
 using SkyCD.SDK.Properties;
-using SkyCD.SDK.Capabilities.Sources.Exceptions;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Sources;
+using SkyCD.SDK.Sources.Exceptions;
+using SkyCD.SDK.UI.Configuration;
+using Xunit;
 
 namespace SkyCD.SDK.Tests;
 
@@ -32,7 +31,7 @@ public sealed class LiveSourceContractTests
     [Fact]
     public async Task LiveSourceWithoutAFileImplementationDeclinesTheFile()
     {
-        ILiveSource source = new TestLiveSource();
+        ILiveSourceCapability source = new TestLiveSource();
         var record = new CatalogItem("file", "File", CatalogItemKind.File);
 
         await Assert.ThrowsAsync<CatalogFileSourceNotSupportedException>(() =>
@@ -43,7 +42,7 @@ public sealed class LiveSourceContractTests
     public async Task OptedInInternetFolderRefreshesUsingTheRegisteredFolder()
     {
         var implementation = new TestLiveSource();
-        ILiveSource source = implementation;
+        ILiveSourceCapability source = implementation;
         var folder = new CatalogItem("folder", "Folder", CatalogItemKind.Folder);
         Assert.Empty(source.CreateBackgroundTasks(folder));
 
@@ -66,7 +65,7 @@ public sealed class LiveSourceContractTests
     [Fact]
     public void StoredConfigurationParsesIntoTheDeclaredModel()
     {
-        ILiveSource source = new TestLiveSource();
+        ILiveSourceCapability source = new TestLiveSource();
         var folder = new CatalogItem("folder", "Folder", CatalogItemKind.Folder)
         {
             Properties = new PropertiesCollection
@@ -98,7 +97,7 @@ public sealed class LiveSourceContractTests
     [Fact]
     public async Task ConfigurationAreaReturnsValidatedSettingsWithoutMutatingInitialModel()
     {
-        ILiveSource source = new TestLiveSource(requiresEndpoint: true);
+        ILiveSourceCapability source = new TestLiveSource(requiresEndpoint: true);
         var initial = new TestConfiguration { Endpoint = "https://initial.test/", IsEnabled = false };
         using var configuration = await source.CreateConfigurationAreaAsync("test", null, null, initial);
         var area = Assert.IsType<SourceConfigurationArea>(configuration);
@@ -123,7 +122,7 @@ public sealed class LiveSourceContractTests
     [Fact]
     public async Task DisposingSourceAreaDoesNotChangeInitialConfiguration()
     {
-        ILiveSource source = new TestLiveSource(requiresEndpoint: true);
+        ILiveSourceCapability source = new TestLiveSource(requiresEndpoint: true);
         var initial = new TestConfiguration { Endpoint = "https://initial.test/" };
         var configuration = await source.CreateConfigurationAreaAsync("test", null, null, initial);
         var area = Assert.IsType<SourceConfigurationArea>(configuration);
@@ -139,7 +138,7 @@ public sealed class LiveSourceContractTests
     [Fact]
     public async Task LiveSourceWithoutExtraFieldsProvidesDefaultConfigurationArea()
     {
-        ILiveSource source = new TestLiveSource();
+        ILiveSourceCapability source = new TestLiveSource();
         using var area = await source.CreateConfigurationAreaAsync("test", null, null, null);
         Assert.False(area.IsChanged);
         Assert.True(await area.ValidateAsync());
@@ -183,7 +182,7 @@ public sealed class LiveSourceContractTests
     }
 
 
-    private sealed class TestLiveSource(bool requiresEndpoint = false) : ILiveSource
+    private sealed class TestLiveSource(bool requiresEndpoint = false) : ILiveSourceCapability
     {
         public System.Type ConfigurationModelType => typeof(TestConfiguration);
         public LiveSourceType Type => LiveSourceType.InternetSource;

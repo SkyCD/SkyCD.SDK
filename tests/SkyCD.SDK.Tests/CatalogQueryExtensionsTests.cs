@@ -1,10 +1,8 @@
 using System;
 using System.Linq;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Extensions;
+using SkyCD.SDK.Catalog;
+using SkyCD.SDK.Catalog.Exceptions;
 using Xunit;
-using SkyCD.SDK.Extensions.Exceptions;
-using SkyCD.SDK.Models;
 
 namespace SkyCD.SDK.Tests;
 

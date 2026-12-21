@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using SkyCD.SDK.Capabilities.Ui;
+using SkyCD.SDK.UI.StatusBar;
 using Xunit;
 
 namespace SkyCD.SDK.Tests;
