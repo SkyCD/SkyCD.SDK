@@ -20,7 +20,7 @@ public sealed class ContextMenuContributionsTests
     public async Task DirectItem_HasDefaultStateAndNoChildren()
     {
         IMenuItem contribution = new DirectMenuItem();
-        Assert.IsNotAssignableFrom<IAttachesToExistingMenu>(contribution);
+        Assert.IsNotAssignableFrom<IAttachesToExistingMenuItem>(contribution);
         using var catalog = new TestCatalog();
 
         Assert.Empty(contribution.Submenus);
@@ -83,19 +83,19 @@ public sealed class ContextMenuContributionsTests
     public void AttachedMenu_IdentifiesExistingHostMenu()
     {
         IMenuPluginCapability capability = new MenuOnlyPlugin();
-        IAttachesToExistingMenu attachment = Assert.Single(capability.MenuContributions);
+        IAttachesToExistingMenuItem attachment = Assert.Single(capability.MenuContributions);
 
         Assert.Equal("Tools", attachment.Location);
         Assert.Equal(5, attachment.Order);
         Assert.Equal("Plugin actions", attachment.Title);
-        Assert.IsNotAssignableFrom<IAttachesToExistingMenu>(Assert.Single(attachment.Submenus));
+        Assert.IsNotAssignableFrom<IAttachesToExistingMenuItem>(Assert.Single(attachment.Submenus));
     }
 
     [Fact]
     public void ContextMenu_AttachesToRootMenu()
     {
         IMenuPluginCapability capability = new ContextMenuPlugin();
-        IAttachesToExistingMenu attachment = Assert.Single(capability.ContextMenuContributions);
+        IAttachesToExistingMenuItem attachment = Assert.Single(capability.ContextMenuContributions);
 
         Assert.Equal("", attachment.Location);
         Assert.Equal(0, attachment.Order);
@@ -103,18 +103,18 @@ public sealed class ContextMenuContributionsTests
 
     private sealed class ContextMenuPlugin : IMenuPluginCapability
     {
-        public IReadOnlyCollection<IAttachesToExistingMenu> MenuContributions => [];
-        public IReadOnlyCollection<IAttachesToExistingMenu> ContextMenuContributions => [new RootMenuItem()];
+        public IReadOnlyCollection<IAttachesToExistingMenuItem> MenuContributions => [];
+        public IReadOnlyCollection<IAttachesToExistingMenuItem> ContextMenuContributions => [new RootMenuItem()];
     }
 
-    private sealed class RootMenuItem : IAttachesToExistingMenu
+    private sealed class RootMenuItem : IAttachesToExistingMenuItem
     {
         public string CommandId => "demo.root";
         public string Title => "Actions";
         public string Location => "";
     }
 
-    private sealed class AttachedMenuItem : IAttachesToExistingMenu
+    private sealed class AttachedMenuItem : IAttachesToExistingMenuItem
     {
         public string CommandId => "demo.attached";
         public string Title => "Plugin actions";
@@ -143,7 +143,7 @@ public sealed class ContextMenuContributionsTests
 
     private sealed class MenuOnlyPlugin : IMenuPluginCapability
     {
-        public IReadOnlyCollection<IAttachesToExistingMenu> MenuContributions => [new AttachedMenuItem()];
+        public IReadOnlyCollection<IAttachesToExistingMenuItem> MenuContributions => [new AttachedMenuItem()];
     }
 
     private sealed class DirectMenuItem : IMenuItem
