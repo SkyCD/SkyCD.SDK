@@ -220,7 +220,7 @@ null rather than throwing (`FindByIdAsync`, `IPluginCollection.FindById`); excep
 `PluginIconResolutionException` and `AiTargetUnavailableException`. AI providers can define their own failures
 by extending `AiGenerationException`. Ownership is explicit:
 `ICatalogFileSourceCapability.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `IFileReaderCapability.ReadAsync` populates
-the supplied `ICatalog`, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and
+the supplied `ICatalog`, `MetadataGatheringInput` closes its file on `Dispose`, and `ITemporaryFileLease` and
 `IUserInterfaceService.ShowStatusMessage` hand back disposables. Use `IUserInterfaceService.NotifyAsync`
 for a non-blocking notification and `ICatalogCollection.SelectItemAsync` to navigate to a catalog entry.
 Property updates use

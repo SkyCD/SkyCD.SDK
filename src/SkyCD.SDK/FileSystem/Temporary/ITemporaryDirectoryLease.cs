@@ -4,7 +4,7 @@ using System.IO;
 namespace SkyCD.SDK.FileSystem.Temporary;
 
 /// <summary>Owns a temporary directory and deletes its contents when disposed.</summary>
-public interface IPluginTemporaryDirectoryLease : IDisposable
+public interface ITemporaryDirectoryLease : IDisposable
 {
     /// <summary>Gets the absolute path of the leased directory.</summary>
     string Path { get; }

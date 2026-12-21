@@ -34,7 +34,7 @@ public interface IPluginDatabaseService
     /// <param name="name">The collection name as seen by the owning plugin.</param>
     /// <typeparam name="TRecord">The plugin-defined record model.</typeparam>
     /// <typeparam name="TId">The record identifier type.</typeparam>
-    IPluginTemporaryCollection<TRecord, TId> CreateTemporaryCollection<TRecord, TId>(string name)
+    ITemporaryCollection<TRecord, TId> CreateTemporaryCollection<TRecord, TId>(string name)
         where TRecord : class, IModel<TId>
         where TId : notnull;
 }

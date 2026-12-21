@@ -198,7 +198,7 @@ public sealed class SettingsStorageContractTests
             where TId : notnull =>
             GetOrCreateCollection<TRecord, TId>(name);
 
-        public IPluginTemporaryCollection<TRecord, TId> CreateTemporaryCollection<TRecord, TId>(string name)
+        public ITemporaryCollection<TRecord, TId> CreateTemporaryCollection<TRecord, TId>(string name)
             where TRecord : class, IModel<TId>
             where TId : notnull =>
             new InMemoryCollection<TRecord, TId>(name);
@@ -249,7 +249,7 @@ public sealed class SettingsStorageContractTests
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
-    private sealed class InMemoryCollection<TRecord, TId>(string name) : IPluginTemporaryCollection<TRecord, TId>
+    private sealed class InMemoryCollection<TRecord, TId>(string name) : ITemporaryCollection<TRecord, TId>
         where TRecord : class, IModel<TId>
         where TId : notnull
     {

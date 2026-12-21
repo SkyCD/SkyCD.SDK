@@ -64,7 +64,7 @@ replacement types belonging to each destination.
 | `Collections` | `Database.ActionLog` | `IActionLogCollection` |
 | `Collections` | `Database.MimeTypes` | `IMimeTypeCollection` |
 | `Collections` | `Database.Collections` | `IQueryableCollection` |
-| `Collections` | `Database.PluginData` | `IPluginCollection`, `IPluginSettingsCollection`, `IPluginTemporaryCollection` |
+| `Collections` | `Database.PluginData` | `IPluginCollection`, `IPluginSettingsCollection`, `ITemporaryCollection` |
 | `Extensions` | `Database.Catalog.Queries` | All types in this namespace |
 | `Extensions.Exceptions` | `Database.Catalog.Queries.Exceptions` | All types in this namespace |
 | `Localization` | `Localization` | All types in this namespace |
@@ -81,7 +81,7 @@ replacement types belonging to each destination.
 | `Services` | `Localization` | `ITranslationService` |
 | `Services` | `Networking` | `IHttpClientService`, `INetworkAvailability` |
 | `Services` | `Database.PluginData` | `IPluginDatabaseService` |
-| `Services` | `FileSystem.Temporary` | `IPluginTemporaryDirectoryLease`, `IPluginTemporaryFileLease`, `IPluginTemporaryFileService` |
+| `Services` | `FileSystem.Temporary` | `ITemporaryDirectoryLease`, `ITemporaryFileLease`, `ITemporaryFileService` |
 | `Services` | `UI` | `IPluginIconResolver`, `IUserInterfaceService` |
 | `Services` | `UI.StatusBar` | `IStatusBarProgress` |
 | `Services.Exceptions` | `UI.Exceptions` | All types in this namespace |
@@ -102,6 +102,10 @@ replacement types belonging to each destination.
 | `IFileWriter` | `IFileWriterCapability` |
 | `ILiveSource` | `ILiveSourceCapability` |
 | `IMetadataGatherer` | `IMetadataGathererCapability` |
+| `IPluginTemporaryCollection` | `ITemporaryCollection` |
+| `IPluginTemporaryDirectoryLease` | `ITemporaryDirectoryLease` |
+| `IPluginTemporaryFileLease` | `ITemporaryFileLease` |
+| `IPluginTemporaryFileService` | `ITemporaryFileService` |
 | `IProvidesCatalogItemDecorations` | `ICatalogItemDecorationsCapability` |
 | `IProvidesDetailsColumns` | `IDetailsColumnsCapability` |
 | `IProvidesMetadataSuggestions` | `IMetadataSuggestionsCapability` |
