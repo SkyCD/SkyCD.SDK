@@ -1,28 +1,21 @@
 using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace SkyCD.SDK.Capabilities.Menu;
 
-/// <summary>
-/// Capability contract for plugins that contribute host menu commands.
-/// </summary>
+/// <summary>Capability contract for plugins that contribute host menu commands.</summary>
 public interface IMenuPluginCapability : IPluginCapability
 {
-    /// <summary>
-    /// Gets declarative menu contributions.
-    /// </summary>
-    IReadOnlyCollection<MenuContribution> MenuContributions { get; }
+    /// <summary>Gets main-menu contributions.</summary>
+    /// <remarks>
+    /// Each contribution identifies its target menu through <see cref="IPositionedMenuItem.Location"/>.
+    /// Nested items are supplied through <see cref="IMenuItem.Submenus"/>.
+    /// </remarks>
+    IReadOnlyCollection<IPositionedMenuItem> MenuContributions { get; }
 
     /// <summary>
-    /// Gets declarative context-menu contributions for the browser list and catalog tree context menus.
-    /// <see cref="MenuContribution.Location"/> names the submenu; leave it empty to place the item directly.
+    /// Gets context-menu contributions for the browser list and catalog tree context menus.
+    /// An empty <see cref="IPositionedMenuItem.Location"/> places the item directly in the context menu.
+    /// Use <see cref="IMenuItem.Submenus"/> to supply nested menu items.
     /// </summary>
-    IReadOnlyCollection<MenuContribution> ContextMenuContributions => [];
-
-    /// <summary>
-    /// Executes a contributed command.
-    /// </summary>
-    Task ExecuteMenuCommandAsync(string commandId, MenuCommandContext context,
-        CancellationToken cancellationToken = default);
+    IReadOnlyCollection<IPositionedMenuItem> ContextMenuContributions => [];
 }
