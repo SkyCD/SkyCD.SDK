@@ -72,7 +72,7 @@ Console commands can opt into JSON with `IConsoleCommandJsonOutput`. Use `IConso
 | Typed database collections | `IModel<TId>`, `IQueryableCollection<T, TId>` | [Database.Collections](../src/SkyCD.SDK/Database/Collections) |
 | Plugin-specific settings and records | `IPluginDatabaseService`, `IPluginSettingsCollection`, `IPluginCollection` | [Database.PluginData](../src/SkyCD.SDK/Database/PluginData) |
 | MIME type mappings | `IMimeTypeCollection` | [Database.MimeTypes](../src/SkyCD.SDK/Database/MimeTypes) |
-| Temporary filesystem paths | `ITemporaryFileService`, `ITemporaryFileLease`, `ITemporaryDirectoryLease` | [FileSystem.Temporary](../src/SkyCD.SDK/FileSystem/Temporary) |
+| Temporary filesystem paths | `Directory.CreateTempDirectory`, `File.CreateTempFile`, `File.CopyToTempFileAsync` | [SkyCD.IO.FileSystem](https://github.com/SkyCD/SkyCD.IO.FileSystem) |
 | HTTP requests and network availability | `IHttpClientService`, `INetworkAvailability` | [Networking](../src/SkyCD.SDK/Networking) |
 | Localized text and translation requests | `ITranslationService`, `EmbeddedTranslationCatalog` | [Localization](../src/SkyCD.SDK/Localization) |
 | Configured AI routing | `IArtifactIntelligentService` | [ArtificialIntelligence](../src/SkyCD.SDK/ArtificialIntelligence) |

@@ -28,7 +28,7 @@ package read access, and map the feed to `SkyCD.*` identifiers with `<packageSou
 
 ```powershell
 dotnet nuget add source https://nuget.pkg.github.com/SkyCD/index.json --name skycd
-dotnet add package SkyCD.SDK --version 3.0.0-alpha.121
+dotnet add package SkyCD.SDK --version 3.0.0-alpha.122
 ```
 
 ### From source
@@ -77,6 +77,6 @@ gate. `tests/SkyCD.SDK.Tests` runs on xUnit.
 - Releasing: bump `Version` on `main`, tag that commit with the matching name such as `v3.0.0-alpha.94`, and let the
   workflow verify the tag against `PackageVersion` before `publish` pushes to GitHub Packages with `--skip-duplicate`.
 
-The SDK references Microsoft.Extensions.Logging.Abstractions for plugin diagnostics and uses the first-party SkyCD.IO.FileSystem package for bounded stream reads. Its public contracts use base class library types; the filesystem package also carries the GirCore dependencies used by its Linux file replacement functionality.
+The SDK references Microsoft.Extensions.Logging.Abstractions for plugin diagnostics and uses the first-party SkyCD.IO.FileSystem package for bounded stream reads, path manipulation and temporary file and directory leases. Its public contracts use base class library types; the filesystem package also carries the GirCore dependencies used by its Linux file replacement functionality.
 
 Runtime providers and requirement declarations are available in the separate [SkyCD.Runtime.Environments](https://github.com/SkyCD/SkyCD.Runtime.Environments) package.
