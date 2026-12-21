@@ -1,20 +1,20 @@
 using System;
 using System.Text.Json.Nodes;
 
-namespace SkyCD.SDK.Cli.Exceptions;
+namespace SkyCD.SDK.Console.Exceptions;
 
 /// <summary>A command could not return successful JSON output.</summary>
-public sealed class CliCommandExecutionException(string commandPath, int exitCode, string diagnostic,
+public sealed class ConsoleCommandExecutionException(string commandPath, int exitCode, string diagnostic,
     string? clientMessage = null, JsonNode? jsonOutput = null, Exception? innerException = null)
     : Exception($"CLI command '{commandPath}' failed with exit code {exitCode}.", innerException)
 {
     /// <summary>The command path that was requested.</summary>
     public string CommandPath { get; } = commandPath;
 
-    /// <summary>The CLI exit code.</summary>
+    /// <summary>The console exit code.</summary>
     public int ExitCode { get; } = exitCode;
 
-    /// <summary>The CLI diagnostic, which may contain local details.</summary>
+    /// <summary>The console diagnostic, which may contain local details.</summary>
     public string Diagnostic { get; } = diagnostic;
 
     /// <summary>The parsed JSON written to standard output before the failure, when available.</summary>

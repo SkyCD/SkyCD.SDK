@@ -29,8 +29,8 @@ replacement types belonging to each destination.
 | `Capabilities.Catalog` | `Catalog.Contributions.PropertiesTabs` | `EntryDetailsTabRequestEventArgs`, `ICatalogItemPropertiesTab`, `ICatalogItemPropertiesTabInstance`, `IPropertiesTabsCapability` |
 | `Capabilities.Catalog` | `Catalog.PropertyModels` | `ICatalogPropertyModelProviderCapability` |
 | `Capabilities.Catalog.Exceptions` | `Catalog.Contributions.Columns.Exceptions` | All types in this namespace |
-| `Capabilities.Cli` | `Cli` | All types in this namespace |
-| `Capabilities.Cli.Exceptions` | `Cli.Exceptions` | All types in this namespace |
+| `Capabilities.Cli` | `Console` | All types in this namespace |
+| `Capabilities.Cli.Exceptions` | `Console.Exceptions` | All types in this namespace |
 | `Capabilities.Configuration` | `UI.Configuration` | All types in this namespace |
 | `Capabilities.ContentFiltering` | `ContentFiltering` | All types in this namespace |
 | `Capabilities.FileFormats` | `FileFormats` | `FileFormatDescriptor` |
@@ -78,7 +78,7 @@ replacement types belonging to each destination.
 | `Plugins` | `Plugins` | All types in this namespace |
 | `Properties` | `Properties` | All types in this namespace |
 | `Services` | `ArtificialIntelligence` | `IArtifactIntelligentService` |
-| `Services` | `Cli` | `ICliCommandService` |
+| `Services` | `Console` | `IConsoleCommandService` |
 | `Services` | `FileFormats` | `IFileFormatService` |
 | `Services` | `Localization` | `ITranslationService` |
 | `Services` | `Networking` | `IHttpClientService`, `INetworkAvailability` |
@@ -92,10 +92,14 @@ replacement types belonging to each destination.
 
 | Previous name | Replacement |
 | --- | --- |
+| `CliCommandDescriptor` | `ConsoleCommandDescriptor` |
+| `CliCommandExecutionException` | `ConsoleCommandExecutionException` |
 | `DefaultRemoteCatalogMessageProvider` | `DefaultLiveSourceMessageProvider` |
 | `IArtifactIntelligentServicesProvider` | `IArtifactIntelligentServicesProviderCapability` |
 | `ICatalogFileSource` | `ICatalogFileSourceCapability` |
 | `ICatalogPropertyModelProvider` | `ICatalogPropertyModelProviderCapability` |
+| `ICliCommandService` | `IConsoleCommandService` |
+| `ICliPluginCapability` | `IConsolePluginCapability` |
 | `IFileExporter` | `IFileExporterCapability` |
 | `IFileReader` | `IFileReaderCapability` |
 | `IFileWriter` | `IFileWriterCapability` |

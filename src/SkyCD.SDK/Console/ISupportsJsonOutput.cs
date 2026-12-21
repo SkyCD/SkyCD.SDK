@@ -1,10 +1,10 @@
-namespace SkyCD.SDK.Cli;
+namespace SkyCD.SDK.Console;
 
 /// <summary>
-/// Opt-in contract for plugin CLI commands that can emit machine-readable JSON.
+/// Opt-in contract for plugin console commands that can emit machine-readable JSON.
 /// </summary>
 /// <remarks>
-/// The CLI host strips the global <c>--json</c> flag before dispatching and sets
+/// The console host strips the global <c>--json</c> flag before dispatching and sets
 /// <see cref="JsonOutput"/> on the resolved command instance when it implements this
 /// contract. Commands write JSON to standard output themselves; the host only falls back
 /// to a generic success object when a command produced no output at all.
