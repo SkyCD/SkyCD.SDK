@@ -7,15 +7,15 @@ public interface IMenuPluginCapability : IPluginCapability
 {
     /// <summary>Gets main-menu contributions.</summary>
     /// <remarks>
-    /// Each contribution identifies its target menu through <see cref="IAttachesToExistingMenuItem.Location"/>.
+    /// Each contribution identifies its target menu through <see cref="IPositionedMenuItem.Location"/>.
     /// Nested items are supplied through <see cref="IMenuItem.Submenus"/>.
     /// </remarks>
-    IReadOnlyCollection<IAttachesToExistingMenuItem> MenuContributions { get; }
+    IReadOnlyCollection<IPositionedMenuItem> MenuContributions { get; }
 
     /// <summary>
     /// Gets context-menu contributions for the browser list and catalog tree context menus.
-    /// An empty <see cref="IAttachesToExistingMenuItem.Location"/> places the item directly in the context menu.
+    /// An empty <see cref="IPositionedMenuItem.Location"/> places the item directly in the context menu.
     /// Use <see cref="IMenuItem.Submenus"/> to supply nested menu items.
     /// </summary>
-    IReadOnlyCollection<IAttachesToExistingMenuItem> ContextMenuContributions => [];
+    IReadOnlyCollection<IPositionedMenuItem> ContextMenuContributions => [];
 }
