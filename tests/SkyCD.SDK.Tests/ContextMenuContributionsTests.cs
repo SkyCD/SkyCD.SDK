@@ -19,7 +19,7 @@ public sealed class ContextMenuContributionsTests
     [Fact]
     public async Task DirectItem_HasDefaultStateAndNoChildren()
     {
-        IMenuItem contribution = Assert.Single(new MenuOnlyPlugin().MenuContributions);
+        IMenuItem contribution = new DirectMenuItem();
         Assert.IsNotAssignableFrom<IAttachesToExistingMenu>(contribution);
         using var catalog = new TestCatalog();
 
@@ -82,13 +82,36 @@ public sealed class ContextMenuContributionsTests
     [Fact]
     public void AttachedMenu_IdentifiesExistingHostMenu()
     {
-        IMenuItem item = new AttachedMenuItem();
-        var attachment = Assert.IsAssignableFrom<IAttachesToExistingMenu>(item);
+        IMenuPluginCapability capability = new MenuOnlyPlugin();
+        IAttachesToExistingMenu attachment = Assert.Single(capability.MenuContributions);
 
         Assert.Equal("Tools", attachment.Location);
         Assert.Equal(5, attachment.Order);
         Assert.Equal("Plugin actions", attachment.Title);
         Assert.IsNotAssignableFrom<IAttachesToExistingMenu>(Assert.Single(attachment.Submenus));
+    }
+
+    [Fact]
+    public void ContextMenu_AttachesToRootMenu()
+    {
+        IMenuPluginCapability capability = new ContextMenuPlugin();
+        IAttachesToExistingMenu attachment = Assert.Single(capability.ContextMenuContributions);
+
+        Assert.Equal("", attachment.Location);
+        Assert.Equal(0, attachment.Order);
+    }
+
+    private sealed class ContextMenuPlugin : IMenuPluginCapability
+    {
+        public IReadOnlyCollection<IAttachesToExistingMenu> MenuContributions => [];
+        public IReadOnlyCollection<IAttachesToExistingMenu> ContextMenuContributions => [new RootMenuItem()];
+    }
+
+    private sealed class RootMenuItem : IAttachesToExistingMenu
+    {
+        public string CommandId => "demo.root";
+        public string Title => "Actions";
+        public string Location => "";
     }
 
     private sealed class AttachedMenuItem : IAttachesToExistingMenu
@@ -120,7 +143,7 @@ public sealed class ContextMenuContributionsTests
 
     private sealed class MenuOnlyPlugin : IMenuPluginCapability
     {
-        public IReadOnlyCollection<IMenuItem> MenuContributions => [new DirectMenuItem()];
+        public IReadOnlyCollection<IAttachesToExistingMenu> MenuContributions => [new AttachedMenuItem()];
     }
 
     private sealed class DirectMenuItem : IMenuItem
