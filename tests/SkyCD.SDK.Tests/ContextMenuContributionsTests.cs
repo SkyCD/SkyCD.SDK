@@ -38,7 +38,7 @@ public sealed class ContextMenuContributionsTests
         IToggleableMenu contribution = new ToggleMenuItem();
         var selectedItem = new CatalogItem("item", "Item", CatalogItemKind.File);
         using var catalog = new TestCatalog();
-        IReadOnlyCollection<ICatalogItem> selection = new List<ICatalogItem> { selectedItem }.AsReadOnly();
+        IReadOnlyCollection<CatalogItem> selection = new List<CatalogItem> { selectedItem }.AsReadOnly();
 
         Assert.True(contribution.SeparatorBefore);
         Assert.True(contribution.SeparatorAfter);
@@ -47,7 +47,7 @@ public sealed class ContextMenuContributionsTests
         Assert.True(await contribution.IsEnabledAsync(catalog, selection));
         Assert.False(await contribution.IsVisibleAsync(catalog));
         Assert.True(await contribution.IsVisibleAsync(catalog, selection));
-        IReadOnlyCollection<ICatalogItem> multipleSelection = [selectedItem, new CatalogItem("other", "Other", CatalogItemKind.File)];
+        IReadOnlyCollection<CatalogItem> multipleSelection = [selectedItem, new CatalogItem("other", "Other", CatalogItemKind.File)];
         Assert.False(await contribution.IsEnabledAsync(catalog, multipleSelection));
         Assert.True(await contribution.IsVisibleAsync(catalog, multipleSelection));
         Assert.False(contribution.IsActivated);
@@ -127,7 +127,7 @@ public sealed class ContextMenuContributionsTests
     {
         public string CommandId => "demo.open";
         public string Title => "Open";
-        public Task ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems,
+        public Task ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems,
             CancellationToken cancellationToken = default)
         {
             Assert.Empty(selectedCatalogItems);
@@ -144,13 +144,13 @@ public sealed class ContextMenuContributionsTests
         public string Description => "Opens the selected entry in Locations";
         public bool IsActivated { get; private set; }
 
-        public Task<bool> IsEnabledAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems) =>
+        public Task<bool> IsEnabledAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
             Task.FromResult(activeCatalog.Id == "catalog" && selectedCatalogItems.Count == 1);
 
-        public Task<bool> IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems) =>
+        public Task<bool> IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
             Task.FromResult(activeCatalog.Id == "catalog" && selectedCatalogItems.Count > 0);
 
-        public Task ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems,
+        public Task ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems,
             CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();

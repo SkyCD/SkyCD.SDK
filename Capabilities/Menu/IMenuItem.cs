@@ -36,14 +36,14 @@ public interface IMenuItem
     /// Checks availability when the selection changes, when the menu opens, or before execution.
     /// Implementations must be free of side effects.
     /// </summary>
-    Task<bool> IsEnabledAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems) =>
+    Task<bool> IsEnabledAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
         Task.FromResult(true);
 
     /// <summary>Checks whether the menu item is visible when no catalog items are selected.</summary>
     Task<bool> IsVisibleAsync(ICatalog activeCatalog) => IsVisibleAsync(activeCatalog, []);
 
     /// <summary>Checks whether the menu item should be displayed for the current catalog and selection.</summary>
-    Task<bool> IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems) =>
+    Task<bool> IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
         Task.FromResult(true);
 
     /// <summary>Executes this menu item when no catalog items are selected.</summary>
@@ -52,6 +52,6 @@ public interface IMenuItem
 
     /// <summary>Executes this menu item with the current catalog and selection.</summary>
     /// <remarks>Submenu-only items may use the default implementation.</remarks>
-    Task ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<ICatalogItem> selectedCatalogItems,
+    Task ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems,
         CancellationToken cancellationToken = default) => Task.CompletedTask;
 }
