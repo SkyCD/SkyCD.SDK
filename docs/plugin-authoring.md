@@ -216,9 +216,21 @@ embedded translations. Resolve labels and messages with `Get` and parameterized 
 English is the fallback language and a missing translation returns the original key. Keep plugin-specific exception
 messages in the plugin's translation catalog, using `IExceptionTranslationArguments` for safe formatting arguments.
 
-Use `ITemporaryFileService` when a library requires physical file paths. `Create` reserves a file path,
-`CreateDirectory` creates a workspace, and `CopyFromAsync` copies a stream into a temporary file. Dispose the
-lease when done and close any file handles first. The caller retains ownership of a stream passed to `CopyFromAsync`.
+Use `SkyCD.IO.FileSystem` when a library requires physical file paths. `Directory.CreateTempDirectory` creates a
+workspace whose disposal closes temporary file streams and removes its contents, including database sidecars.
+`TemporaryDirectory.GetFilePath` reserves a path for external libraries, and `File.CopyToTempFileAsync` copies
+remaining source bytes into an owned temporary file. Close its stream before passing the path to readers that need
+exclusive file sharing. The caller retains ownership of the source stream.
+
+```csharp
+using FsDirectory = SkyCD.IO.FileSystem.Directory;
+using FsFile = SkyCD.IO.FileSystem.File;
+
+using var workspace = FsDirectory.CreateTempDirectory("skycd-plugin-");
+using var snapshot = await FsFile.CopyToTempFileAsync(source, workspace.GetFilePath("catalog.db"), cancellationToken);
+await snapshot.Stream.DisposeAsync();
+// Open snapshot.Path with the file-based library while the leases are alive.
+```
 
 Use `IHttpClientService` for HTTP requests with per-origin request pacing and `INetworkAvailability` to inspect
 network availability. The caller owns the HTTP request and response and handles cancellation while reading the body.
