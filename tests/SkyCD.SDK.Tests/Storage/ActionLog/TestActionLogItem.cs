@@ -1,7 +1,7 @@
 using System;
-using SkyCD.SDK.Diagnostics;
+using SkyCD.SDK.Storage.ActionLog;
 
-namespace SkyCD.SDK.Tests.TestSupport;
+namespace SkyCD.SDK.Tests.Storage.ActionLog;
 
 internal sealed class TestActionLogItem : IActionLogItem
 {

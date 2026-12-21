@@ -62,7 +62,7 @@ replacement types belonging to each destination.
 | `Capabilities.Ui` | `UI.StatusBar` | `IStatusBarContributionCapability`, `StatusBarIcon` |
 | `Collections` | `Catalog` | `ICatalogCollection` |
 | `Collections` | `Catalog.Items` | `ICatalogItemsCollection` |
-| `Collections` | `Diagnostics` | `IActionLogCollection` |
+| `Collections` | `Storage.ActionLog` | `IActionLogCollection` |
 | `Collections` | `Metadata.MimeTypes` | `IMimeTypeCollection` |
 | `Collections` | `Storage.Collections` | `IQueryableCollection` |
 | `Collections` | `Storage.PluginData` | `IPluginCollection`, `IPluginSettingsCollection`, `IPluginTemporaryCollection` |
@@ -71,7 +71,7 @@ replacement types belonging to each destination.
 | `Localization` | `Localization` | All types in this namespace |
 | `Models` | `Catalog` | `ICatalog`, `ICatalogObject` |
 | `Models` | `Catalog.Items` | `CatalogItem`, `CatalogItemContentsState`, `CatalogItemKind` |
-| `Models` | `Diagnostics` | `ActionLogOperation`, `IActionLogItem` |
+| `Models` | `Storage.ActionLog` | `ActionLogOperation`, `IActionLogItem` |
 | `Models` | `Metadata.MimeTypes` | `MimeTypeMapping` |
 | `Models` | `Storage.Collections` | `IModel` |
 | `Plugins` | `Plugins` | All types in this namespace |

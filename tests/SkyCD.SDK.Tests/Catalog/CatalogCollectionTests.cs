@@ -6,38 +6,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Catalog;
 using SkyCD.SDK.Catalog.Items;
-using SkyCD.SDK.Diagnostics;
 using SkyCD.SDK.Properties;
-using SkyCD.SDK.Tests.TestSupport;
 using Xunit;
 
 namespace SkyCD.SDK.Tests.Catalog;
 
 public sealed class CatalogCollectionTests
 {
-    [Fact]
-    public void ActionLogItemsCanBeQueried()
-    {
-        var action = new TestActionLogItem
-        {
-            Id = Guid.NewGuid(),
-            ModelType = typeof(CatalogItem),
-            ItemId = "entry",
-            Date = DateTimeOffset.UtcNow,
-            PluginId = "plugin-id",
-            Operation = ActionLogOperation.Created,
-            CollectionName = "items"
-        };
-        var history = new TestActionLogCollection();
-        history.Append(action);
-        IActionLogCollection actionLog = history;
-
-        Assert.Equal(action, actionLog.FindById(action.Id));
-        Assert.Single(actionLog.Where(entry => entry.PluginId == "plugin-id"));
-        Assert.True(actionLog.IsReadOnly);
-        Assert.Throws<NotSupportedException>(() => actionLog.Add(action));
-    }
-
     [Fact]
     public async Task CollectionExposesCatalogsByIdAndActiveCatalog()
     {

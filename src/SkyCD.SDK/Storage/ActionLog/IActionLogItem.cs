@@ -2,7 +2,7 @@ using System;
 using System.Text.Json.Serialization;
 using SkyCD.SDK.Storage.Collections;
 
-namespace SkyCD.SDK.Diagnostics;
+namespace SkyCD.SDK.Storage.ActionLog;
 
 /// <summary>A committed action on a model in a collection.</summary>
 public interface IActionLogItem : IModel<Guid>
