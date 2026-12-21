@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SkyCD.SDK.Database.Catalog.Processing.Indexing;
+namespace SkyCD.SDK.Scanning.Indexing;
 
 /// <summary>Source facts offered to index-scoped metadata gatherers.</summary>
 public sealed class IndexWorkItemRequest

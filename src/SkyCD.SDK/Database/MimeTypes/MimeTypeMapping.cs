@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using SkyCD.SDK.Database.Collections;
 
-namespace SkyCD.SDK.Database.Catalog.Processing.Metadata.MimeTypes;
+namespace SkyCD.SDK.Database.MimeTypes;
 
 /// <summary>A MIME type and its associated file extensions.</summary>
 /// <param name="MimeType">The canonical lowercase MIME type without parameters.</param>

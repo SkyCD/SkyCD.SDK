@@ -4,7 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using SkyCD.SDK.Database.Collections;
 
-namespace SkyCD.SDK.Database.Catalog.Processing.Metadata.MimeTypes;
+namespace SkyCD.SDK.Database.MimeTypes;
 
 /// <summary>Queryable read-only collection of the host's effective MIME type mappings.</summary>
 /// <remarks>Each MIME type is a unique case-insensitive identifier.</remarks>

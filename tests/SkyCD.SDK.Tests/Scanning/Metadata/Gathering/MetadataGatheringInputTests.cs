@@ -1,8 +1,8 @@
-using SkyCD.SDK.Database.Catalog.Processing.Metadata.Gathering;
-using SkyCD.SDK.Database.Catalog.Processing.Metadata.Gathering.Exceptions;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
+using SkyCD.SDK.Scanning.Metadata.Gathering.Exceptions;
 using Xunit;
 
-namespace SkyCD.SDK.Tests.Database.Catalog.Processing.Metadata.Gathering;
+namespace SkyCD.SDK.Tests.Scanning.Metadata.Gathering;
 
 public sealed class MetadataGatheringInputTests
 {

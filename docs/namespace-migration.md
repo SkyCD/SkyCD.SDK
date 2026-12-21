@@ -14,9 +14,9 @@ their entries, `Database.ActionLog` models committed changes across collections,
 provides reusable database collection and model contracts. `Database.PluginData` provides plugin-owned settings
 and data storage.
 `FileSystem.Temporary` handles temporary file and directory leases for operations that need physical paths.
-`Database.Catalog.Processing` groups indexing, metadata, and content filtering used when catalog entries are
-added or updated. `Database.Catalog.Properties` groups property bags, known keys, model registration and
-property protection.
+`Scanning` groups indexing, metadata gathering and lookup, and content filtering used when catalog entries are
+added or updated. `Database.MimeTypes` provides the queryable MIME type mappings. `Database.Catalog.Properties`
+groups property bags, known keys, model registration and property protection.
 
 The namespaces below are relative to `SkyCD.SDK`. Where an old namespace spans multiple areas, the table lists the
 replacement types belonging to each destination.
@@ -38,17 +38,17 @@ replacement types belonging to each destination.
 | `Capabilities.Cli` | `Console` | All types in this namespace |
 | `Capabilities.Cli.Exceptions` | `Console.Exceptions` | All types in this namespace |
 | `Capabilities.Configuration` | `UI.Configuration` | All types in this namespace |
-| `Capabilities.ContentFiltering` | `Database.Catalog.Processing.ContentFiltering` | All types in this namespace |
+| `Capabilities.ContentFiltering` | `Scanning.ContentFiltering` | All types in this namespace |
 | `Capabilities.FileFormats` | `FileFormats` | `FileFormatDescriptor` |
 | `Capabilities.FileFormats` | `FileFormats.DataLoss` | `FileFormatDataLossCollection`, `FileFormatDataLossCategories` (see data-loss migration below) |
 | `Capabilities.FileFormats` | `FileFormats.Detection` | `IContentAwareFileFormatCapability`, `IFolderAwareFileFormatCapability` |
 | `Capabilities.FileFormats` | `FileFormats.Reading` | `IFileReaderCapability` |
 | `Capabilities.FileFormats` | `Database.Catalog.Properties.Security` | `IEncryptedPropertyService` |
 | `Capabilities.FileFormats` | `FileFormats.Writing` | `IFileExporterCapability`, `IFileWriterCapability` |
-| `Capabilities.Indexing` | `Database.Catalog.Processing.Indexing` | All types in this namespace |
-| `Capabilities.Media` | `Database.Catalog.Processing.Metadata.Gathering` | `IMetadataGathererCapability`, `MediaProgress`, `MetadataGatheringInput`, `MetadataGatheringResult` |
-| `Capabilities.Media` | `Database.Catalog.Processing.Metadata.Suggestions` | `IMetadataSuggestionsCapability`, `MetadataSuggestion` |
-| `Capabilities.Media.Exceptions` | `Database.Catalog.Processing.Metadata.Gathering.Exceptions` | All types in this namespace |
+| `Capabilities.Indexing` | `Scanning.Indexing` | All types in this namespace |
+| `Capabilities.Media` | `Scanning.Metadata.Gathering` | `IMetadataGathererCapability`, `MediaProgress`, `MetadataGatheringInput`, `MetadataGatheringResult` |
+| `Capabilities.Media` | `Scanning.Metadata.Suggestions` | `IMetadataSuggestionsCapability`, `MetadataSuggestion` |
+| `Capabilities.Media.Exceptions` | `Scanning.Metadata.Gathering.Exceptions` | All types in this namespace |
 | `Capabilities.Menu` | `UI.Menu` | `IMenuPluginCapability`, `IMenuItem`, `IPositionedMenuItem`, `IToggleableMenuItem` |
 | `Capabilities.Modal` | `UI.Modal` | All types in this namespace |
 | `Capabilities.Provisioning` | `Plugins` | All types in this namespace |
@@ -62,7 +62,7 @@ replacement types belonging to each destination.
 | `Collections` | `Database.Catalog` | `ICatalogCollection` |
 | `Collections` | `Database.Catalog.Items` | `ICatalogItemsCollection` |
 | `Collections` | `Database.ActionLog` | `IActionLogCollection` |
-| `Collections` | `Database.Catalog.Processing.Metadata.MimeTypes` | `IMimeTypeCollection` |
+| `Collections` | `Database.MimeTypes` | `IMimeTypeCollection` |
 | `Collections` | `Database.Collections` | `IQueryableCollection` |
 | `Collections` | `Database.PluginData` | `IPluginCollection`, `IPluginSettingsCollection`, `IPluginTemporaryCollection` |
 | `Extensions` | `Database.Catalog.Queries` | All types in this namespace |
@@ -71,7 +71,7 @@ replacement types belonging to each destination.
 | `Models` | `Database.Catalog` | `ICatalog`, `ICatalogObject` |
 | `Models` | `Database.Catalog.Items` | `CatalogItem`, `CatalogItemContentsState`, `CatalogItemKind` |
 | `Models` | `Database.ActionLog` | `ActionLogOperation`, `IActionLogItem` |
-| `Models` | `Database.Catalog.Processing.Metadata.MimeTypes` | `MimeTypeMapping` |
+| `Models` | `Database.MimeTypes` | `MimeTypeMapping` |
 | `Models` | `Database.Collections` | `IModel` |
 | `Plugins` | `Plugins` | All types in this namespace |
 | `Properties` | `Database.Catalog.Properties` | All types in this namespace |

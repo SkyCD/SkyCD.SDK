@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Plugins;
 using SkyCD.SDK.Database.Catalog.Properties;
+using SkyCD.SDK.Plugins;
 
-namespace SkyCD.SDK.Database.Catalog.Processing.Metadata.Gathering;
+namespace SkyCD.SDK.Scanning.Metadata.Gathering;
 
 /// <summary>Gathers facts about a catalog entry using the input available to the plugin.</summary>
 public interface IMetadataGathererCapability : IPluginCapability
@@ -37,7 +37,7 @@ public interface IMetadataGathererCapability : IPluginCapability
     /// <remarks>
     /// The host infers the type from the value:
     /// string, long, double, bool, DateTimeOffset, or an encoded byte array. Use
-    /// <see cref="Properties.KnownPropertyKeys"/> for fields with defined catalog behavior.
+    /// <see cref="KnownPropertyKeys"/> for fields with defined catalog behavior.
     /// Throw an exception if gathering fails. Return <see cref="MetadataGatheringResult.Skip"/>
     /// when the gatherer intentionally declines the input.
     /// </remarks>

@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Database.Catalog.Processing.Indexing;
+namespace SkyCD.SDK.Scanning.Indexing;
 
 /// <summary>Accepts additional sources from the current indexing callback.</summary>
 public interface IIndexWorkItemQueue

@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Database.Catalog.Processing.Metadata.Suggestions;
+namespace SkyCD.SDK.Scanning.Metadata.Suggestions;
 
 /// <summary>One possible provider record.</summary>
 /// <param name="ProviderId">Stable ID in the format expected by the provider's direct lookup.</param>
