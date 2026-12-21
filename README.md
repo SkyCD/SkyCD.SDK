@@ -222,7 +222,9 @@ null rather than throwing (`FindByIdAsync`, `IPluginCollection.FindById`); excep
 by extending `AiGenerationException`. Ownership is explicit:
 `ICatalogFileSourceCapability.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `IFileReaderCapability.ReadAsync` populates
 the supplied `ICatalog`, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and
-`IUserInterfaceService.ShowStatusMessage` hand back disposables. Property updates use
+`IUserInterfaceService.ShowStatusMessage` hand back disposables. Use `IUserInterfaceService.NotifyAsync`
+for a non-blocking notification and `ICatalogCollection.SelectItemAsync` to navigate to a catalog entry.
+Property updates use
 `ExecuteUpdateAsync(setters => setters.SetProperty(record => record.Properties[key], value))`, which removes the
 property when the value is null; unsupported query expressions throw `NotSupportedException`, and
 `ITranslationService.Get` returns the key itself when untranslated. No type claims thread safety, and the shared

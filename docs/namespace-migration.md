@@ -44,7 +44,7 @@ replacement types belonging to each destination.
 | `Capabilities.Media` | `Metadata.Gathering` | `IMetadataGathererCapability`, `MediaProgress`, `MetadataGatheringInput`, `MetadataGatheringResult` |
 | `Capabilities.Media` | `Metadata.Suggestions` | `IMetadataSuggestionsCapability`, `MetadataSuggestion` |
 | `Capabilities.Media.Exceptions` | `Metadata.Gathering.Exceptions` | All types in this namespace |
-| `Capabilities.Menu` | `UI.Menu` | All types in this namespace |
+| `Capabilities.Menu` | `UI.Menu` | `IMenuPluginCapability`, `IMenuItem`, `IPositionedMenuItem`, `IToggleableMenuItem` |
 | `Capabilities.Modal` | `UI.Modal` | All types in this namespace |
 | `Capabilities.Provisioning` | `Plugins` | All types in this namespace |
 | `Capabilities.Sources` | `Sources` | `ICatalogFileSourceCapability` |
@@ -152,6 +152,13 @@ Reader compatibility advisories are reported as specific, localized custom reaso
 understand the actual compatibility issue requiring confirmation.
 For legacy persisted catalog-scope summaries, read the old category/name/count records and map their counts to
 the shared enum or localized reason strings without retaining sample names.
+
+## Host notifications and catalog navigation
+
+`IHostCommandApi` has been removed. Request `IUserInterfaceService` for `NotifyAsync` when a command
+needs to show a non-blocking notification. Use `ICatalogCollection.SelectItemAsync(string id)` when navigating
+to a catalog item; it takes the current catalog's string item ID and reports whether the entry was selected.
+The former numeric navigation method only reported a status message.
 
 ## Index work items
 
