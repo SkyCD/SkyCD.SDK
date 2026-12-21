@@ -194,7 +194,7 @@ public sealed class LiveSourceContractTests
         ILiveSourceCapability source = implementation;
         var internet = Assert.IsAssignableFrom<IInternetSourceCapability>(source);
         Assert.IsNotAssignableFrom<ILiveSourceSession>(source);
-        Assert.IsNotAssignableFrom<ISourceFactoryCapability>(source);
+        Assert.IsNotAssignableFrom<IFactorySourceCapability>(source);
         Assert.IsNotAssignableFrom<IInternetSourceCapability>(new TestFactorySource());
 
         var item = new CatalogItem("file-id", "file", CatalogItemKind.File)
@@ -236,7 +236,7 @@ public sealed class LiveSourceContractTests
     {
         var implementation = new TestFactorySource();
         ILiveSourceCapability source = implementation;
-        Assert.IsAssignableFrom<ISourceFactoryCapability>(source);
+        Assert.IsAssignableFrom<IFactorySourceCapability>(source);
         var folder = new CatalogItem("folder", "Folder", CatalogItemKind.Folder)
         {
             Properties = new PropertiesCollection
@@ -269,7 +269,7 @@ public sealed class LiveSourceContractTests
         }
     }
 
-    private sealed class TestFactorySource(bool requiresEndpoint = false) : TestLiveSource(requiresEndpoint), ISourceFactoryCapability;
+    private sealed class TestFactorySource(bool requiresEndpoint = false) : TestLiveSource(requiresEndpoint), IFactorySourceCapability;
 
     private abstract class TestLiveSource(bool requiresEndpoint = false) : ILiveSourceCapability
     {

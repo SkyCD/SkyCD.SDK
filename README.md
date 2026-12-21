@@ -171,7 +171,7 @@ errors. `IUserInterfaceService.AvailableConfigurationPages` exposes host-bound c
 `plugin:pluginId/pageId`. Call the selected page’s `OpenAsync` to open it in Options.
 `AvailableDetailsColumns` provides the searchable `IDetailsColumn` contributions and their supported comparisons.
 
-Source plugins implement `ISourceFactoryCapability` for locally produced files or
+Source plugins implement `IFactorySourceCapability` for locally produced files or
 `IInternetSourceCapability` for entries collected from remote services. Both extend `ILiveSourceCapability`.
 Internet sources check remote file availability using `ExistsAsync(CatalogItem item, CancellationToken)`,
 download a cataloged file using `DownloadAsync(CatalogItem item, Stream destination, CancellationToken)`

@@ -140,7 +140,7 @@ capability interface instead.
 
 | Previous source type | Replacement capability |
 | --- | --- |
-| `LiveSourceType.SourceFactory` | `Sources.Live.ISourceFactoryCapability` |
+| `LiveSourceType.SourceFactory` | `Sources.Live.IFactorySourceCapability` |
 | `LiveSourceType.InternetSource` | `Sources.Live.IInternetSourceCapability` |
 
 Both extend `ILiveSourceCapability` and inherit its configuration, registration and background-task contracts.
