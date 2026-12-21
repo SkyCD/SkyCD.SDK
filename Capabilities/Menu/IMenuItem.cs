@@ -14,6 +14,9 @@ public interface IMenuItem
     /// <summary>Gets the localized menu title.</summary>
     string Title { get; }
 
+    /// <summary>Encoded PNG or monochrome SVG artwork, or an empty array when no icon is provided.</summary>
+    byte[] Icon => [];
+
     /// <summary>Gets nested menu items displayed in a submenu under this item's localized title.</summary>
     /// <remarks>Children are placed under their parent in collection enumeration order, and may expose their own nested items.</remarks>
     IReadOnlyCollection<IMenuItem> Submenus => [];

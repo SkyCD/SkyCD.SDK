@@ -24,6 +24,7 @@ public sealed class ContextMenuContributionsTests
         using var catalog = new TestCatalog();
 
         Assert.Empty(contribution.Submenus);
+        Assert.Empty(contribution.Icon);
         Assert.Null(contribution.Description);
         Assert.False(contribution.SeparatorBefore);
         Assert.False(contribution.SeparatorAfter);
@@ -88,6 +89,7 @@ public sealed class ContextMenuContributionsTests
         Assert.Equal("Tools", attachment.Location);
         Assert.Equal(5, attachment.Order);
         Assert.Equal("Plugin actions", attachment.Title);
+        Assert.NotEmpty(attachment.Icon);
         Assert.IsNotAssignableFrom<IAttachesToExistingMenuItem>(Assert.Single(attachment.Submenus));
     }
 
@@ -148,6 +150,7 @@ public sealed class ContextMenuContributionsTests
     {
         public string CommandId => "demo.attached";
         public string Title => "Plugin actions";
+        public byte[] Icon { get; } = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"6\"/></svg>"u8.ToArray();
         public string Location => "Tools";
         public int Order => 5;
         public IReadOnlyCollection<IMenuItem> Submenus => [new DirectMenuItem()];
