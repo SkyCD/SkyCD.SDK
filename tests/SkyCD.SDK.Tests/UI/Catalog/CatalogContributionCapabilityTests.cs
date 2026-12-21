@@ -1,13 +1,13 @@
 using System.Collections.Generic;
-using SkyCD.SDK.Catalog.Contributions.Columns;
-using SkyCD.SDK.Catalog.Contributions.Decorations;
-using SkyCD.SDK.Catalog.Contributions.PropertiesTabs;
+using SkyCD.SDK.UI.Catalog.Columns;
+using SkyCD.SDK.UI.Catalog.Decorations;
+using SkyCD.SDK.UI.Catalog.PropertiesTabs;
 using SkyCD.SDK.Catalog.Items;
 using SkyCD.SDK.Plugins;
 using SkyCD.SDK.UI.Toolbars;
 using Xunit;
 
-namespace SkyCD.SDK.Tests.Catalog.Contributions;
+namespace SkyCD.SDK.Tests.UI.Catalog;
 
 public sealed class CatalogContributionCapabilityTests
 {

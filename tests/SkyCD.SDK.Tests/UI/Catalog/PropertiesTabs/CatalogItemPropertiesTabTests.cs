@@ -1,10 +1,10 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Catalog.Contributions.PropertiesTabs;
+using SkyCD.SDK.UI.Catalog.PropertiesTabs;
 using Xunit;
 
-namespace SkyCD.SDK.Tests.Catalog.Contributions;
+namespace SkyCD.SDK.Tests.UI.Catalog.PropertiesTabs;
 
 public sealed class CatalogItemPropertiesTabTests
 {

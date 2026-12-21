@@ -25,11 +25,11 @@ replacement types belonging to each destination.
 | `Capabilities.ArtificialIntelligence` | `ArtificialIntelligence.Models` | `AIReasoningLevel`, `AIResponse`, `AttachedFile` |
 | `Capabilities.ArtificialIntelligence.Exceptions` | `ArtificialIntelligence.Exceptions` | `AiGenerationException`, `AiTargetUnavailableException` |
 | `Capabilities.AutoTranslation` | `Localization.AutomaticTranslation` | All types in this namespace |
-| `Capabilities.Catalog` | `Catalog.Contributions.Columns` | `CatalogComparisonMethod`, `IDetailsColumn`, `IDetailsColumnsCapability` |
-| `Capabilities.Catalog` | `Catalog.Contributions.Decorations` | `ICatalogItemDecoration`, `ICatalogItemDecorationsCapability` |
-| `Capabilities.Catalog` | `Catalog.Contributions.PropertiesTabs` | `EntryDetailsTabRequestEventArgs`, `ICatalogItemPropertiesTab`, `ICatalogItemPropertiesTabInstance`, `IPropertiesTabsCapability` |
+| `Capabilities.Catalog` | `UI.Catalog.Columns` | `CatalogComparisonMethod`, `IDetailsColumn`, `IDetailsColumnsCapability` |
+| `Capabilities.Catalog` | `UI.Catalog.Decorations` | `ICatalogItemDecoration`, `ICatalogItemDecorationsCapability` |
+| `Capabilities.Catalog` | `UI.Catalog.PropertiesTabs` | `EntryDetailsTabRequestEventArgs`, `ICatalogItemPropertiesTab`, `ICatalogItemPropertiesTabInstance`, `IPropertiesTabsCapability` |
 | `Capabilities.Catalog` | `Catalog.PropertyModels` | `ICatalogPropertyModelProviderCapability` |
-| `Capabilities.Catalog.Exceptions` | `Catalog.Contributions.Columns.Exceptions` | All types in this namespace |
+| `Capabilities.Catalog.Exceptions` | `UI.Catalog.Columns.Exceptions` | All types in this namespace |
 | `Capabilities.Cli` | `Console` | All types in this namespace |
 | `Capabilities.Cli.Exceptions` | `Console.Exceptions` | All types in this namespace |
 | `Capabilities.Configuration` | `UI.Configuration` | All types in this namespace |

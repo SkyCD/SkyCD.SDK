@@ -1,7 +1,7 @@
 using System;
-using SkyCD.SDK.Catalog.Contributions.Columns;
+using SkyCD.SDK.UI.Catalog.Columns;
 
-namespace SkyCD.SDK.Catalog.Contributions.Columns.Exceptions;
+namespace SkyCD.SDK.UI.Catalog.Columns.Exceptions;
 
 /// <summary>A catalog details column does not support the requested comparison.</summary>
 public sealed class UnsupportedCatalogComparisonException : NotSupportedException

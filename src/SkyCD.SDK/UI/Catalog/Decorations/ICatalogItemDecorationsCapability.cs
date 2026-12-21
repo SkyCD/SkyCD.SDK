@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using SkyCD.SDK.Plugins;
 
-namespace SkyCD.SDK.Catalog.Contributions.Decorations;
+namespace SkyCD.SDK.UI.Catalog.Decorations;
 
 /// <summary>Contributes declarative decorations evaluated for each catalog item.</summary>
 public interface ICatalogItemDecorationsCapability : IPluginCapability

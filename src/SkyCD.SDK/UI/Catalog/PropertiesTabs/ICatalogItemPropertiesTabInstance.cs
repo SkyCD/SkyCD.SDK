@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.UI.Configuration;
 
-namespace SkyCD.SDK.Catalog.Contributions.PropertiesTabs;
+namespace SkyCD.SDK.UI.Catalog.PropertiesTabs;
 
 /// <summary>A per-entry Properties tab that optionally participates in the dialog's editing lifecycle.</summary>
 /// <remarks>Read-only tabs and tabs with independent actions need only provide content. Editable tabs

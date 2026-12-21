@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SkyCD.SDK.Catalog.PropertyModels;
 using Xunit;
 
-namespace SkyCD.SDK.Tests.Catalog.Contributions;
+namespace SkyCD.SDK.Tests.Catalog.PropertyModels;
 
 public sealed class CatalogPropertyModelContractTests
 {

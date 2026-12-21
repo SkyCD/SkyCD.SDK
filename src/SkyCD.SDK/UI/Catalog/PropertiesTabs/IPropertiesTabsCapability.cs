@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using SkyCD.SDK.Catalog.Items;
 using SkyCD.SDK.Plugins;
 
-namespace SkyCD.SDK.Catalog.Contributions.PropertiesTabs;
+namespace SkyCD.SDK.UI.Catalog.PropertiesTabs;
 
 /// <summary>Contributes tabs to a catalog item's Properties dialog.</summary>
 public interface IPropertiesTabsCapability : IPluginCapability

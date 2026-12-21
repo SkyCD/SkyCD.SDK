@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Catalog.Contributions.Columns;
+namespace SkyCD.SDK.UI.Catalog.Columns;
 
 /// <summary>Comparison methods supported by catalog search filters.</summary>
 public enum CatalogComparisonMethod

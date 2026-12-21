@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using SkyCD.SDK.Plugins;
 
-namespace SkyCD.SDK.Catalog.Contributions.Columns;
+namespace SkyCD.SDK.UI.Catalog.Columns;
 
 /// <summary>Contributes details columns and advanced-search fields.</summary>
 public interface IDetailsColumnsCapability : IPluginCapability

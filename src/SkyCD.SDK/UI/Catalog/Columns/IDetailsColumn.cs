@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
-using SkyCD.SDK.Catalog.Contributions.Columns.Exceptions;
+using SkyCD.SDK.UI.Catalog.Columns.Exceptions;
 using SkyCD.SDK.Catalog.Items;
 
-namespace SkyCD.SDK.Catalog.Contributions.Columns;
+namespace SkyCD.SDK.UI.Catalog.Columns;
 
 /// <summary>A catalog feature's details column and corresponding advanced-search field.</summary>
 public interface IDetailsColumn

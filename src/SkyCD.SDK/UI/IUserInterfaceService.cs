@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Catalog.Contributions.Columns;
+using SkyCD.SDK.UI.Catalog.Columns;
 using SkyCD.SDK.UI.Configuration;
 using SkyCD.SDK.UI.StatusBar;
 

@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Catalog.Contributions.PropertiesTabs;
+namespace SkyCD.SDK.UI.Catalog.PropertiesTabs;
 
 /// <summary>A per-entry tab contributed to the host's Properties dialog.</summary>
 public interface ICatalogItemPropertiesTab

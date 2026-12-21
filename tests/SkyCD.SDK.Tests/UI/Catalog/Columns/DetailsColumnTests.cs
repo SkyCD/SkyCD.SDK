@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using SkyCD.SDK.Catalog.Contributions.Columns;
-using SkyCD.SDK.Catalog.Contributions.Columns.Exceptions;
+using SkyCD.SDK.UI.Catalog.Columns;
+using SkyCD.SDK.UI.Catalog.Columns.Exceptions;
 using SkyCD.SDK.Catalog.Items;
 using Xunit;
 
-namespace SkyCD.SDK.Tests.Catalog.Contributions;
+namespace SkyCD.SDK.Tests.UI.Catalog.Columns;
 
 public sealed class DetailsColumnTests
 {

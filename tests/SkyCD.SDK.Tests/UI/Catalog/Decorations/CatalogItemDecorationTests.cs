@@ -1,8 +1,8 @@
-using SkyCD.SDK.Catalog.Contributions.Decorations;
+using SkyCD.SDK.UI.Catalog.Decorations;
 using SkyCD.SDK.Catalog.Items;
 using Xunit;
 
-namespace SkyCD.SDK.Tests.Catalog.Contributions;
+namespace SkyCD.SDK.Tests.UI.Catalog.Decorations;
 
 public sealed class CatalogItemDecorationTests
 {

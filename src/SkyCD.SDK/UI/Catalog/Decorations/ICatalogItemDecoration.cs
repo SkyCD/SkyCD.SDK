@@ -1,6 +1,6 @@
 using SkyCD.SDK.Catalog.Items;
 
-namespace SkyCD.SDK.Catalog.Contributions.Decorations;
+namespace SkyCD.SDK.UI.Catalog.Decorations;
 
 /// <summary>
 /// A visual decoration contributed by a feature plugin. The host displays the badge for catalog items

@@ -1,6 +1,6 @@
 using System;
 
-namespace SkyCD.SDK.Catalog.Contributions.PropertiesTabs;
+namespace SkyCD.SDK.UI.Catalog.PropertiesTabs;
 
 /// <summary>
 /// Raised when a feature plugin asks the host to open an entry's Properties dialog on one of its tabs.
