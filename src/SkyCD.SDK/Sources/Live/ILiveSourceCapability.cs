@@ -5,7 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Catalog.Items;
 using SkyCD.SDK.Plugins;
-using SkyCD.SDK.Properties;
 using SkyCD.SDK.Sources;
 using SkyCD.SDK.Sources.Exceptions;
 using SkyCD.SDK.Sources.Live.Configuration;
@@ -15,9 +14,6 @@ namespace SkyCD.SDK.Sources.Live;
 /// <summary>Runs a live source for catalog folders assigned to one of its supported source types.</summary>
 public interface ILiveSourceCapability : ICatalogFileSourceCapability
 {
-    /// <summary>Gets the Add to List category for the source.</summary>
-    LiveSourceType Type { get; }
-
     /// <summary>The concrete configuration model that describes this source's persisted settings.</summary>
     Type ConfigurationModelType { get; }
 
@@ -45,28 +41,14 @@ public interface ILiveSourceCapability : ICatalogFileSourceCapability
     Task RegisterAsync(CatalogItem folder, CancellationToken cancellationToken);
 
     /// <summary>Creates standalone tasks for a registered folder.</summary>
-    /// <remarks>
-    /// The host calls this after <see cref="RegisterAsync"/> and stops the tasks before
-    /// <see cref="UnregisterAsync"/>. By default Internet folders with automatic refresh enabled
-    /// receive an hourly refresh task. Sources can return their own tasks or an empty list.
-    /// </remarks>
-    IReadOnlyList<IBackgroundTask> CreateBackgroundTasks(CatalogItem folder) =>
-        Type == LiveSourceType.InternetSource &&
-        folder.Properties.GetValue<ILiveSourceConfigurationModel>(KnownPropertyKeys.LiveSourceConfiguration)?.IsEnabled == true
-            ? [new LiveSourceRefreshTask(this, folder)]
-            : [];
+    /// <remarks>The host calls this after <see cref="RegisterAsync"/> and stops the tasks before
+    /// <see cref="UnregisterAsync"/>. Override this method to supply source-specific tasks.</remarks>
+    IReadOnlyList<IBackgroundTask> CreateBackgroundTasks(CatalogItem folder) => [];
 
     /// <summary>Handles explicit Refresh for the current registered folder record and optionally reports progress from 0 to 100.</summary>
-    /// <remarks>
-    /// The default refresh reloads an opted-in Internet folder.
-    /// Sources can override this to perform a different refresh operation or to report progress.
-    /// </remarks>
+    /// <remarks>Sources can override this method to perform refresh work.</remarks>
     Task RefreshAsync(CatalogItem folder, IProgress<int>? progress,
-        CancellationToken cancellationToken) =>
-        Type == LiveSourceType.InternetSource &&
-        folder.Properties.GetValue<ILiveSourceConfigurationModel>(KnownPropertyKeys.LiveSourceConfiguration)?.IsEnabled == true
-            ? RegisterAsync(folder, cancellationToken)
-            : Task.CompletedTask;
+        CancellationToken cancellationToken) => Task.CompletedTask;
 
     /// <inheritdoc />
     Task<Stream> ICatalogFileSourceCapability.OpenCatalogItemAsStreamAsync(CatalogItem file, CancellationToken cancellationToken) =>

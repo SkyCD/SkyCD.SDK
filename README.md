@@ -171,9 +171,13 @@ errors. `IUserInterfaceService.AvailableConfigurationPages` exposes host-bound c
 `plugin:pluginId/pageId`. Call the selected page’s `OpenAsync` to open it in Options.
 `AvailableDetailsColumns` provides the searchable `IDetailsColumn` contributions and their supported comparisons.
 
-A plugin that supports downloading files from registered folders implements
-`ILiveSourceFileTransferCapability`. Protocol connectors use `ILiveSourceSession` and
-`ILiveSourceFileSession` to list directories and copy remote files within a connected session.
+Source plugins implement `ISourceFactoryCapability` for locally produced files or
+`IInternetSourceCapability` for entries collected from remote services. Both extend `ILiveSourceCapability`.
+Internet sources check remote file availability using `ExistsAsync(CatalogItem item, CancellationToken)`,
+download a cataloged file using `DownloadAsync(CatalogItem item, Stream destination, CancellationToken)`
+and receive hourly refresh tasks by default when enabled. Factory sources supply their own background tasks.
+Protocol connectors can use `ILiveSourceSession` and `ILiveSourceFileSession` to list directories and copy files
+within a connected session.
 
 Metadata gatherers that offer possible provider matches implement `IMetadataSuggestionsCapability`
 and return `MetadataSuggestion` records from `SuggestAsync`.

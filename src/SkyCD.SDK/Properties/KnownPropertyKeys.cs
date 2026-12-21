@@ -1,5 +1,3 @@
-using SkyCD.SDK.Sources.Live;
-
 namespace SkyCD.SDK.Properties;
 
 /// <summary>Stable keys for properties shared by catalog and metadata readers and writers.</summary>

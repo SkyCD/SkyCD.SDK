@@ -48,7 +48,7 @@ replacement types belonging to each destination.
 | `Capabilities.Modal` | `UI.Modal` | All types in this namespace |
 | `Capabilities.Provisioning` | `Plugins` | All types in this namespace |
 | `Capabilities.Sources` | `Sources` | `ICatalogFileSourceCapability` |
-| `Capabilities.Sources` | `Sources.Live` | `ILiveSourceCapability`, `LiveSourceRefreshTask`, `LiveSourceType` |
+| `Capabilities.Sources` | `Sources.Live` | `ILiveSourceCapability`, `InternetSourceRefreshTask` |
 | `Capabilities.Sources` | `Sources.Live.Configuration` | `ILiveSourceConfigurationArea`, `ILiveSourceConfigurationModel`, `ILiveSourceConnectionEndpoint` |
 | `Capabilities.Sources.Exceptions` | `Sources.Exceptions` | All types in this namespace |
 | `Capabilities.Sources.RemoteCatalog` | `Sources.Live.Connection` | `LiveSourceAuthMethod`, `LiveSourceCredentials`, `LiveSourceLocation`, `LiveSourceTlsMode`, `SecretSanitizer` |
@@ -133,21 +133,37 @@ replacement types belonging to each destination.
 | `RemoteTlsMode` | `LiveSourceTlsMode` |
 | `RemoteTlsUpgradeException` | `LiveSourceTlsUpgradeException` |
 
-## Live-source file transfers
+## Live-source capabilities
 
-FTP, SFTP, SMB and WebDAV plugins previously implemented `IRemoteCatalogFileSession` both on the protocol
-connection object and on the live-source plugin. There are now two roles.
+The `LiveSourceType` enum and `ILiveSource.Type` property have been removed. Implement the corresponding
+capability interface instead.
+
+| Previous source type | Replacement capability |
+| --- | --- |
+| `LiveSourceType.SourceFactory` | `Sources.Live.ISourceFactoryCapability` |
+| `LiveSourceType.InternetSource` | `Sources.Live.IInternetSourceCapability` |
+
+Both extend `ILiveSourceCapability` and inherit its configuration, registration and background-task contracts.
+Factory sources provide their own tasks. Internet sources preserve hourly automatic refresh for opted-in folders.
+The persisted `KnownPropertyKeys.LiveSourceType` key and plugin-defined `SupportedFolderTypes` IDs retain their values.
+
+FTP, SFTP, SMB, WebDAV and MAGIX plugins previously implemented `IRemoteCatalogFileSession` both on the
+connection object and on the live-source plugin.
 
 - A connected protocol session implements `Sources.Live.Sessions.ILiveSourceSession` or
-  `ILiveSourceFileSession`. These contracts own and dispose connections, list entries and optionally copy files
-  using paths within the server.
-- A plugin supporting file downloads implements `Sources.Live.ILiveSourceFileTransferCapability`, which extends
-  `ILiveSourceCapability` and copies files from registered catalog folders. The implementation uses the source
-  registration to resolve and validate the path before delegating to the protocol connection.
-  Host discovery and download dispatch use this capability.
+  `ILiveSourceFileSession` to list entries and optionally copy files using paths within the server.
+- An Internet source plugin implements `IInternetSourceCapability.DownloadAsync(CatalogItem item, Stream destination,
+  CancellationToken cancellationToken)`. It receives the current catalog item, resolves its source identity within the
+  registered folder, and writes the file to the caller-owned destination stream.
 
-Update explicit interface implementations on live-source plugins to use `ILiveSourceFileTransferCapability.CopyFileToAsync`
-and connector implementations to use `ILiveSourceFileSession.CopyFileToAsync`.
+Internet sources also implement `ExistsAsync(CatalogItem item, CancellationToken cancellationToken)` to check
+whether the registered file still exists. Return false for a confirmed missing file and propagate authentication or
+connection failures separately. The host can check availability before starting a drag-and-drop download.
+
+Hosts discover sources by their capability interface and dispatch existence checks and downloads through
+`IInternetSourceCapability`. Pass the catalog item after validating ownership of the registered source file. Connector implementations continue
+using `ILiveSourceFileSession.CopyFileToAsync`. Metadata inspection remains available through
+`ICatalogFileSourceCapability.OpenCatalogItemAsStreamAsync`.
 
 ## Localization
 

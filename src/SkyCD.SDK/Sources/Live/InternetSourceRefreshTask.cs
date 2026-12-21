@@ -5,7 +5,7 @@ using SkyCD.SDK.Plugins;
 
 namespace SkyCD.SDK.Sources.Live;
 
-internal sealed class LiveSourceRefreshTask(ILiveSourceCapability source, CatalogItem folder)
+internal sealed class InternetSourceRefreshTask(IInternetSourceCapability source, CatalogItem folder)
     : IBackgroundTask
 {
     private bool initialRun = true;

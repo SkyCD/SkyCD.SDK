@@ -34,7 +34,7 @@ public sealed class LiveSourceContractTests
     [Fact]
     public async Task LiveSourceWithoutAFileImplementationDeclinesTheFile()
     {
-        ILiveSourceCapability source = new TestLiveSource();
+        ILiveSourceCapability source = new TestFactorySource();
         var record = new CatalogItem("file", "File", CatalogItemKind.File);
 
         await Assert.ThrowsAsync<CatalogFileSourceNotSupportedException>(() =>
@@ -44,10 +44,12 @@ public sealed class LiveSourceContractTests
     [Fact]
     public async Task OptedInInternetFolderRefreshesUsingTheRegisteredFolder()
     {
-        var implementation = new TestLiveSource();
+        var implementation = new TestInternetSource();
         ILiveSourceCapability source = implementation;
         var folder = new CatalogItem("folder", "Folder", CatalogItemKind.Folder);
         Assert.Empty(source.CreateBackgroundTasks(folder));
+        await source.RefreshAsync(folder, progress: null, CancellationToken.None);
+        Assert.Empty(implementation.RefreshedFolders);
 
         folder = folder with
         {
@@ -68,7 +70,7 @@ public sealed class LiveSourceContractTests
     [Fact]
     public void StoredConfigurationParsesIntoTheDeclaredModel()
     {
-        ILiveSourceCapability source = new TestLiveSource();
+        ILiveSourceCapability source = new TestFactorySource();
         var folder = new CatalogItem("folder", "Folder", CatalogItemKind.Folder)
         {
             Properties = new PropertiesCollection
@@ -100,7 +102,7 @@ public sealed class LiveSourceContractTests
     [Fact]
     public async Task ConfigurationAreaReturnsValidatedSettingsWithoutMutatingInitialModel()
     {
-        ILiveSourceCapability source = new TestLiveSource(requiresEndpoint: true);
+        ILiveSourceCapability source = new TestFactorySource(requiresEndpoint: true);
         var initial = new TestConfiguration { Endpoint = "https://initial.test/", IsEnabled = false };
         using var configuration = await source.CreateConfigurationAreaAsync("test", null, null, initial);
         var area = Assert.IsType<SourceConfigurationArea>(configuration);
@@ -125,7 +127,7 @@ public sealed class LiveSourceContractTests
     [Fact]
     public async Task DisposingSourceAreaDoesNotChangeInitialConfiguration()
     {
-        ILiveSourceCapability source = new TestLiveSource(requiresEndpoint: true);
+        ILiveSourceCapability source = new TestFactorySource(requiresEndpoint: true);
         var initial = new TestConfiguration { Endpoint = "https://initial.test/" };
         var configuration = await source.CreateConfigurationAreaAsync("test", null, null, initial);
         var area = Assert.IsType<SourceConfigurationArea>(configuration);
@@ -141,7 +143,7 @@ public sealed class LiveSourceContractTests
     [Fact]
     public async Task LiveSourceWithoutExtraFieldsProvidesDefaultConfigurationArea()
     {
-        ILiveSourceCapability source = new TestLiveSource();
+        ILiveSourceCapability source = new TestFactorySource();
         using var area = await source.CreateConfigurationAreaAsync("test", null, null, null);
         Assert.False(area.IsChanged);
         Assert.True(await area.ValidateAsync());
@@ -186,28 +188,92 @@ public sealed class LiveSourceContractTests
 
 
     [Fact]
-    public async Task FileTransferIsASeparateLiveSourceCapability()
+    public async Task InternetSourceDownloadsTheCatalogItem()
     {
-        ILiveSourceCapability source = new TestFileTransferSource();
-        var transfer = Assert.IsAssignableFrom<ILiveSourceFileTransferCapability>(source);
+        var implementation = new TestInternetSource();
+        ILiveSourceCapability source = implementation;
+        var internet = Assert.IsAssignableFrom<IInternetSourceCapability>(source);
         Assert.IsNotAssignableFrom<ILiveSourceSession>(source);
-        Assert.IsNotAssignableFrom<ILiveSourceFileTransferCapability>(new TestLiveSource());
+        Assert.IsNotAssignableFrom<ISourceFactoryCapability>(source);
+        Assert.IsNotAssignableFrom<IInternetSourceCapability>(new TestFactorySource());
 
+        var item = new CatalogItem("file-id", "file", CatalogItemKind.File)
+        {
+            ParentId = "folder-id",
+            Path = "/folder-id/file",
+            Properties = new PropertiesCollection { [KnownPropertyKeys.LiveSourceRecordId] = "source-file-id" }
+        };
         using var output = new MemoryStream();
-        await transfer.CopyFileToAsync("/folder/file", output, CancellationToken.None);
+        await internet.DownloadAsync(item, output, CancellationToken.None);
+        Assert.Same(item, implementation.DownloadedItem);
         Assert.Equal(new byte[] { 1, 2, 3 }, output.ToArray());
     }
 
-    private sealed class TestFileTransferSource : TestLiveSource, ILiveSourceFileTransferCapability
+    [Fact]
+    public async Task InternetSourceChecksExistenceUsingTheCatalogItem()
     {
-        public Task CopyFileToAsync(string path, Stream destination, CancellationToken cancellationToken) =>
-            destination.WriteAsync(new byte[] { 1, 2, 3 }, cancellationToken).AsTask();
+        var implementation = new TestInternetSource();
+        IInternetSourceCapability internet = implementation;
+        var item = new CatalogItem("file-id", "file", CatalogItemKind.File)
+        {
+            ParentId = "folder-id",
+            Properties = new PropertiesCollection { [KnownPropertyKeys.LiveSourceRecordId] = "source-file-id" }
+        };
+
+        Assert.True(await internet.ExistsAsync(item, CancellationToken.None));
+        Assert.Same(item, implementation.CheckedItem);
+
+        var missing = item with
+        {
+            Properties = new PropertiesCollection { [KnownPropertyKeys.LiveSourceRecordId] = "missing-file-id" }
+        };
+        Assert.False(await internet.ExistsAsync(missing, CancellationToken.None));
+        Assert.Same(missing, implementation.CheckedItem);
     }
 
-    private class TestLiveSource(bool requiresEndpoint = false) : ILiveSourceCapability
+    [Fact]
+    public async Task FactorySourceHasNoDefaultRefreshTasksEvenWhenEnabled()
+    {
+        var implementation = new TestFactorySource();
+        ILiveSourceCapability source = implementation;
+        Assert.IsAssignableFrom<ISourceFactoryCapability>(source);
+        var folder = new CatalogItem("folder", "Folder", CatalogItemKind.Folder)
+        {
+            Properties = new PropertiesCollection
+            {
+                [KnownPropertyKeys.LiveSourceConfiguration] = new TestConfiguration { IsEnabled = true }
+            }
+        };
+
+        Assert.Empty(source.CreateBackgroundTasks(folder));
+        await source.RefreshAsync(folder, progress: null, CancellationToken.None);
+        Assert.Empty(implementation.RefreshedFolders);
+    }
+
+    private sealed class TestInternetSource : TestLiveSource, IInternetSourceCapability
+    {
+        public CatalogItem? CheckedItem { get; private set; }
+        public CatalogItem? DownloadedItem { get; private set; }
+
+        public Task<bool> ExistsAsync(CatalogItem item, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            CheckedItem = item;
+            return Task.FromResult(item.Properties.GetValue<string>(KnownPropertyKeys.LiveSourceRecordId) == "source-file-id");
+        }
+
+        public Task DownloadAsync(CatalogItem item, Stream destination, CancellationToken cancellationToken)
+        {
+            DownloadedItem = item;
+            return destination.WriteAsync(new byte[] { 1, 2, 3 }, cancellationToken).AsTask();
+        }
+    }
+
+    private sealed class TestFactorySource(bool requiresEndpoint = false) : TestLiveSource(requiresEndpoint), ISourceFactoryCapability;
+
+    private abstract class TestLiveSource(bool requiresEndpoint = false) : ILiveSourceCapability
     {
         public System.Type ConfigurationModelType => typeof(TestConfiguration);
-        public LiveSourceType Type => LiveSourceType.InternetSource;
         public IReadOnlyCollection<string> SupportedFolderTypes => [];
 
         public Task<ILiveSourceConfigurationArea> CreateConfigurationAreaAsync(string folderType, string? catalogPath,
