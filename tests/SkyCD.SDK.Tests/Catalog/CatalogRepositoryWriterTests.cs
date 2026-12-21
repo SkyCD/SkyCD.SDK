@@ -25,9 +25,8 @@ public sealed class CatalogRepositoryWriterTests
         var catalog = new Catalog();
         IFileWriterCapability writer = new MetadataWriter();
         var item = Assert.Single(await writer.AssessDataLossAsync("catalog.test", catalog));
-        Assert.Equal(FileFormatDataLossCategories.CatalogMetadata, item.Category);
-        Assert.Equal("custom", item.Name);
-        Assert.Equal(1, item.AffectedCount);
+        Assert.Equal(FileFormatDataLossCategories.CatalogMetadata, item.Key);
+        Assert.Equal(1L, item.Value);
     }
 
     [Fact]
@@ -92,12 +91,12 @@ public sealed class CatalogRepositoryWriterTests
     {
         public FileFormatDescriptor SupportedFormat { get; } = new("test", "Test", [".test"], [], false, true);
 
-        public Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string fileName,
+        public Task<FileFormatDataLossCollection> AssessDataLossAsync(string fileName,
             ICatalog catalog, CancellationToken cancellationToken = default)
         {
-            IReadOnlyList<FileFormatDataLossItem> items = catalog.Properties.Keys.Select(key =>
-                new FileFormatDataLossItem(FileFormatDataLossCategories.CatalogMetadata, key, 1)).ToList();
-            return Task.FromResult(items);
+            var loss = new FileFormatDataLossCollection();
+            loss.Add(FileFormatDataLossCategories.CatalogMetadata, catalog.Properties.Count);
+            return Task.FromResult(loss);
         }
 
         public Task<long> WriteAsync(string destinationPath, ICatalog catalog,

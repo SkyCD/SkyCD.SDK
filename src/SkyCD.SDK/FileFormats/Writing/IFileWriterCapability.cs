@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Catalog;
@@ -15,14 +14,16 @@ public interface IFileWriterCapability : IPluginCapability
     FileFormatDescriptor SupportedFormat { get; }
 
     /// <summary>Reports item and catalog-wide data that this output would lose, including catalog properties.</summary>
+    /// <remarks>Aggregate counts directly while enumerating or querying the catalog. Report zero for a category
+    /// that was assessed and has no loss. The host can use this to avoid adding a fallback warning for that category.</remarks>
     /// <param name="fileName">The intended output file name.</param>
     /// <param name="catalog">The catalog scoped to this output, including catalog-level properties and items. Query only the data the format requires.</param>
     /// <param name="cancellationToken">Cancels the assessment.</param>
-    Task<IReadOnlyList<FileFormatDataLossItem>> AssessDataLossAsync(string fileName,
+    Task<FileFormatDataLossCollection> AssessDataLossAsync(string fileName,
         ICatalog catalog, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult<IReadOnlyList<FileFormatDataLossItem>>([]);
+        return Task.FromResult(new FileFormatDataLossCollection());
     }
 
     /// <summary>Creates and closes a fresh output file and returns its size in bytes.</summary>

@@ -34,8 +34,7 @@ replacement types belonging to each destination.
 | `Capabilities.Configuration` | `UI.Configuration` | All types in this namespace |
 | `Capabilities.ContentFiltering` | `ContentFiltering` | All types in this namespace |
 | `Capabilities.FileFormats` | `FileFormats` | `FileFormatDescriptor` |
-| `Capabilities.FileFormats` | `FileFormats.DataLoss` | `FileFormatDataLossAssessment`, `FileFormatDataLossAssessmentBuilder`, `FileFormatDataLossCategories`, `FileFormatDataLossItem`, `FileFormatDataLossRequest` |
-| `Capabilities.FileFormats` | `FileFormats.DataLoss.Entries` | `FileFormatDataLossEntry`, `FileFormatDataLossFields`, `FileFormatEntryFieldSupport` |
+| `Capabilities.FileFormats` | `FileFormats.DataLoss` | `FileFormatDataLossCollection`, `FileFormatDataLossCategories` (see data-loss migration below) |
 | `Capabilities.FileFormats` | `FileFormats.Detection` | `IContentAwareFileFormatCapability`, `IFolderAwareFileFormatCapability` |
 | `Capabilities.FileFormats` | `FileFormats.Reading` | `IFileReaderCapability` |
 | `Capabilities.FileFormats` | `FileFormats.Security` | `IEncryptedPropertyService` |
@@ -137,6 +136,44 @@ replacement types belonging to each destination.
 | `RemoteTlsHandshakeException` | `LiveSourceTlsHandshakeException` |
 | `RemoteTlsMode` | `LiveSourceTlsMode` |
 | `RemoteTlsUpgradeException` | `LiveSourceTlsUpgradeException` |
+
+## File-format data-loss assessment
+
+`IFileWriterCapability.AssessDataLossAsync` now returns `FileFormatDataLossCollection`. The old item,
+request, entry snapshot, assessment builder and field-support types are removed. A writer can query counts
+from the repository or increment category totals while streaming records.
+
+```csharp
+var loss = new FileFormatDataLossCollection();
+loss.Add(FileFormatDataLossCategories.EntryIds, catalog.Items.LongCount());
+loss.Add(FileFormatDataLossCategories.CatalogMetadata, catalog.Properties.Count);
+var excessEntries = Math.Max(0, catalog.Items.LongCount() - 10_000);
+loss.Add("The format supports at most 10,000 entries", excessEntries);
+return loss;
+```
+
+Adding the same category repeatedly accumulates its 64-bit count. The collection stores one count per standard
+enum category or distinct custom string reason. Use localized, display-ready custom reasons and reuse the same
+reason text for all affected values. Report each affected value or record once in its corresponding category.
+Distinct loss reasons such as entry identifiers, entry properties, legacy path collisions and older-reader compatibility have their
+own enum values, so their counts remain meaningful without collecting individual names or sample records.
+
+The original broad categories (collections, statuses, loans, borrowers, scan exclusions, catalog metadata and
+entries) remain available for those losses. Former `Entries` field names map to the corresponding specific enum
+values, for example `id` to `EntryIds`, `parentId` to `EntryParentIds`, `contentsState` to
+`EntryContentsStates`, and all `property:...` values to `EntryProperties`.
+
+A zero count explicitly acknowledges that a category was assessed and had no loss. The host can use
+`ContainsKey` to determine whether a fallback assessment is needed, and `HasLoss` to decide whether to show
+a dialog. When merging independent assessments, use `AddRange`. Avoid summing overlapping assessments of the
+same underlying data. In particular, writers reporting a category must cover the whole category when the host
+uses that result to replace a fallback.
+
+Save, Export and Split warnings should display each positive count with the localized enum category or the
+custom reason string. The enumerated key is either a `FileFormatDataLossCategories` value or a `string`.
+Preserve special handling of older-reader compatibility advisories using their dedicated enum values.
+For legacy persisted catalog-scope summaries, read the old category/name/count records and map their counts to
+the new enum without retaining sample names.
 
 ## Live-source capabilities
 

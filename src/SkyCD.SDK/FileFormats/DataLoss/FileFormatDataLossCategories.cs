@@ -1,32 +1,98 @@
 namespace SkyCD.SDK.FileFormats.DataLoss;
 
-/// <summary>
-/// Stable category identifiers used by <see cref="FileFormatDataLossItem.Category"/>.
-/// The host localizes known identifiers and falls back to the raw value.
-/// </summary>
-public static class FileFormatDataLossCategories
+/// <summary>Fixed, localizable categories of data loss or compatibility warnings reported by a file writer.</summary>
+public enum FileFormatDataLossCategories
 {
-    /// <summary>Per-entry field loss such as status, size or custom properties.</summary>
-    public const string Entries = "entries";
+    /// <summary>Catalog entries that cannot be represented.</summary>
+    Entries,
 
     /// <summary>Virtual collection definitions.</summary>
-    public const string Collections = "collections";
+    Collections,
 
     /// <summary>Custom status definitions.</summary>
-    public const string Statuses = "statuses";
+    Statuses,
 
     /// <summary>Loan records contributed by a feature plugin.</summary>
-    public const string Loans = "loans";
+    Loans,
 
     /// <summary>Borrower or contact records contributed by a feature plugin.</summary>
-    public const string Borrowers = "borrowers";
+    Borrowers,
 
     /// <summary>User-defined scan exclusion rules.</summary>
-    public const string ScanExclusions = "scanExclusions";
+    ScanExclusions,
 
-    /// <summary>User-added AI scan exclusion MIME types.</summary>
-    public const string AiScanExclusions = "aiScanExclusions";
+    /// <summary>User-defined AI scan exclusion MIME types.</summary>
+    AiScanExclusions,
 
-    /// <summary>Catalog-level properties that the output format cannot preserve.</summary>
-    public const string CatalogMetadata = "catalogMetadata";
+    /// <summary>Catalog-level property values that the output format cannot preserve.</summary>
+    CatalogMetadata,
+
+    /// <summary>Entry identifiers.</summary>
+    EntryIds,
+
+    /// <summary>Entry parent relationships.</summary>
+    EntryParentIds,
+
+    /// <summary>Entry kinds.</summary>
+    EntryKinds,
+
+    /// <summary>Entry sizes.</summary>
+    EntrySizes,
+
+    /// <summary>Entry statuses.</summary>
+    EntryStatuses,
+
+    /// <summary>Custom entry property values.</summary>
+    EntryProperties,
+
+    /// <summary>Entry contents states, such as incomplete or unscanned.</summary>
+    EntryContentsStates,
+
+    /// <summary>Entry names changed by Windows-1252 encoding.</summary>
+    Windows1252Names,
+
+    /// <summary>Network entry kinds that cannot be retained in a legacy format.</summary>
+    LegacyNetworkKinds,
+
+    /// <summary>Stored directory sizes that cannot be retained.</summary>
+    LegacyDirectorySizes,
+
+    /// <summary>Entry sizes stored at reduced precision.</summary>
+    SizePrecision,
+
+    /// <summary>Entry names changed by legacy path syntax.</summary>
+    LegacyReservedPathSyntax,
+
+    /// <summary>Entries merged because their path capitalization differs.</summary>
+    PathCaseCollisions,
+
+    /// <summary>Entries merged because their paths normalize to the same value.</summary>
+    NormalizedPathCollisions,
+
+    /// <summary>File paths also required as folders.</summary>
+    FileFolderConflicts,
+
+    /// <summary>Entries with a whitespace-only ancestor name that cannot be retained.</summary>
+    BlankAncestorPaths,
+
+    /// <summary>Paths changed because names resemble legacy size prefixes.</summary>
+    SizeShapedPaths,
+
+    /// <summary>Entry properties whose names collide under the output format's naming rules.</summary>
+    PropertyNameCollisions,
+
+    /// <summary>Entry properties with names incompatible with older readers.</summary>
+    PropertyNameOlderReaderCompatibility,
+
+    /// <summary>Entries for which compatibility with older readers could not be checked.</summary>
+    PropertyNameOlderReaderCompatibilityUnchecked,
+
+    /// <summary>Entry property values that cannot be serialized because their typed data is malformed.</summary>
+    MalformedEntryProperties,
+
+    /// <summary>Catalog-level property values that cannot be serialized because their typed data is malformed.</summary>
+    MalformedCatalogProperties,
+
+    /// <summary>Other data that cannot be represented by the output format.</summary>
+    Other
 }

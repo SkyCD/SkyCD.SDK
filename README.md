@@ -70,7 +70,11 @@ Every discoverable capability interface inherits `SkyCD.SDK.Plugins.IPluginCapab
 and ends in `Capability`. Related service interfaces, request and result types, and callbacks live alongside
 the feature they support. See [the namespace and capability migration guide](docs/namespace-migration.md)
 for the full layout and replacement names. The stream given to `IFileWriterCapability.WriteAsync` is forward-only and writers keep its order when
-the format allows. Contract changes follow the [SDK
+the format allows. Writers report preflight loss through `FileFormatDataLossCollection`; call
+`Add(FileFormatDataLossCategories.EntryProperties, count)` to accumulate affected values by category.
+Use `Add(reason, count)` for a localized format-specific reason, and reuse the same reason for all affected values.
+Use repository count queries or streaming enumeration to keep only aggregate counts.
+Contract changes follow the [SDK
 versioning policy](https://github.com/SkyCD/SkyCD/blob/main/docs/plugins/sdk-versioning-policy.md), and authoring
 guides are in <https://github.com/SkyCD/SkyCD/tree/main/docs/plugins>.
 
