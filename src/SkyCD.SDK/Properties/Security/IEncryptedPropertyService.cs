@@ -1,8 +1,8 @@
-namespace SkyCD.SDK.FileFormats.Security;
+namespace SkyCD.SDK.Properties.Security;
 
 /// <summary>
-/// Host service for file-format capabilities that handle catalog properties in a custom
-/// payload. Call it during the current file-format read or write operation.
+/// Host service for reading and preparing protected property values within the current
+/// host-managed property protection operation.
 /// </summary>
 public interface IEncryptedPropertyService
 {

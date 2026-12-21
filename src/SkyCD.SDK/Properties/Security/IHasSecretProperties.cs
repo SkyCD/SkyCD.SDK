@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Properties;
+namespace SkyCD.SDK.Properties.Security;
 
 /// <summary>
 /// Declares the catalog property names whose values a plugin generates and that require

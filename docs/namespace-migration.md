@@ -16,7 +16,7 @@ replacement types belonging to each destination.
 | --- | --- | --- |
 | `Attributes` | `Attributes` | All types in this namespace |
 | `Capabilities` | `Plugins` | `IPluginCapability` |
-| `Capabilities` | `Properties` | `IHasSecretProperties` |
+| `Capabilities` | `Properties.Security` | `IHasSecretProperties` |
 | `Capabilities.ArtificialIntelligence` | `ArtificialIntelligence` | `IArtifactIntelligentServicesProviderCapability`, `IArtificialIntelligenceService` |
 | `Capabilities.ArtificialIntelligence` | `ArtificialIntelligence.Models` | `AIReasoningLevel`, `AIResponse`, `AttachedFile` |
 | `Capabilities.ArtificialIntelligence.Exceptions` | `ArtificialIntelligence.Exceptions` | `AiGenerationException` |
@@ -37,7 +37,7 @@ replacement types belonging to each destination.
 | `Capabilities.FileFormats` | `FileFormats.DataLoss` | `FileFormatDataLossCollection`, `FileFormatDataLossCategories` (see data-loss migration below) |
 | `Capabilities.FileFormats` | `FileFormats.Detection` | `IContentAwareFileFormatCapability`, `IFolderAwareFileFormatCapability` |
 | `Capabilities.FileFormats` | `FileFormats.Reading` | `IFileReaderCapability` |
-| `Capabilities.FileFormats` | `FileFormats.Security` | `IEncryptedPropertyService` |
+| `Capabilities.FileFormats` | `Properties.Security` | `IEncryptedPropertyService` |
 | `Capabilities.FileFormats` | `FileFormats.Writing` | `IFileExporterCapability`, `IFileWriterCapability` |
 | `Capabilities.Indexing` | `Indexing` | All types in this namespace |
 | `Capabilities.Media` | `Metadata.Gathering` | `IMetadataGathererCapability`, `MediaProgress`, `MetadataGatheringInput`, `MetadataGatheringResult` |
