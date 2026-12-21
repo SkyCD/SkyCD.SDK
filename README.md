@@ -2,13 +2,13 @@
 [![Release](https://img.shields.io/github/v/tag/SkyCD/SkyCD.SDK?style=flat-square&sort=semver&logo=github&logoColor=white&label=release&color=brightgreen)](https://github.com/SkyCD/SkyCD.SDK/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/SkyCD/SkyCD.SDK/nuget.yml?style=flat-square&branch=main&logo=github&logoColor=white&label=build)](https://github.com/SkyCD/SkyCD.SDK/actions/workflows/nuget.yml?branch=main)
 [![NuGet downloads](https://img.shields.io/nuget/dt/SkyCD.SDK?style=flat-square&logo=nuget&logoColor=white&label=NuGet%20downloads)](https://www.nuget.org/packages/SkyCD.SDK)
-[![.NET](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSkyCD%2FSkyCD.SDK%2Fmain%2FSkyCD.SDK.csproj&query=%2F%2FTargetFramework%5B1%5D&label=.NET&color=512BD4&logo=dotnet&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/core/versions/)
+[![.NET](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSkyCD%2FSkyCD.SDK%2Fmain%2Fsrc%2FSkyCD.SDK%2FSkyCD.SDK.csproj&query=%2F%2FTargetFramework%5B1%5D&label=.NET&color=512BD4&logo=dotnet&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/core/versions/)
 
 # SkyCD.SDK
 
 SkyCD catalogs physical and digital media collections, and plugins are the add-ins that give it new file formats,
 online sources, menu entries and settings pages. This package holds the interfaces a plugin implements and the data
-shapes the program and the plugin pass back and forth. It contains no behavior of its own.
+shapes the program and the plugin pass back and forth, together with shared helpers for those contracts.
 
 ## Why this library?
 
@@ -28,200 +28,35 @@ package read access, and map the feed to `SkyCD.*` identifiers with `<packageSou
 
 ```powershell
 dotnet nuget add source https://nuget.pkg.github.com/SkyCD/index.json --name skycd
-dotnet add package SkyCD.SDK --version 3.0.0-alpha.116
+dotnet add package SkyCD.SDK --version 3.0.0-alpha.121
 ```
 
 ### From source
 
 Clone `https://github.com/SkyCD/SkyCD.SDK`, then restore and build the project files directly using the .NET SDK that
-`global.json` pins; there is no solution file and no git submodule.
+`global.json` pins; the solution separates the SDK project in `src/SkyCD.SDK` from its tests in `tests/SkyCD.SDK.Tests`.
 
 ```sh
-dotnet restore tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --locked-mode
-dotnet pack SkyCD.SDK.csproj --configuration Release --no-restore --output artifacts
+dotnet restore SkyCD.SDK.slnx --locked-mode
+dotnet pack src/SkyCD.SDK/SkyCD.SDK.csproj --configuration Release --no-restore --output artifacts
 dotnet nuget add source "$PWD/artifacts" --name skycd-sdk-local
 ```
 
-## Usage
+## Plugin development
 
-A plugin declares identity with assembly attributes and
-implements capability interfaces; the host injects services.
-
-### Plugin identity and capabilities
-
-The six attributes (`PluginIdAttribute`, `MinHostVersionAttribute`, `MaxHostVersionAttribute`,
-`RequiredPluginAttribute`, `NamedServiceAttribute`) are in
-[`SkyCD.SDK.Attributes`](Attributes).
-
-```csharp
-using SkyCD.SDK.Attributes;
-using SkyCD.SDK.Capabilities.Configuration;
-
-[assembly: PluginId("com.example.myplugin")]
-[assembly: MinHostVersion("3.0.0")]
-public sealed class MyPlugin : IPluginConfigurationCapability
-{
-    // Implement each capability member the host calls.
-}
-```
-
-Capabilities and the models crossing them are grouped by area under `SkyCD.SDK.Capabilities.*`: file formats, media
-and metadata, catalog, sources, menus and modals, configuration, CLI, AI, translation, filtering, indexing, logging,
-networking and storage. The stream given to `IFileWriter.WriteAsync` is forward-only and writers keep its order when
-the format allows. Contract changes follow the [SDK
-versioning policy](https://github.com/SkyCD/SkyCD/blob/main/docs/plugins/sdk-versioning-policy.md), and authoring
-guides are in <https://github.com/SkyCD/SkyCD/tree/main/docs/plugins>.
-
-### Services, storage and diagnostics
-
-Host services are constructor parameters, which keeps a capability testable with fakes: `ICatalogCollection` for catalogs,
-catalog records and live sources, `IMimeTypeCollection` for MIME type mappings, `IPluginDatabaseService` for typed plugin settings and data collections, and
-`Microsoft.Extensions.Logging.ILogger` for diagnostics. Application-scoped storage needs no open catalog, and
-migrating storage needs only the same plugin ID and table names.
-
-```csharp
-using System.Linq;
-using SkyCD.SDK.Capabilities;
-using Microsoft.Extensions.Logging;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Models;
-using SkyCD.SDK.Services;
-
-public sealed class PluginSettings : IModel<string>
-{
-    public string Id => "settings";
-    public bool Enabled { get; set; }
-    public string? DefaultFolder { get; set; }
-}
-
-public sealed class TrustedHost : IModel<string>
-{
-    public string Id { get; set; } = string.Empty;
-    public string Fingerprint { get; set; } = string.Empty;
-}
-
-public sealed class TrustCapability(IPluginDatabaseService storage, ILogger logger) : IPluginCapability
-{
-    private readonly IPluginSettingsCollection<PluginSettings, string> settings = storage.GetSettingsCollection<PluginSettings, string>();
-    private readonly IPluginCollection<TrustedHost, string> trustedHosts = storage.GetCollection<TrustedHost, string>("trusted-hosts");
-
-    public void Trust(string hostKey, string fingerprint)
-    {
-        logger.LogDebug("Storing a trusted host key for {HostKey}.", hostKey);
-        trustedHosts[hostKey] = new TrustedHost { Id = hostKey, Fingerprint = fingerprint };
-    }
-
-    public bool IsTrusted(string hostKey) =>
-        trustedHosts.Any(host => host.Id == hostKey);
-}
-```
-
-All plugins share the settings table, but each plugin only reads and writes its own record through
-`GetSettingsCollection<TSettings, TId>()`. Lists and advanced data use plugin-owned collections retrieved by name through
-`GetCollection<TRecord, TId>(name)`; each collection is isolated to the owning plugin, keeps records typed through
-`IModel<TId>`, whose typed `Id` identifies each record within its collection. `IQueryableCollection<T, TId>` runs
-filters, ordering, paging, scalar projections, `Count`, `LongCount` and `Any` in the storage host. Unsupported query expressions throw `NotSupportedException`. Use `CreateTemporaryCollection<TRecord, TId>` for
-short-lived data that is removed when the returned collection is disposed.
-
-All `IQueryableCollection<T, TId>` collections expose `Changed`, which reports affected records after successful backing-store changes.
-Plugins can react to committed settings changes via the inherited `IPluginSettingsCollection<TSettings, TId>.Changed` event.
-Read the current settings with `Get()` when initializing the capability and subscribe to receive the new model after
-successful persistence, including changes from other pages. Uncommitted UI edits do not raise this event. UI models
-can implement `INotifyPropertyChanged` independently if their controls need live updates.
-
-The host applies its configured logging filters. Use `IsEnabled(LogLevel.Debug)` to guard expensive diagnostic work,
-and keep credentials out of messages. Plugins migrating from the previous SDK must change their constructor parameter
-to `Microsoft.Extensions.Logging.ILogger`, use the corresponding Microsoft `LogLevel` members or logging extension
-methods, and replace `MinimumLevel` checks with `IsEnabled` calls before rebuilding.
-
-### Catalog reads, live sources and metadata
-
-Queries run in the catalog store, so filter on the supported fields (`Id`, `Name`, `ParentId`, `Status`, `Size`,
-`ChildrenCount`) only, compare text case-sensitively, and materialize asynchronously.
-
-```csharp
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Extensions;
-using SkyCD.SDK.Models;
-
-public static class Reports
-{
-    public static Task<List<CatalogItem>> LargeEntriesAsync(ICatalogCollection catalogs, CancellationToken ct) =>
-        catalogs.Active.Items
-            .Where(record => record.Size > 1_000_000_000).ToListAsync(ct);
-}
-```
-
-An `ILiveSource` returns an embedded `ILiveSourceConfigurationArea` from `CreateConfigurationAreaAsync`. The host passes the folder type, catalog path, target parent and optional initial configuration.
-On creation, the host validates the area even if unchanged, then reads `Configuration` to retrieve its validated
-typed model. The host persists that model on the folder before
-`RegisterAsync`. A source without editable fields supplies an area with its default configuration. Use the folder's token to upsert and delete
-records with stable IDs and a relative catalog path or an authorized physical path, upsert the folder's own ID
-to change its configuration, and declare credential names with `IHasSecretProperties`. Gatherers implement
-`IMetadataGatherer` with a `MetadataGatheringInput` containing the source path, URL and file information,
-return `MetadataGatheringResult.Skip` to decline input, and read description fields from
-`KnownPropertyKeys.PreferredName` and `KnownPropertyKeys.Tags`. `IRemoteCatalogMessageProvider` localizes remote
-errors. `IUserInterfaceService.AvailableConfigurationPages` exposes host-bound configuration pages keyed by
-`plugin:pluginId/pageId`. Call the selected page’s `OpenAsync` to open it in Options.
-`AvailableDetailsColumns` provides the searchable `IDetailsColumn` contributions and their supported comparisons.
-
-For catalog-bound background work, implement `ILiveSource.RegisterAsync` and `UnregisterAsync` and return
-standalone `IBackgroundTask` instances from `CreateBackgroundTasks`. SkyCD starts these tasks for each
-registered folder and cancels them before unregistration. Plugin-wide background work uses standalone
-`IBackgroundTask` implementations discovered from the plugin assembly. These contracts replace
-`IActivatablePluginCapability`, which was removed in SDK 3.0.0-alpha.101.
-
-Plugins expose `IPluginConfigurationPage` objects in `IPluginConfigurationCapability.ConfigurationPages`, keyed by
-local page IDs. Each plugin-defined `IPluginConfigurationPage` creates a new isolated
-`IPluginConfigurationPageInstance` for an Options session. Both configuration variants inherit `IConfigurationArea`
-for content, change tracking and validation. An Options page chooses the settings models and storage it needs and exposes
-`CommitAsync` and `AbortAsync`. `ValidateAsync` returns a boolean and the page instance owns its
-validation error display. On Save, the host validates all changed pages before committing any of them. `CommitAsync` persists that page's validated changes and resets the
-changed state after a successful save. Disposal automatically calls `AbortAsync` if `IsChanged` is true, so a page's
-changes need to be committed to be retained. `AbortAsync` can revert uncommitted changes or release resources; its
-default implementation completes immediately for isolated instances. An instance that implements its own disposal
-must preserve the conditional abort before releasing resources.
-`IUserInterfaceService.AvailableConfigurationPages` exposes the same page contract with qualified IDs and host-bound
-navigation. A contributed page can delegate its `OpenAsync` to the corresponding host-bound page in this registry.
-
-### Depending on another plugin
-
-Declare each provider with `[assembly: RequiredPlugin("plugin.id")]` and request
-`IPluginServiceContainer` from `SkyCD.SDK.Capabilities.Provisioning` in the consumer's constructor.
-Resolve services when performing work after activation using `GetService<TService>()` or
-`GetService("name")` for a `[NamedService("name")]` class. Lookup searches declared enabled dependencies
-in declaration order and returns null for an unavailable service. AI providers expose services through
-`IArtifactIntelligentServicesProvider.AvailableAIServiceProviders`, or a consumer takes the host's
-`IArtifactIntelligentService` and calls `AskAsync`.
-
-What a caller has to know: host methods take an optional `CancellationToken`, and most observable members return
-null rather than throwing (`FindByIdAsync`, `IPluginCollection.FindById`); exceptions stay for failures such as
-`PluginIconResolutionException` and the typed `Ai*Exception` types. Ownership is explicit:
-`ICatalogFileSource.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `IFileReader.ReadAsync` populates
-the supplied `ICatalog`, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and
-`IUserInterfaceService.ShowStatusMessage` hand back disposables. Property updates use
-`ExecuteUpdateAsync(setters => setters.SetProperty(record => record.Properties[key], value))`, which removes the
-property when the value is null; unsupported query expressions throw `NotSupportedException`, and
-`ITranslationService.Get` returns the key itself when untranslated. No type claims thread safety, and the shared
-`IHttpClientService` spaces requests per origin and leaves request, response and body-read cancellation to the caller.
-
-UI values cross as `object` because the package references no UI framework: `IConfigurationArea.Content`
-is the `object` value the host puts on screen on its UI thread and disposes with the area,
-and the `IPluginIconResolver`
-methods return an Avalonia `IImage` that their documentation comments name without the package depending on it.
+- [Getting started](docs/plugin-authoring.md) explains how to write a plugin, access host services, store data,
+  contribute catalog sources, work with scanning and file formats, and integrate with the UI.
+- [Capability and service reference](docs/capability-reference.md) helps you find the interface for a particular feature.
+- [SDK versioning policy](https://github.com/SkyCD/SkyCD/blob/main/docs/plugins/sdk-versioning-policy.md) describes compatibility.
+- [SkyCD plugin documentation](https://github.com/SkyCD/SkyCD/tree/main/docs/plugins) covers host-specific integration.
 
 ## Testing & Quality
 
 ```sh
-dotnet restore tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --locked-mode
-dotnet format SkyCD.SDK.csproj --verify-no-changes --no-restore --verbosity minimal
-dotnet format tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --verify-no-changes --no-restore --verbosity minimal
-dotnet test tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --configuration Release --no-restore
-dotnet pack SkyCD.SDK.csproj --configuration Release --no-restore --output artifacts -warnaserror
+dotnet restore SkyCD.SDK.slnx --locked-mode
+dotnet format SkyCD.SDK.slnx --verify-no-changes --no-restore --verbosity minimal
+dotnet test SkyCD.SDK.slnx --configuration Release --no-restore
+dotnet pack src/SkyCD.SDK/SkyCD.SDK.csproj --configuration Release --no-restore --output artifacts -warnaserror
 ```
 
 The `SDK NuGet` workflow (`.github/workflows/nuget.yml`) runs that sequence in its `pack` job on
@@ -229,7 +64,7 @@ The `SDK NuGet` workflow (`.github/workflows/nuget.yml`) runs that sequence in i
 workflow pins, which `global.json` selects with `rollForward: latestFeature`. The project enables
 `Nullable`, disables `ImplicitUsings`, generates an XML documentation file and commits resolved versions,
 and `.editorconfig` keeps style rules at suggestion severity, so the `-warnaserror` pack is the real warning
-gate. `tests/SkyCD.SDK.Tests` runs on xUnit: 72 `[Fact]` and `[Theory]` methods across 26 files.
+gate. `tests/SkyCD.SDK.Tests` runs on xUnit.
 
 ## Contributing
 
@@ -238,7 +73,7 @@ gate. `tests/SkyCD.SDK.Tests` runs on xUnit: 72 `[Fact]` and `[Theory]` methods 
 - Fix something: open an issue first if none covers it, then branch from `main` as `<issue>-<short-slug>`.
 - Commit messages begin with `[<issue-number>]`, as in `[12] Fix relative UNC path handling`.
 - Pull requests target `main`, start with `Fixes #<issue-number>: <issue title>`, and list the commands you ran.
-- Before committing, run the two `dotnet format` checks listed in [Testing & Quality](#testing--quality).
+- Before committing, run the `dotnet format` check listed in [Testing & Quality](#testing--quality).
 - Releasing: bump `Version` on `main`, tag that commit with the matching name such as `v3.0.0-alpha.94`, and let the
   workflow verify the tag against `PackageVersion` before `publish` pushes to GitHub Packages with `--skip-duplicate`.
 
