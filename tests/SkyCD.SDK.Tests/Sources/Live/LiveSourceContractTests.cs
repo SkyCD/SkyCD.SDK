@@ -9,7 +9,6 @@ using SkyCD.SDK.Properties;
 using SkyCD.SDK.Sources.Exceptions;
 using SkyCD.SDK.Sources.Live;
 using SkyCD.SDK.Sources.Live.Configuration;
-using SkyCD.SDK.Sources.Live.Sessions;
 using SkyCD.SDK.UI.Configuration;
 using Xunit;
 
@@ -193,7 +192,6 @@ public sealed class LiveSourceContractTests
         var implementation = new TestInternetSource();
         ILiveSourceCapability source = implementation;
         var internet = Assert.IsAssignableFrom<IInternetSourceCapability>(source);
-        Assert.IsNotAssignableFrom<ILiveSourceSession>(source);
         Assert.IsNotAssignableFrom<IFactorySourceCapability>(source);
         Assert.IsNotAssignableFrom<IInternetSourceCapability>(new TestFactorySource());
 

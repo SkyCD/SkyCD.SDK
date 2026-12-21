@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using SkyCD.SDK.Storage.Collections;
 
-namespace SkyCD.SDK.Storage.ActionLog;
+namespace SkyCD.SDK.ActionLog;
 
 /// <summary>A read-only queryable history of committed model mutations.</summary>
 public interface IActionLogCollection : IQueryableCollection<IActionLogItem, Guid>

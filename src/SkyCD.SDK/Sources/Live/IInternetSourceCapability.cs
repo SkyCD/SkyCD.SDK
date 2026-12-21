@@ -22,8 +22,9 @@ public interface IInternetSourceCapability : ILiveSourceCapability
     Task<bool> ExistsAsync(CatalogItem item, CancellationToken cancellationToken = default);
 
     /// <summary>Downloads the contents of a cataloged file belonging to a registered source.</summary>
-    /// <remarks>The host supplies the current item from the registered folder. Use the item identity and
-    /// <see cref="KnownPropertyKeys.LiveSourceRecordId"/> to resolve the source file within that registration.
+    /// <remarks>The host supplies the current catalog item from the registered folder. Use its
+    /// <see cref="CatalogItem.Path"/>, item identity and <see cref="KnownPropertyKeys.LiveSourceRecordId"/>
+    /// to resolve the source file within that registration.
     /// The caller retains ownership of the destination stream.</remarks>
     /// <param name="item">The catalog item identifying the file to download.</param>
     /// <param name="destination">The caller-owned writable stream that receives the downloaded data.</param>

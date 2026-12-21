@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.ArtificialIntelligence.Exceptions.Connection;
+using SkyCD.SDK.ArtificialIntelligence.Exceptions;
 using SkyCD.SDK.ArtificialIntelligence.Models;
 
 namespace SkyCD.SDK.ArtificialIntelligence;

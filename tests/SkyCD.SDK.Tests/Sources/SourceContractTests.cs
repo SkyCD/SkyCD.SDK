@@ -48,6 +48,23 @@ public sealed class SourceContractTests
     public void RetiredSourceContractsAreAbsent(string name) =>
         Assert.DoesNotContain(typeof(ICatalogCollection).Assembly.GetExportedTypes(), type => type.Name == name);
 
+    [Fact]
+    public void ProtocolImplementationTypesDoNotLeakIntoTheSdk()
+    {
+        var exported = typeof(ICatalogCollection).Assembly.GetExportedTypes();
+        string[] pluginOwnedTypes =
+        [
+            "ILiveSourceFileSession", "ILiveSourceSession", "LiveSourceEntry",
+            "LiveSourceLocation", "LiveSourceCredentials", "LiveSourceAuthMethod", "LiveSourceTlsMode",
+            "LiveSourceAuthenticationException", "ILiveSourceConnectionEndpoint", "ILiveSourceMessageProvider",
+            "IRemoteCatalogFileSession", "IRemoteCatalogSession", "RemoteEntry", "RemoteLocation",
+            "RemoteCredentials", "RemoteAuthMethod", "RemoteTlsMode", "RemoteAuthenticationException",
+            "SecretSanitizer"
+        ];
+
+        Assert.All(pluginOwnedTypes, name => Assert.DoesNotContain(exported, type => type.Name == name));
+    }
+
     [Theory]
     [InlineData("ICatalogSaveHostApi")]
     [InlineData("ICatalogSaveHostConsumer")]

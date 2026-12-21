@@ -171,8 +171,7 @@ records with stable IDs and a relative catalog path or an authorized physical pa
 to change its configuration, and declare credential names with `IHasSecretProperties`. Gatherers implement
 `IMetadataGathererCapability` with a `MetadataGatheringInput` containing the source path, URL and file information,
 return `MetadataGatheringResult.Skip` to decline input, and read description fields from
-`KnownPropertyKeys.PreferredName` and `KnownPropertyKeys.Tags`. `ILiveSourceMessageProvider` localizes remote
-errors. `IUserInterfaceService.AvailableConfigurationPages` exposes host-bound configuration pages keyed by
+`KnownPropertyKeys.PreferredName` and `KnownPropertyKeys.Tags`. `IUserInterfaceService.AvailableConfigurationPages` exposes host-bound configuration pages keyed by
 `plugin:pluginId/pageId`. Call the selected page’s `OpenAsync` to open it in Options.
 `AvailableDetailsColumns` provides the searchable `IDetailsColumn` contributions and their supported comparisons.
 
@@ -181,8 +180,9 @@ Source plugins implement `IFactorySourceCapability` for locally produced files o
 Internet sources check remote file availability using `ExistsAsync(CatalogItem item, CancellationToken)`,
 download a cataloged file using `DownloadAsync(CatalogItem item, Stream destination, CancellationToken)`
 and receive hourly refresh tasks by default when enabled. Factory sources supply their own background tasks.
-Protocol connectors can use `ILiveSourceSession` and `ILiveSourceFileSession` to list directories and copy files
-within a connected session.
+Internet source plugins publish ordinary `CatalogItem` records and own their connection sessions, authentication
+and transport settings, protocol errors, and localized messages. Declare protected catalog properties through `IHasSecretProperties` and use the shared
+`IEncryptedPropertyService` during host-managed property protection operations.
 
 Metadata gatherers that offer possible provider matches implement `IMetadataSuggestionsCapability`
 and return `MetadataSuggestion` records from `SuggestAsync`.
@@ -218,7 +218,8 @@ in declaration order and returns null for an unavailable service. AI providers e
 
 What a caller has to know: host methods take an optional `CancellationToken`, and most observable members return
 null rather than throwing (`FindByIdAsync`, `IPluginCollection.FindById`); exceptions stay for failures such as
-`PluginIconResolutionException` and the typed `Ai*Exception` types. Ownership is explicit:
+`PluginIconResolutionException` and `AiTargetUnavailableException`. AI providers can define their own failures
+by extending `AiGenerationException`. Ownership is explicit:
 `ICatalogFileSourceCapability.OpenCatalogItemAsStreamAsync` yields a caller-owned stream, `IFileReaderCapability.ReadAsync` populates
 the supplied `ICatalog`, `MetadataGatheringInput` closes its file on `Dispose`, and `IPluginTemporaryFileLease` and
 `IUserInterfaceService.ShowStatusMessage` hand back disposables. Property updates use

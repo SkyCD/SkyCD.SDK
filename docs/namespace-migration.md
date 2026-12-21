@@ -2,12 +2,16 @@
 
 The solution contains an SDK project under `src/SkyCD.SDK` and a test project under `tests/SkyCD.SDK.Tests`.
 Source directories match the SDK namespaces. Capability interfaces extend `IPluginCapability` and end in
-`Capability`. Supporting services, models, configuration objects and connection sessions have role-specific names.
+`Capability`. Supporting services, models and configuration objects have role-specific names.
 
 Update imports, implemented interfaces, fully qualified references (including XAML) and exception translation keys
 before recompiling the host and plugins against this preview. The package ID and assembly name remain `SkyCD.SDK`.
 
 ## Namespace layout
+
+`Catalog` and `ActionLog` are peer domains. The catalog contracts model the open catalog and its entries,
+while the action log models committed changes across collections. `Storage` contains shared collection and
+plugin data storage abstractions used by those domains.
 
 The namespaces below are relative to `SkyCD.SDK`. Where an old namespace spans multiple areas, the table lists the
 replacement types belonging to each destination.
@@ -19,10 +23,7 @@ replacement types belonging to each destination.
 | `Capabilities` | `Properties.Security` | `IHasSecretProperties` |
 | `Capabilities.ArtificialIntelligence` | `ArtificialIntelligence` | `IArtifactIntelligentServicesProviderCapability`, `IArtificialIntelligenceService` |
 | `Capabilities.ArtificialIntelligence` | `ArtificialIntelligence.Models` | `AIReasoningLevel`, `AIResponse`, `AttachedFile` |
-| `Capabilities.ArtificialIntelligence.Exceptions` | `ArtificialIntelligence.Exceptions` | `AiGenerationException` |
-| `Capabilities.ArtificialIntelligence.Exceptions` | `ArtificialIntelligence.Exceptions.Authentication` | `AiAgentNotStartedException`, `AiAuthenticationRequiredException` |
-| `Capabilities.ArtificialIntelligence.Exceptions` | `ArtificialIntelligence.Exceptions.Connection` | `AiNetworkUnreachableException`, `AiTargetUnavailableException`, `AiTimedOutException` |
-| `Capabilities.ArtificialIntelligence.Exceptions` | `ArtificialIntelligence.Exceptions.Requests` | `AiEmptyResultException`, `AiRateLimitedException`, `AiRequestRejectedException`, `AiUnknownFailureException` |
+| `Capabilities.ArtificialIntelligence.Exceptions` | `ArtificialIntelligence.Exceptions` | `AiGenerationException`, `AiTargetUnavailableException` |
 | `Capabilities.AutoTranslation` | `Localization.AutomaticTranslation` | All types in this namespace |
 | `Capabilities.Catalog` | `Catalog.Contributions.Columns` | `CatalogComparisonMethod`, `IDetailsColumn`, `IDetailsColumnsCapability` |
 | `Capabilities.Catalog` | `Catalog.Contributions.Decorations` | `ICatalogItemDecoration`, `ICatalogItemDecorationsCapability` |
@@ -48,21 +49,14 @@ replacement types belonging to each destination.
 | `Capabilities.Provisioning` | `Plugins` | All types in this namespace |
 | `Capabilities.Sources` | `Sources` | `ICatalogFileSourceCapability` |
 | `Capabilities.Sources` | `Sources.Live` | `ILiveSourceCapability`, `InternetSourceRefreshTask` |
-| `Capabilities.Sources` | `Sources.Live.Configuration` | `ILiveSourceConfigurationArea`, `ILiveSourceConfigurationModel`, `ILiveSourceConnectionEndpoint` |
+| `Capabilities.Sources` | `Sources.Live.Configuration` | `ILiveSourceConfigurationArea`, `ILiveSourceConfigurationModel` |
 | `Capabilities.Sources.Exceptions` | `Sources.Exceptions` | All types in this namespace |
-| `Capabilities.Sources.RemoteCatalog` | `Sources.Live.Connection` | `LiveSourceAuthMethod`, `LiveSourceCredentials`, `LiveSourceLocation`, `LiveSourceTlsMode`, `SecretSanitizer` |
-| `Capabilities.Sources.RemoteCatalog` | `Sources.Live.Localization` | `DefaultLiveSourceMessageProvider`, `ILiveSourceMessageProvider`, `LiveSourceMessageKeys`, `LiveSourceMessages` |
-| `Capabilities.Sources.RemoteCatalog` | `Sources.Live.Sessions` | `ILiveSourceFileSession`, `ILiveSourceSession`, `LiveSourceEntry` |
-| `Capabilities.Sources.RemoteCatalog.Exceptions` | `Sources.Live.Exceptions.Authentication` | `LiveSourceAuthenticationException`, `LiveSourceHostKeyException` |
-| `Capabilities.Sources.RemoteCatalog.Exceptions` | `Sources.Live.Exceptions.Connection` | `LiveSourceConnectionException`, `LiveSourcePlatformNotSupportedException`, `LiveSourcePortNotSupportedException`, `LiveSourceSchemeNotSupportedException` |
-| `Capabilities.Sources.RemoteCatalog.Exceptions` | `Sources.Live.Exceptions.Listing` | `LiveSourceDirectoryNotFoundException`, `LiveSourceListingNotSupportedException` |
-| `Capabilities.Sources.RemoteCatalog.Exceptions` | `Sources.Live.Exceptions.Tls` | `LiveSourceCertificateValidationException`, `LiveSourceTlsDataProtectionException`, `LiveSourceTlsException`, `LiveSourceTlsHandshakeException`, `LiveSourceTlsUpgradeException` |
 | `Capabilities.Toolbars` | `UI.Toolbars` | All types in this namespace |
 | `Capabilities.Ui` | `UI.Dialogs` | `QuestionButtons`, `QuestionResult` |
 | `Capabilities.Ui` | `UI.StatusBar` | `IStatusBarContributionCapability`, `StatusBarIcon` |
 | `Collections` | `Catalog` | `ICatalogCollection` |
 | `Collections` | `Catalog.Items` | `ICatalogItemsCollection` |
-| `Collections` | `Storage.ActionLog` | `IActionLogCollection` |
+| `Collections` | `ActionLog` | `IActionLogCollection` |
 | `Collections` | `Metadata.MimeTypes` | `IMimeTypeCollection` |
 | `Collections` | `Storage.Collections` | `IQueryableCollection` |
 | `Collections` | `Storage.PluginData` | `IPluginCollection`, `IPluginSettingsCollection`, `IPluginTemporaryCollection` |
@@ -71,7 +65,7 @@ replacement types belonging to each destination.
 | `Localization` | `Localization` | All types in this namespace |
 | `Models` | `Catalog` | `ICatalog`, `ICatalogObject` |
 | `Models` | `Catalog.Items` | `CatalogItem`, `CatalogItemContentsState`, `CatalogItemKind` |
-| `Models` | `Storage.ActionLog` | `ActionLogOperation`, `IActionLogItem` |
+| `Models` | `ActionLog` | `ActionLogOperation`, `IActionLogItem` |
 | `Models` | `Metadata.MimeTypes` | `MimeTypeMapping` |
 | `Models` | `Storage.Collections` | `IModel` |
 | `Plugins` | `Plugins` | All types in this namespace |
@@ -93,7 +87,6 @@ replacement types belonging to each destination.
 | --- | --- |
 | `CliCommandDescriptor` | `ConsoleCommandDescriptor` |
 | `CliCommandExecutionException` | `ConsoleCommandExecutionException` |
-| `DefaultRemoteCatalogMessageProvider` | `DefaultLiveSourceMessageProvider` |
 | `IArtifactIntelligentServicesProvider` | `IArtifactIntelligentServicesProviderCapability` |
 | `ICatalogFileSource` | `ICatalogFileSourceCapability` |
 | `ICatalogPropertyModelProvider` | `ICatalogPropertyModelProviderCapability` |
@@ -109,33 +102,9 @@ replacement types belonging to each destination.
 | `IProvidesMetadataSuggestions` | `IMetadataSuggestionsCapability` |
 | `IProvidesPropertiesTabs` | `IPropertiesTabsCapability` |
 | `IProvidesToolbar` | `IToolbarCapability` |
-| `IRemoteCatalogFileSession` | `ILiveSourceFileSession` |
-| `IRemoteCatalogMessageProvider` | `ILiveSourceMessageProvider` |
-| `IRemoteCatalogSession` | `ILiveSourceSession` |
-| `IRemoteConnectionEndpoint` | `ILiveSourceConnectionEndpoint` |
 | `IStatusBarContribution` | `IStatusBarContributionCapability` |
 | `ISupportsJsonOutput` | `IConsoleCommandJsonOutput` |
 | `OnlineMetadataCandidate` | `MetadataSuggestion` |
-| `RemoteAuthMethod` | `LiveSourceAuthMethod` |
-| `RemoteAuthenticationException` | `LiveSourceAuthenticationException` |
-| `RemoteCatalogMessageKeys` | `LiveSourceMessageKeys` |
-| `RemoteCatalogMessages` | `LiveSourceMessages` |
-| `RemoteCertificateValidationException` | `LiveSourceCertificateValidationException` |
-| `RemoteConnectionException` | `LiveSourceConnectionException` |
-| `RemoteCredentials` | `LiveSourceCredentials` |
-| `RemoteDirectoryNotFoundException` | `LiveSourceDirectoryNotFoundException` |
-| `RemoteEntry` | `LiveSourceEntry` |
-| `RemoteHostKeyException` | `LiveSourceHostKeyException` |
-| `RemoteListingNotSupportedException` | `LiveSourceListingNotSupportedException` |
-| `RemoteLocation` | `LiveSourceLocation` |
-| `RemotePlatformNotSupportedException` | `LiveSourcePlatformNotSupportedException` |
-| `RemotePortNotSupportedException` | `LiveSourcePortNotSupportedException` |
-| `RemoteSchemeNotSupportedException` | `LiveSourceSchemeNotSupportedException` |
-| `RemoteTlsDataProtectionException` | `LiveSourceTlsDataProtectionException` |
-| `RemoteTlsException` | `LiveSourceTlsException` |
-| `RemoteTlsHandshakeException` | `LiveSourceTlsHandshakeException` |
-| `RemoteTlsMode` | `LiveSourceTlsMode` |
-| `RemoteTlsUpgradeException` | `LiveSourceTlsUpgradeException` |
 
 ## File-format data-loss assessment
 
@@ -204,26 +173,41 @@ Both extend `ILiveSourceCapability` and inherit its configuration, registration 
 Factory sources provide their own tasks. Internet sources preserve hourly automatic refresh for opted-in folders.
 The persisted `KnownPropertyKeys.LiveSourceType` key and plugin-defined `SupportedFolderTypes` IDs retain their values.
 
-FTP, SFTP, SMB, WebDAV and MAGIX plugins previously implemented `IRemoteCatalogFileSession` both on the
-connection object and on the live-source plugin.
-
-- A connected protocol session implements `Sources.Live.Sessions.ILiveSourceSession` or
-  `ILiveSourceFileSession` to list entries and optionally copy files using paths within the server.
-- An Internet source plugin implements `IInternetSourceCapability.DownloadAsync(CatalogItem item, Stream destination,
-  CancellationToken cancellationToken)`. It receives the current catalog item, resolves its source identity within the
-  registered folder, and writes the file to the caller-owned destination stream.
+Internet source plugins implement `IInternetSourceCapability.DownloadAsync(CatalogItem item, Stream destination,
+CancellationToken cancellationToken)`. It receives the current catalog item, resolves its source identity within the
+registered folder, and writes the file to the caller-owned destination stream.
 
 Internet sources also implement `ExistsAsync(CatalogItem item, CancellationToken cancellationToken)` to check
 whether the registered file still exists. Return false for a confirmed missing file and propagate authentication or
 connection failures separately. The host can check availability before starting a drag-and-drop download.
 
 Hosts discover sources by their capability interface and dispatch existence checks and downloads through
-`IInternetSourceCapability`. Pass the catalog item after validating ownership of the registered source file. Connector implementations continue
-using `ILiveSourceFileSession.CopyFileToAsync`. Metadata inspection remains available through
-`ICatalogFileSourceCapability.OpenCatalogItemAsStreamAsync`.
+`IInternetSourceCapability`. Pass the catalog item after validating ownership of the registered source file.
+Metadata inspection remains available through `ICatalogFileSourceCapability.OpenCatalogItemAsStreamAsync`.
+Plugins publish regular `CatalogItem` records for sources, using `Path` for the item path and the existing
+`KnownPropertyKeys.LiveSourceRecordId` for the stable source identity when needed. The SDK no longer has a
+separate remote entry model or file-session capability.
+
+## Plugin-owned implementation types
+
+FTP, SFTP, SMB, WebDAV and MAGIX plugins own the code for their connections, credentials, authentication methods,
+TLS modes, endpoint models, directory entries, and connection sessions. The former
+`Capabilities.Sources.RemoteCatalog` namespace and `IRemoteConnectionEndpoint` are removed from the SDK.
+Move connector/session interfaces and transport models into the plugins that consume them. The protocol-specific
+exception types and message provider from the remote catalog namespace also belong to the owning plugins, which
+supply their own exception types and localized messages. The host and plugins that log diagnostic text own any
+redaction needed before writing those diagnostics; the previous `SecretSanitizer` utility is removed from the SDK.
+Consumers can use [Microsoft.Security.Utilities.Core](https://www.nuget.org/packages/Microsoft.Security.Utilities.Core/1.21.0)
+to perform secret masking. Its detector supports configured patterns for source URL credentials and secret assignment
+fields in addition to the precise built-in secret patterns. Configure those patterns where diagnostic text is handled.
+
+AI providers own their concrete backend error types. The SDK retains the shared `AiGenerationException` base
+and `AiTargetUnavailableException` for the host's service lookup contract. Providers can subclass the shared base
+for their own authentication, network, agent, request and response failures. Resolve their display messages through
+their plugin translation catalogs.
 
 ## Localization
 
-The remote connection message keys retain their existing literal values. The type-based keys returned by
-`ExceptionTranslationKey.FromType` use the new CLR namespace and exception type names. Update translations
-that depend on those generated keys.
+The type-based keys returned by `ExceptionTranslationKey.FromType` use the CLR namespace and exception type
+names. Update translations for moved SDK contracts and register localized messages for plugin-owned exception types
+through the plugin translation catalog.

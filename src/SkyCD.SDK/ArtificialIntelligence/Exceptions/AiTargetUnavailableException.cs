@@ -1,7 +1,6 @@
 using System;
-using SkyCD.SDK.ArtificialIntelligence.Exceptions;
 
-namespace SkyCD.SDK.ArtificialIntelligence.Exceptions.Connection;
+namespace SkyCD.SDK.ArtificialIntelligence.Exceptions;
 
 /// <summary>The selected AI service is unavailable.</summary>
 public sealed class AiTargetUnavailableException(Exception? inner = null)

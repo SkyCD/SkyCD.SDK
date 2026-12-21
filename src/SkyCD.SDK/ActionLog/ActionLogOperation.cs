@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace SkyCD.SDK.Storage.ActionLog;
+namespace SkyCD.SDK.ActionLog;
 
 /// <summary>The operation performed on a model.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ActionLogOperation>))]

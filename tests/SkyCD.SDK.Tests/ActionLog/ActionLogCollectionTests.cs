@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using SkyCD.SDK.Catalog.Items;
-using SkyCD.SDK.Storage.ActionLog;
+using SkyCD.SDK.ActionLog;
 using Xunit;
 
-namespace SkyCD.SDK.Tests.Storage.ActionLog;
+namespace SkyCD.SDK.Tests.ActionLog;
 
 public sealed class ActionLogCollectionTests
 {
