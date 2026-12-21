@@ -155,13 +155,16 @@ return loss;
 Adding the same category repeatedly accumulates its 64-bit count. The collection stores one count per standard
 enum category or distinct custom string reason. Use localized, display-ready custom reasons and reuse the same
 reason text for all affected values. Report each affected value or record once in its corresponding category.
-Distinct loss reasons such as entry identifiers, entry properties, legacy path collisions and older-reader compatibility have their
-own enum values, so their counts remain meaningful without collecting individual names or sample records.
-
-The original broad categories (collections, statuses, loans, borrowers, scan exclusions, catalog metadata and
-entries) remain available for those losses. Former `Entries` field names map to the corresponding specific enum
-values, for example `id` to `EntryIds`, `parentId` to `EntryParentIds`, `contentsState` to
-`EntryContentsStates`, and all `property:...` values to `EntryProperties`.
+The shared enum covers catalog entries, core status definitions, catalog metadata, entry fields, malformed
+property values and compatibility warnings. Format-specific reasons such as unsupported text encoding,
+legacy path restrictions, entry limits and plugin-owned data are supplied by the responsible plugin as
+localized strings. For example, a legacy writer can call `Add("Names cannot be represented in Windows-1252", count)`
+using its own translation.
+Scan exclusions and AI scan exclusions are filters used when adding items; save assessments cover the
+data present in the catalog.
+Former `Entries` field names map to the corresponding common enum values, for example `id` to `EntryIds`,
+`parentId` to `EntryParentIds`, `contentsState` to `EntryContentsStates`, and all `property:...`
+values to `EntryProperties`.
 
 A zero count explicitly acknowledges that a category was assessed and had no loss. The host can use
 `ContainsKey` to determine whether a fallback assessment is needed, and `HasLoss` to decide whether to show
@@ -171,9 +174,9 @@ uses that result to replace a fallback.
 
 Save, Export and Split warnings should display each positive count with the localized enum category or the
 custom reason string. The enumerated key is either a `FileFormatDataLossCategories` value or a `string`.
-Preserve special handling of older-reader compatibility advisories using their dedicated enum values.
+Use the general `CompatibilityWarnings` category for reader compatibility advisories that require confirmation.
 For legacy persisted catalog-scope summaries, read the old category/name/count records and map their counts to
-the new enum without retaining sample names.
+the shared enum or localized reason strings without retaining sample names.
 
 ## Live-source capabilities
 

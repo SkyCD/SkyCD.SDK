@@ -34,7 +34,7 @@ public sealed class FileFormatDataLossCollectionTests
         var second = new FileFormatDataLossCollection
         {
             FileFormatDataLossCategories.EntryIds,
-            { FileFormatDataLossCategories.Collections, 2 }
+            { FileFormatDataLossCategories.EntryNames, 2 }
         };
 
         first.AddRange(second);
@@ -42,7 +42,7 @@ public sealed class FileFormatDataLossCollectionTests
         Assert.Equal(3, first.Count);
         Assert.Equal(3_000_000_001L, first[FileFormatDataLossCategories.EntryIds]);
         Assert.Equal(0L, first[FileFormatDataLossCategories.Statuses]);
-        Assert.Equal(2L, first[FileFormatDataLossCategories.Collections]);
+        Assert.Equal(2L, first[FileFormatDataLossCategories.EntryNames]);
     }
 
     [Fact]
@@ -50,12 +50,14 @@ public sealed class FileFormatDataLossCollectionTests
     {
         const string recordLimit = "The format supports at most 10,000 entries";
         const string nameLength = "Record names are truncated";
+        const string encoding = "Names cannot be represented in Windows-1252";
         var first = new FileFormatDataLossCollection
         {
             { recordLimit, 50L },
             nameLength,
             FileFormatDataLossCategories.EntryIds,
-            "EntryIds"
+            "EntryIds",
+            { encoding, 7L }
         };
         first.Add(recordLimit, 5);
         var second = new FileFormatDataLossCollection
@@ -67,11 +69,12 @@ public sealed class FileFormatDataLossCollectionTests
 
         first.AddRange(second);
 
-        Assert.Equal(4, first.Count);
+        Assert.Equal(5, first.Count);
         Assert.Equal(75L, first[recordLimit]);
         Assert.Equal(4L, first[nameLength]);
         Assert.Equal(3L, first[FileFormatDataLossCategories.EntryIds]);
         Assert.Equal(1L, first["EntryIds"]);
+        Assert.Equal(7L, first[encoding]);
         Assert.Contains(first, item => item.Key is string reason && reason == recordLimit && item.Value == 75);
         Assert.Contains(first, item => item.Key is FileFormatDataLossCategories category &&
             category == FileFormatDataLossCategories.EntryIds && item.Value == 3);
