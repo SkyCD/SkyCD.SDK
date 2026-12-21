@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <Version>3.0.0-alpha.121</Version>
+        <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+        <!-- The single, versioned plugin-authoring surface third-party authors reference (#1014). -->
+        <IsPackable>true</IsPackable>
+        <PackageId>SkyCD.SDK</PackageId>
+        <Company>SkyCD</Company>
+        <Authors>SkyCD</Authors>
+        <Product>SkyCD SDK</Product>
+        <RepositoryUrl>https://github.com/SkyCD/SkyCD.SDK</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageLicenseExpression>BSD-2-Clause</PackageLicenseExpression>
+        <PackageTags>skycd;plugin;sdk;extensibility</PackageTags>
+        <Description>The strict plugin-authoring contract surface for SkyCD: capability, lifecycle, host-service and request/result contracts. Uses Microsoft logging abstractions; SkiaSharp, XmpCore and other implementation dependencies stay behind host services.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
+        <PackageReference Include="SkyCD.IO.FileSystem" Version="[1.4.0,2.0.0)" />
+        <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="\" />
+        <InternalsVisibleTo Include="SkyCD.Presentation" />
+        <InternalsVisibleTo Include="SkyCD.SDK.Tests" />
+    </ItemGroup>
+</Project>

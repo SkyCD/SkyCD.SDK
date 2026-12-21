@@ -2,7 +2,7 @@
 [![Release](https://img.shields.io/github/v/tag/SkyCD/SkyCD.SDK?style=flat-square&sort=semver&logo=github&logoColor=white&label=release&color=brightgreen)](https://github.com/SkyCD/SkyCD.SDK/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/SkyCD/SkyCD.SDK/nuget.yml?style=flat-square&branch=main&logo=github&logoColor=white&label=build)](https://github.com/SkyCD/SkyCD.SDK/actions/workflows/nuget.yml?branch=main)
 [![NuGet downloads](https://img.shields.io/nuget/dt/SkyCD.SDK?style=flat-square&logo=nuget&logoColor=white&label=NuGet%20downloads)](https://www.nuget.org/packages/SkyCD.SDK)
-[![.NET](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSkyCD%2FSkyCD.SDK%2Fmain%2FSkyCD.SDK.csproj&query=%2F%2FTargetFramework%5B1%5D&label=.NET&color=512BD4&logo=dotnet&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/core/versions/)
+[![.NET](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2FSkyCD%2FSkyCD.SDK%2Fmain%2Fsrc%2FSkyCD.SDK%2FSkyCD.SDK.csproj&query=%2F%2FTargetFramework%5B1%5D&label=.NET&color=512BD4&logo=dotnet&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/core/versions/)
 
 # SkyCD.SDK
 
@@ -34,11 +34,11 @@ dotnet add package SkyCD.SDK --version 3.0.0-alpha.121
 ### From source
 
 Clone `https://github.com/SkyCD/SkyCD.SDK`, then restore and build the project files directly using the .NET SDK that
-`global.json` pins; there is no solution file and no git submodule.
+`global.json` pins; the solution separates the SDK project in `src/SkyCD.SDK` from its tests in `tests/SkyCD.SDK.Tests`.
 
 ```sh
-dotnet restore tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --locked-mode
-dotnet pack SkyCD.SDK.csproj --configuration Release --no-restore --output artifacts
+dotnet restore SkyCD.SDK.slnx --locked-mode
+dotnet pack src/SkyCD.SDK/SkyCD.SDK.csproj --configuration Release --no-restore --output artifacts
 dotnet nuget add source "$PWD/artifacts" --name skycd-sdk-local
 ```
 
@@ -51,7 +51,7 @@ implements capability interfaces; the host injects services.
 
 The five attributes (`PluginIdAttribute`, `MinHostVersionAttribute`, `MaxHostVersionAttribute`,
 `RequiredPluginAttribute`, `NamedServiceAttribute`) are in
-[`SkyCD.SDK.Attributes`](Attributes).
+[`SkyCD.SDK.Attributes`](src/SkyCD.SDK/Attributes).
 
 ```csharp
 using SkyCD.SDK.Attributes;
@@ -86,6 +86,8 @@ using System.Linq;
 using SkyCD.SDK.Plugins;
 using Microsoft.Extensions.Logging;
 using SkyCD.SDK.Storage;
+using SkyCD.SDK.Storage.Collections;
+using SkyCD.SDK.Storage.PluginData;
 
 public sealed class PluginSettings : IModel<string>
 {
@@ -145,6 +147,8 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Catalog;
+using SkyCD.SDK.Catalog.Items;
+using SkyCD.SDK.Catalog.Queries;
 
 public static class Reports
 {
@@ -162,10 +166,17 @@ records with stable IDs and a relative catalog path or an authorized physical pa
 to change its configuration, and declare credential names with `IHasSecretProperties`. Gatherers implement
 `IMetadataGathererCapability` with a `MetadataGatheringInput` containing the source path, URL and file information,
 return `MetadataGatheringResult.Skip` to decline input, and read description fields from
-`KnownPropertyKeys.PreferredName` and `KnownPropertyKeys.Tags`. `IRemoteCatalogMessageProvider` localizes remote
+`KnownPropertyKeys.PreferredName` and `KnownPropertyKeys.Tags`. `ILiveSourceMessageProvider` localizes remote
 errors. `IUserInterfaceService.AvailableConfigurationPages` exposes host-bound configuration pages keyed by
 `plugin:pluginId/pageId`. Call the selected page’s `OpenAsync` to open it in Options.
 `AvailableDetailsColumns` provides the searchable `IDetailsColumn` contributions and their supported comparisons.
+
+A plugin that supports downloading files from registered folders implements
+`ILiveSourceFileTransferCapability`. Protocol connectors use `ILiveSourceSession` and
+`ILiveSourceFileSession` to list directories and copy remote files within a connected session.
+
+Metadata gatherers that offer possible provider matches implement `IMetadataSuggestionsCapability`
+and return `MetadataSuggestion` records from `SuggestAsync`.
 
 For catalog-bound background work, implement `ILiveSourceCapability.RegisterAsync` and `UnregisterAsync` and return
 standalone `IBackgroundTask` instances from `CreateBackgroundTasks`. SkyCD starts these tasks for each
@@ -215,11 +226,10 @@ methods return an Avalonia `IImage` that their documentation comments name witho
 ## Testing & Quality
 
 ```sh
-dotnet restore tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --locked-mode
-dotnet format SkyCD.SDK.csproj --verify-no-changes --no-restore --verbosity minimal
-dotnet format tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --verify-no-changes --no-restore --verbosity minimal
-dotnet test tests/SkyCD.SDK.Tests/SkyCD.SDK.Tests.csproj --configuration Release --no-restore
-dotnet pack SkyCD.SDK.csproj --configuration Release --no-restore --output artifacts -warnaserror
+dotnet restore SkyCD.SDK.slnx --locked-mode
+dotnet format SkyCD.SDK.slnx --verify-no-changes --no-restore --verbosity minimal
+dotnet test SkyCD.SDK.slnx --configuration Release --no-restore
+dotnet pack src/SkyCD.SDK/SkyCD.SDK.csproj --configuration Release --no-restore --output artifacts -warnaserror
 ```
 
 The `SDK NuGet` workflow (`.github/workflows/nuget.yml`) runs that sequence in its `pack` job on
