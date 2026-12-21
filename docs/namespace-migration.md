@@ -115,6 +115,7 @@ replacement types belonging to each destination.
 | `IRemoteCatalogSession` | `ILiveSourceSession` |
 | `IRemoteConnectionEndpoint` | `ILiveSourceConnectionEndpoint` |
 | `IStatusBarContribution` | `IStatusBarContributionCapability` |
+| `ISupportsJsonOutput` | `IConsoleCommandJsonOutput` |
 | `OnlineMetadataCandidate` | `MetadataSuggestion` |
 | `RemoteAuthMethod` | `LiveSourceAuthMethod` |
 | `RemoteAuthenticationException` | `LiveSourceAuthenticationException` |

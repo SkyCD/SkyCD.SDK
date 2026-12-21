@@ -9,7 +9,7 @@ namespace SkyCD.SDK.Console;
 /// <summary>Provides programmatic access to commands the host makes available for automation.</summary>
 public interface IConsoleCommandService
 {
-    /// <summary>Lists built-in and registered plugin commands that implement <see cref="ISupportsJsonOutput"/>, with their argument schemas.</summary>
+    /// <summary>Lists built-in and registered plugin commands that implement <see cref="IConsoleCommandJsonOutput"/>, with their argument schemas.</summary>
     IReadOnlyList<ConsoleCommandDescriptor> AvailableCommands { get; }
 
     /// <summary>Executes an available command with named arguments or an args array.</summary>
