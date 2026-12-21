@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Metadata.Gathering;
+namespace SkyCD.SDK.Catalog.Processing.Metadata.Gathering;
 
 /// <summary>The successful outcome or intentional skip of one gatherer invocation. Failures are reported through exceptions.</summary>
 public sealed record MetadataGatheringResult(string SourceId, string? SourceUrl)

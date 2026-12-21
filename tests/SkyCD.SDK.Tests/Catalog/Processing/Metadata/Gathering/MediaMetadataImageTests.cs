@@ -1,8 +1,8 @@
-using SkyCD.SDK.Metadata.Gathering;
+using SkyCD.SDK.Catalog.Processing.Metadata.Gathering;
 using SkyCD.SDK.Properties;
 using Xunit;
 
-namespace SkyCD.SDK.Tests.Metadata.Gathering;
+namespace SkyCD.SDK.Tests.Catalog.Processing.Metadata.Gathering;
 
 public sealed class MediaMetadataImageTests
 {

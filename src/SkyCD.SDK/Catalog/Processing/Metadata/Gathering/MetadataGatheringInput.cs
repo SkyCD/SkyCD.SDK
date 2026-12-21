@@ -4,10 +4,10 @@ using System.IO;
 using System.Linq;
 using FileSystemStream = SkyCD.IO.FileSystem.Stream;
 using IOPath = System.IO.Path;
-using SkyCD.SDK.Indexing;
-using SkyCD.SDK.Metadata.Gathering.Exceptions;
+using SkyCD.SDK.Catalog.Processing.Indexing;
+using SkyCD.SDK.Catalog.Processing.Metadata.Gathering.Exceptions;
 
-namespace SkyCD.SDK.Metadata.Gathering;
+namespace SkyCD.SDK.Catalog.Processing.Metadata.Gathering;
 
 /// <summary>Host-provided input for the current gatherer invocation.</summary>
 public class MetadataGatheringInput : IDisposable

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Metadata.Gathering;
+using SkyCD.SDK.Catalog.Processing.Metadata.Gathering;
 
-namespace SkyCD.SDK.Metadata.Suggestions;
+namespace SkyCD.SDK.Catalog.Processing.Metadata.Suggestions;
 
 /// <summary>Optional provider record suggestions for a metadata gatherer.</summary>
 public interface IMetadataSuggestionsCapability : IMetadataGathererCapability

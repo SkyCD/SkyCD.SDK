@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using SkyCD.SDK.Plugins;
 using SkyCD.SDK.Properties;
 
-namespace SkyCD.SDK.Metadata.Gathering;
+namespace SkyCD.SDK.Catalog.Processing.Metadata.Gathering;
 
 /// <summary>Gathers facts about a catalog entry using the input available to the plugin.</summary>
 public interface IMetadataGathererCapability : IPluginCapability

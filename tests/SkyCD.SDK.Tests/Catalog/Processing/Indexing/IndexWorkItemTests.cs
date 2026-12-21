@@ -1,8 +1,8 @@
-using SkyCD.SDK.Indexing;
+using SkyCD.SDK.Catalog.Processing.Indexing;
 using SkyCD.SDK.Properties;
 using Xunit;
 
-namespace SkyCD.SDK.Tests.Indexing;
+namespace SkyCD.SDK.Tests.Catalog.Processing.Indexing;
 
 public sealed class IndexWorkItemTests
 {

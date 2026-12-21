@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Properties;
 
-namespace SkyCD.SDK.Indexing;
+namespace SkyCD.SDK.Catalog.Processing.Indexing;
 
 /// <summary>
 /// One extra source a plugin adds to the host indexing sequence. The open factory must return a new

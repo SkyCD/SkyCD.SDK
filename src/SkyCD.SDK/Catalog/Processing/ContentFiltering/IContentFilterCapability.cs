@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Plugins;
 
-namespace SkyCD.SDK.ContentFiltering;
+namespace SkyCD.SDK.Catalog.Processing.ContentFiltering;
 
 /// <summary>
 /// File exclusion evaluated while files are added or scanned. The host consults enabled

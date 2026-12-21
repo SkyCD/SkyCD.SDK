@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace SkyCD.SDK.Indexing;
+namespace SkyCD.SDK.Catalog.Processing.Indexing;
 
 /// <summary>
 /// The extra sources one provider contributes for a single input. Disposing the set releases every file
