@@ -76,13 +76,13 @@ guides are in <https://github.com/SkyCD/SkyCD/tree/main/docs/plugins>.
 
 Host services are constructor parameters, which keeps a capability testable with fakes: `ICatalogCollection` for catalogs,
 catalog records and live sources, `IMimeTypeCollection` for MIME type mappings, `IPluginDatabaseService` for typed plugin settings and data collections, and
-`SkyCD.SDK.Capabilities.Logging.ILogger` for diagnostics. Application-scoped storage needs no open catalog, and
+`Microsoft.Extensions.Logging.ILogger` for diagnostics. Application-scoped storage needs no open catalog, and
 migrating storage needs only the same plugin ID and table names.
 
 ```csharp
 using System.Linq;
 using SkyCD.SDK.Capabilities;
-using SkyCD.SDK.Capabilities.Logging;
+using Microsoft.Extensions.Logging;
 using SkyCD.SDK.Collections;
 using SkyCD.SDK.Models;
 using SkyCD.SDK.Services;
@@ -107,7 +107,7 @@ public sealed class TrustCapability(IPluginDatabaseService storage, ILogger logg
 
     public void Trust(string hostKey, string fingerprint)
     {
-        logger.Log(PluginLogLevel.Debug, $"Storing a trusted host key for {hostKey}.");
+        logger.LogDebug("Storing a trusted host key for {HostKey}.", hostKey);
         trustedHosts[hostKey] = new TrustedHost { Id = hostKey, Fingerprint = fingerprint };
     }
 
@@ -129,9 +129,10 @@ Read the current settings with `Get()` when initializing the capability and subs
 successful persistence, including changes from other pages. Uncommitted UI edits do not raise this event. UI models
 can implement `INotifyPropertyChanged` independently if their controls need live updates.
 
-Log levels match `--log-level`: 0 None, 1 Critical, 2 Error, 3 Warning, 4 Information, 5 Debug, 6 Trace. Read
-`MinimumLevel` for the host's threshold, guard expensive messages with `IsEnabled(PluginLogLevel.Debug)`, alias the
-type when the project also uses `Microsoft.Extensions.Logging.ILogger`, and keep credentials out of the text.
+The host applies its configured logging filters. Use `IsEnabled(LogLevel.Debug)` to guard expensive diagnostic work,
+and keep credentials out of messages. Plugins migrating from the previous SDK must change their constructor parameter
+to `Microsoft.Extensions.Logging.ILogger`, use the corresponding Microsoft `LogLevel` members or logging extension
+methods, and replace `MinimumLevel` checks with `IsEnabled` calls before rebuilding.
 
 ### Catalog reads, live sources and metadata
 
@@ -241,6 +242,6 @@ gate. `tests/SkyCD.SDK.Tests` runs on xUnit: 72 `[Fact]` and `[Theory]` methods 
 - Releasing: bump `Version` on `main`, tag that commit with the matching name such as `v3.0.0-alpha.94`, and let the
   workflow verify the tag against `PackageVersion` before `publish` pushes to GitHub Packages with `--skip-duplicate`.
 
-The SDK uses the first-party SkyCD.IO.FileSystem package for bounded stream reads. Its public contracts use base class library types; the filesystem package also carries the GirCore dependencies used by its Linux file replacement functionality.
+The SDK references Microsoft.Extensions.Logging.Abstractions for plugin diagnostics and uses the first-party SkyCD.IO.FileSystem package for bounded stream reads. Its public contracts use base class library types; the filesystem package also carries the GirCore dependencies used by its Linux file replacement functionality.
 
 Runtime providers and requirement declarations are available in the separate [SkyCD.Runtime.Environments](https://github.com/SkyCD/SkyCD.Runtime.Environments) package.
