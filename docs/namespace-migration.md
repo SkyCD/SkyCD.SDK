@@ -184,6 +184,12 @@ understand the actual compatibility issue requiring confirmation.
 For legacy persisted catalog-scope summaries, read the old category/name/count records and map their counts to
 the shared enum or localized reason strings without retaining sample names.
 
+## Index work items
+
+`IndexWorkItem.Properties` now uses the shared `SkyCD.SDK.Properties.PropertiesCollection` type.
+Initialize each contributed item with a property collection or populate its default empty collection.
+Use the property bag's typed `GetValue<T>` method when reading values.
+
 ## Live-source capabilities
 
 The `LiveSourceType` enum and `ILiveSource.Type` property have been removed. Implement the corresponding

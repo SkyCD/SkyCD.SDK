@@ -1,9 +1,8 @@
 using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.SDK.Properties;
 
 namespace SkyCD.SDK.Indexing;
 
@@ -18,5 +17,5 @@ public sealed record IndexWorkItem(
     DateTimeOffset? ModifiedUtc = null)
 {
     /// <summary>Properties already known about the contributed item.</summary>
-    public IReadOnlyDictionary<string, object> Properties { get; init; } = ReadOnlyDictionary<string, object>.Empty;
+    public PropertiesCollection Properties { get; init; } = new();
 }
