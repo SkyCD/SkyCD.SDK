@@ -101,6 +101,36 @@ public sealed class ContextMenuContributionsTests
         Assert.Equal(0, attachment.Order);
     }
 
+    [Theory]
+    [InlineData(false, "Tools")]
+    [InlineData(true, "")]
+    public async Task ToggleableMenuItem_CanBeRegisteredAsAnAttachment(bool contextMenu, string location)
+    {
+        IMenuPluginCapability capability = new ToggleMenuPlugin();
+        IAttachesToExistingMenuItem attachment = Assert.Single(contextMenu
+            ? capability.ContextMenuContributions
+            : capability.MenuContributions);
+        var toggle = Assert.IsAssignableFrom<IToggleableMenuItem>(attachment);
+        using var catalog = new TestCatalog();
+        IReadOnlyCollection<CatalogItem> selection = [new CatalogItem("item", "Item", CatalogItemKind.File)];
+
+        Assert.Equal(location, attachment.Location);
+        Assert.False(toggle.IsActivated);
+        await attachment.ExecuteAsync(catalog, selection);
+        Assert.True(toggle.IsActivated);
+    }
+
+    private sealed class ToggleMenuPlugin : IMenuPluginCapability
+    {
+        public IReadOnlyCollection<IAttachesToExistingMenuItem> MenuContributions => [new AttachedToggleMenuItem("Tools")];
+        public IReadOnlyCollection<IAttachesToExistingMenuItem> ContextMenuContributions => [new AttachedToggleMenuItem("")];
+    }
+
+    private sealed class AttachedToggleMenuItem(string location) : ToggleMenuItem, IAttachesToExistingMenuItem
+    {
+        public string Location => location;
+    }
+
     private sealed class ContextMenuPlugin : IMenuPluginCapability
     {
         public IReadOnlyCollection<IAttachesToExistingMenuItem> MenuContributions => [];
@@ -158,7 +188,7 @@ public sealed class ContextMenuContributionsTests
         }
     }
 
-    private sealed class ToggleMenuItem : IToggleableMenuItem
+    private class ToggleMenuItem : IToggleableMenuItem
     {
         public string CommandId => "demo.locate";
         public string Title => "Open in Locations";
