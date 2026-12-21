@@ -35,7 +35,7 @@ public sealed class ContextMenuContributionsTests
     [Fact]
     public async Task ToggleableContribution_ExposesAvailabilityAndExecutesWithSelection()
     {
-        IToggleableMenu contribution = new ToggleMenuItem();
+        IToggleableMenuItem contribution = new ToggleMenuItem();
         var selectedItem = new CatalogItem("item", "Item", CatalogItemKind.File);
         using var catalog = new TestCatalog();
         IReadOnlyCollection<CatalogItem> selection = new List<CatalogItem> { selectedItem }.AsReadOnly();
@@ -135,7 +135,7 @@ public sealed class ContextMenuContributionsTests
         }
     }
 
-    private sealed class ToggleMenuItem : IToggleableMenu
+    private sealed class ToggleMenuItem : IToggleableMenuItem
     {
         public string CommandId => "demo.locate";
         public string Title => "Open in Locations";
