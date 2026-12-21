@@ -3,7 +3,7 @@ using SkyCD.SDK.Catalog.Items;
 using SkyCD.SDK.FileFormats;
 using SkyCD.SDK.FileFormats.DataLoss;
 using SkyCD.SDK.FileFormats.Writing;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Catalog.Properties;
 using Xunit;
 
 namespace SkyCD.SDK.Tests.Catalog;

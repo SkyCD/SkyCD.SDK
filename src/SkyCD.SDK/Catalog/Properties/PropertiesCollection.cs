@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-namespace SkyCD.SDK.Properties;
+namespace SkyCD.SDK.Catalog.Properties;
 
 /// <summary>A mutable property bag for ordinary edits.</summary>
 public sealed class PropertiesCollection : IPropertiesCollection, IReadOnlyDictionary<string, object?>

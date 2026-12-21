@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Properties.Security;
+namespace SkyCD.SDK.Catalog.Properties.Security;
 
 /// <summary>
 /// Host service for reading and preparing protected property values within the current

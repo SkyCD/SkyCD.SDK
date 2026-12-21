@@ -12,7 +12,8 @@ before recompiling the host and plugins against this preview. The package ID and
 `Catalog` and `ActionLog` are peer domains. The catalog contracts model the open catalog and its entries,
 while the action log models committed changes across collections. `Storage` contains shared collection and
 plugin data storage abstractions used by those domains. `Catalog.Processing` groups the indexing, metadata,
-and content-filtering contracts used when catalog entries are added or updated.
+and content-filtering contracts used when catalog entries are added or updated. `Catalog.Properties` groups
+property bags, known property keys, typed property model registration and property protection.
 
 The namespaces below are relative to `SkyCD.SDK`. Where an old namespace spans multiple areas, the table lists the
 replacement types belonging to each destination.
@@ -21,7 +22,7 @@ replacement types belonging to each destination.
 | --- | --- | --- |
 | `Attributes` | `Attributes` | All types in this namespace |
 | `Capabilities` | `Plugins` | `IPluginCapability` |
-| `Capabilities` | `Properties.Security` | `IHasSecretProperties` |
+| `Capabilities` | `Catalog.Properties.Security` | `IHasSecretProperties` |
 | `Capabilities.ArtificialIntelligence` | `ArtificialIntelligence` | `IArtifactIntelligentServicesProviderCapability`, `IArtificialIntelligenceService` |
 | `Capabilities.ArtificialIntelligence` | `ArtificialIntelligence.Models` | `AIReasoningLevel`, `AIResponse`, `AttachedFile` |
 | `Capabilities.ArtificialIntelligence.Exceptions` | `ArtificialIntelligence.Exceptions` | `AiGenerationException`, `AiTargetUnavailableException` |
@@ -29,7 +30,7 @@ replacement types belonging to each destination.
 | `Capabilities.Catalog` | `UI.Catalog.Columns` | `CatalogComparisonMethod`, `IDetailsColumn`, `IDetailsColumnsCapability` |
 | `Capabilities.Catalog` | `UI.Catalog.Decorations` | `ICatalogItemDecoration`, `ICatalogItemDecorationsCapability` |
 | `Capabilities.Catalog` | `UI.Catalog.PropertiesTabs` | `EntryDetailsTabRequestEventArgs`, `ICatalogItemPropertiesTab`, `ICatalogItemPropertiesTabInstance`, `IPropertiesTabsCapability` |
-| `Capabilities.Catalog` | `Catalog.PropertyModels` | `ICatalogPropertyModelProviderCapability` |
+| `Capabilities.Catalog` | `Catalog.Properties` | `ICatalogPropertyModelProviderCapability` |
 | `Capabilities.Catalog.Exceptions` | `UI.Catalog.Columns.Exceptions` | All types in this namespace |
 | `Capabilities.Cli` | `Console` | All types in this namespace |
 | `Capabilities.Cli.Exceptions` | `Console.Exceptions` | All types in this namespace |
@@ -39,7 +40,7 @@ replacement types belonging to each destination.
 | `Capabilities.FileFormats` | `FileFormats.DataLoss` | `FileFormatDataLossCollection`, `FileFormatDataLossCategories` (see data-loss migration below) |
 | `Capabilities.FileFormats` | `FileFormats.Detection` | `IContentAwareFileFormatCapability`, `IFolderAwareFileFormatCapability` |
 | `Capabilities.FileFormats` | `FileFormats.Reading` | `IFileReaderCapability` |
-| `Capabilities.FileFormats` | `Properties.Security` | `IEncryptedPropertyService` |
+| `Capabilities.FileFormats` | `Catalog.Properties.Security` | `IEncryptedPropertyService` |
 | `Capabilities.FileFormats` | `FileFormats.Writing` | `IFileExporterCapability`, `IFileWriterCapability` |
 | `Capabilities.Indexing` | `Catalog.Processing.Indexing` | All types in this namespace |
 | `Capabilities.Media` | `Catalog.Processing.Metadata.Gathering` | `IMetadataGathererCapability`, `MediaProgress`, `MetadataGatheringInput`, `MetadataGatheringResult` |
@@ -70,7 +71,7 @@ replacement types belonging to each destination.
 | `Models` | `Catalog.Processing.Metadata.MimeTypes` | `MimeTypeMapping` |
 | `Models` | `Storage.Collections` | `IModel` |
 | `Plugins` | `Plugins` | All types in this namespace |
-| `Properties` | `Properties` | All types in this namespace |
+| `Properties` | `Catalog.Properties` | All types in this namespace |
 | `Services` | `ArtificialIntelligence` | `IArtifactIntelligentService` |
 | `Services` | `Console` | `IConsoleCommandService` |
 | `Services` | `FileFormats` | `IFileFormatService` |
@@ -163,7 +164,7 @@ The former numeric navigation method only reported a status message.
 
 ## Index work items
 
-`IndexWorkItem.Properties` now uses the shared `SkyCD.SDK.Properties.PropertiesCollection` type.
+`IndexWorkItem.Properties` now uses the shared `SkyCD.SDK.Catalog.Properties.PropertiesCollection` type.
 Initialize each contributed item with a property collection or populate its default empty collection.
 Use the property bag's typed `GetValue<T>` method when reading values.
 

@@ -1,5 +1,5 @@
 using SkyCD.SDK.Catalog.Processing.Metadata.Gathering;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Catalog.Properties;
 using Xunit;
 
 namespace SkyCD.SDK.Tests.Catalog.Processing.Metadata.Gathering;

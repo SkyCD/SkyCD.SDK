@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using SkyCD.SDK.Catalog.PropertyModels;
+using SkyCD.SDK.Catalog.Properties;
 using Xunit;
 
-namespace SkyCD.SDK.Tests.Catalog.PropertyModels;
+namespace SkyCD.SDK.Tests.Catalog.Properties;
 
 public sealed class CatalogPropertyModelContractTests
 {

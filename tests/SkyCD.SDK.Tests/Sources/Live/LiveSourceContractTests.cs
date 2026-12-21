@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Catalog.Items;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Catalog.Properties;
 using SkyCD.SDK.Sources.Exceptions;
 using SkyCD.SDK.Sources.Live;
 using SkyCD.SDK.Sources.Live.Configuration;

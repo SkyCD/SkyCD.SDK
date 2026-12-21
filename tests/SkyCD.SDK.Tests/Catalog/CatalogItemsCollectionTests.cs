@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Catalog;
 using SkyCD.SDK.Catalog.Items;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Catalog.Properties;
 using SkyCD.SDK.Storage.Collections;
 using Xunit;
 

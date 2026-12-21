@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Plugins;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Catalog.Properties;
 
 namespace SkyCD.SDK.Catalog.Processing.Metadata.Gathering;
 

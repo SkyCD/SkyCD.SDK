@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using SkyCD.SDK.Plugins;
 
-namespace SkyCD.SDK.Catalog.PropertyModels;
+namespace SkyCD.SDK.Catalog.Properties;
 
 /// <summary>
 /// Declares catalog and item properties that the host converts between their stored property graph

@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Catalog.Properties;
 
 namespace SkyCD.SDK.Catalog.Processing.Indexing;
 

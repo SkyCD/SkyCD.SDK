@@ -1,4 +1,4 @@
-namespace SkyCD.SDK.Properties;
+namespace SkyCD.SDK.Catalog.Properties;
 
 public static partial class KnownPropertyKeys
 {
