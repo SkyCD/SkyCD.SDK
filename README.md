@@ -72,7 +72,8 @@ the feature they support. See [the namespace and capability migration guide](doc
 for the full layout and replacement names. The stream given to `IFileWriterCapability.WriteAsync` is forward-only and writers keep its order when
 the format allows. Writers report preflight loss through `FileFormatDataLossCollection`; call
 `Add(FileFormatDataLossCategories.EntryProperties, count)` to accumulate affected values by category.
-Use `Add(reason, count)` for a localized format-specific reason, and reuse the same reason for all affected values.
+Use `Add(reason, count)` for a format-specific translation key or localized reason, and reuse the same reason for all affected values.
+Call `GetTranslatedItems(translator)` to obtain the translated reasons and their counts for display.
 Use repository count queries or streaming enumeration to keep only aggregate counts.
 Contract changes follow the [SDK
 versioning policy](https://github.com/SkyCD/SkyCD/blob/main/docs/plugins/sdk-versioning-policy.md), and authoring

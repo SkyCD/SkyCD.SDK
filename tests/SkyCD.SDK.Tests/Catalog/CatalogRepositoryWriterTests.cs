@@ -15,7 +15,7 @@ public sealed class CatalogRepositoryWriterTests
     {
         var catalog = new Catalog();
         IFileWriterCapability writer = new TestWriter();
-        Assert.Empty(await writer.AssessDataLossAsync("catalog.test", catalog));
+        Assert.Equal(0, (await writer.AssessDataLossAsync("catalog.test", catalog)).Count);
         Assert.Equal(1, await writer.WriteAsync("catalog.test", catalog));
     }
 
@@ -24,7 +24,8 @@ public sealed class CatalogRepositoryWriterTests
     {
         var catalog = new Catalog();
         IFileWriterCapability writer = new MetadataWriter();
-        var item = Assert.Single(await writer.AssessDataLossAsync("catalog.test", catalog));
+        var loss = await writer.AssessDataLossAsync("catalog.test", catalog);
+        var item = Assert.Single(loss.CategoryCounts);
         Assert.Equal(FileFormatDataLossCategories.CatalogMetadata, item.Key);
         Assert.Equal(1L, item.Value);
     }

@@ -1,4 +1,5 @@
 using SkyCD.SDK.FileFormats.DataLoss;
+using SkyCD.SDK.Tests.TestSupport;
 using Xunit;
 
 namespace SkyCD.SDK.Tests.FileFormats.DataLoss;
@@ -26,16 +27,12 @@ public sealed class FileFormatDataLossCollectionTests
     [Fact]
     public void AssessmentsCombineWithoutRetainingIndividualItems()
     {
-        var first = new FileFormatDataLossCollection
-        {
-            { FileFormatDataLossCategories.EntryIds, 3_000_000_000 },
-            { FileFormatDataLossCategories.Statuses, 0 }
-        };
-        var second = new FileFormatDataLossCollection
-        {
-            FileFormatDataLossCategories.EntryIds,
-            { FileFormatDataLossCategories.EntryNames, 2 }
-        };
+        var first = new FileFormatDataLossCollection();
+        first.Add(FileFormatDataLossCategories.EntryIds, 3_000_000_000);
+        first.Add(FileFormatDataLossCategories.Statuses, 0);
+        var second = new FileFormatDataLossCollection();
+        second.Add(FileFormatDataLossCategories.EntryIds);
+        second.Add(FileFormatDataLossCategories.EntryNames, 2);
 
         first.AddRange(second);
 
@@ -52,23 +49,19 @@ public sealed class FileFormatDataLossCollectionTests
         const string nameLength = "Record names are truncated";
         const string encoding = "Names cannot be represented in Windows-1252";
         const string compatibility = "Older readers may not recognize these property names";
-        var first = new FileFormatDataLossCollection
-        {
-            { recordLimit, 50L },
-            nameLength,
-            FileFormatDataLossCategories.EntryIds,
-            "EntryIds",
-            { encoding, 7L },
-            compatibility
-        };
+        var first = new FileFormatDataLossCollection();
+        first.Add(recordLimit, 50L);
+        first.Add(nameLength);
+        first.Add(FileFormatDataLossCategories.EntryIds);
+        first.Add("EntryIds");
+        first.Add(encoding, 7L);
+        first.Add(compatibility);
         first.Add(recordLimit, 5);
         first.Add(compatibility, 2);
-        var second = new FileFormatDataLossCollection
-        {
-            { recordLimit, 20L },
-            { nameLength, 3L },
-            { FileFormatDataLossCategories.EntryIds, 2L }
-        };
+        var second = new FileFormatDataLossCollection();
+        second.Add(recordLimit, 20L);
+        second.Add(nameLength, 3L);
+        second.Add(FileFormatDataLossCategories.EntryIds, 2L);
 
         first.AddRange(second);
 
@@ -79,24 +72,19 @@ public sealed class FileFormatDataLossCollectionTests
         Assert.Equal(1L, first["EntryIds"]);
         Assert.Equal(7L, first[encoding]);
         Assert.Equal(3L, first[compatibility]);
-        Assert.Contains(first, item => item.Key is string reason && reason == recordLimit && item.Value == 75);
-        Assert.Contains(first, item => item.Key is FileFormatDataLossCategories category &&
-            category == FileFormatDataLossCategories.EntryIds && item.Value == 3);
+        Assert.Equal(75L, first.CustomReasonCounts[recordLimit]);
+        Assert.Equal(3L, first.CategoryCounts[FileFormatDataLossCategories.EntryIds]);
     }
 
     [Fact]
     public void MergeOverflowLeavesTheAssessmentUnchanged()
     {
-        var loss = new FileFormatDataLossCollection
-        {
-            { FileFormatDataLossCategories.EntryIds, 5L },
-            { "Record limit", long.MaxValue }
-        };
-        var other = new FileFormatDataLossCollection
-        {
-            FileFormatDataLossCategories.EntryIds,
-            "Record limit"
-        };
+        var loss = new FileFormatDataLossCollection();
+        loss.Add(FileFormatDataLossCategories.EntryIds, 5L);
+        loss.Add("Record limit", long.MaxValue);
+        var other = new FileFormatDataLossCollection();
+        other.Add(FileFormatDataLossCategories.EntryIds);
+        other.Add("Record limit");
 
         Assert.Throws<OverflowException>(() => loss.AddRange(other));
         Assert.Equal(5L, loss[FileFormatDataLossCategories.EntryIds]);
@@ -117,6 +105,51 @@ public sealed class FileFormatDataLossCollectionTests
     }
 
     [Fact]
+    public void TranslatedItemsShowAggregatedCountsAndSkipZeroReasons()
+    {
+        var loss = new FileFormatDataLossCollection();
+        loss.Add(FileFormatDataLossCategories.EntryNames, 2);
+        loss.Add(FileFormatDataLossCategories.EntryNames, 3);
+        loss.Add(FileFormatDataLossCategories.Statuses, 0);
+        loss.Add("plugins.fileformat.example.record_limit", 8);
+        loss.Add("Names were truncated", 3);
+        loss.Add("Unused reason", 0);
+
+        Assert.Equal(new[]
+        {
+            "5 · Elementų pavadinimai",
+            "8 · Viršytas įrašų limitas",
+            "3 · Names were truncated"
+        }, loss.GetTranslatedItems(new LossTranslationService()));
+    }
+
+    [Fact]
+    public void TranslatedItemsFallBackToReadableTextWhenKeysAreUnavailable()
+    {
+        var loss = new FileFormatDataLossCollection();
+        loss.Add(FileFormatDataLossCategories.EntryNames, 2);
+        loss.Add("Names were truncated", 3);
+
+        Assert.Equal(new[] { "entry names (2)", "Names were truncated (3)" },
+            loss.GetTranslatedItems(new CatalogTranslationService()));
+    }
+
+    private sealed class LossTranslationService : CatalogTranslationService
+    {
+        public override string Get(string key) => key switch
+        {
+            "core.file_formats.data_loss.categories.entry_names" => "Elementų pavadinimai",
+            "plugins.fileformat.example.record_limit" => "Viršytas įrašų limitas",
+            _ => key
+        };
+
+        public override string Format(string key, params object[] arguments) =>
+            key == "core.file_formats.data_loss.item_line"
+                ? $"{arguments[1]} · {arguments[0]}"
+                : base.Format(key, arguments);
+    }
+
+    [Fact]
     public void InvalidCategoriesAndCountsAreRejectedWithoutChangingTheCollection()
     {
         var loss = new FileFormatDataLossCollection();
@@ -124,7 +157,7 @@ public sealed class FileFormatDataLossCollectionTests
         Assert.Throws<ArgumentOutOfRangeException>(() => loss.Add(FileFormatDataLossCategories.EntryIds, -1));
         Assert.Throws<ArgumentException>(() => loss.Add(" "));
         Assert.Throws<ArgumentOutOfRangeException>(() => loss.Add("Truncated records", -1));
-        Assert.Empty(loss);
+        Assert.Equal(0, loss.Count);
 
         loss.Add(FileFormatDataLossCategories.EntryIds, long.MaxValue);
         Assert.Throws<OverflowException>(() => loss.Add(FileFormatDataLossCategories.EntryIds));

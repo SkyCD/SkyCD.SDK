@@ -153,8 +153,8 @@ return loss;
 ```
 
 Adding the same category repeatedly accumulates its 64-bit count. The collection stores one count per standard
-enum category or distinct custom string reason. Use localized, display-ready custom reasons and reuse the same
-reason text for all affected values. Report each affected value or record once in its corresponding category.
+enum category or distinct custom string reason. Use localized, display-ready custom reasons or fully qualified translation keys and reuse the same
+reason for all affected values. Report each affected value or record once in its corresponding category.
 The shared enum covers catalog entries, core status definitions, catalog metadata, entry fields, malformed
 property values. Format-specific reasons such as compatibility warnings, unsupported text encoding,
 legacy path restrictions, entry limits and plugin-owned data are supplied by the responsible plugin as
@@ -172,8 +172,13 @@ a dialog. When merging independent assessments, use `AddRange`. Avoid summing ov
 same underlying data. In particular, writers reporting a category must cover the whole category when the host
 uses that result to replace a fallback.
 
-Save, Export and Split warnings should display each positive count with the localized enum category or the
-custom reason string. The enumerated key is either a `FileFormatDataLossCategories` value or a `string`.
+Save, Export and Split warnings should call `loss.GetTranslatedItems(translator)` to display the localized
+reason and positive count on each line. The SDK resolves standard categories with
+`core.file_formats.data_loss.categories.<snake_case_category>` keys and formats each line with
+`core.file_formats.data_loss.item_line` (arguments: localized reason and count). Supply translations for these
+keys in the host, including a line format such as `{0} ({1:N0})`. Custom reasons may be full translation keys
+or display-ready text. The SDK also provides read-only `CategoryCounts` and `CustomReasonCounts` for structured
+reporting, such as console JSON output, and for checking category-level fallback assessments.
 Reader compatibility advisories are reported as specific, localized custom reason strings so the user can
 understand the actual compatibility issue requiring confirmation.
 For legacy persisted catalog-scope summaries, read the old category/name/count records and map their counts to
