@@ -37,7 +37,7 @@ public sealed class CatalogContributionCapabilityTests
 
     private sealed class ToolbarProvider : IProvidesToolbar
     {
-        public IReadOnlyList<ToolbarContribution> Toolbars => [];
+        public IReadOnlyList<IToolbar> Toolbars => [];
     }
 
     private sealed class TabsProvider : IProvidesPropertiesTabs
