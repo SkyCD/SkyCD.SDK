@@ -15,11 +15,13 @@
         <RepositoryUrl>https://github.com/SkyCD/SkyCD.SDK</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageIcon>package-icon.png</PackageIcon>
         <PackageLicenseExpression>BSD-2-Clause</PackageLicenseExpression>
         <PackageTags>skycd;plugin;sdk;extensibility</PackageTags>
         <Description>The strict plugin-authoring contract surface for SkyCD: capability, lifecycle, host-service and request/result contracts. Uses Microsoft logging abstractions; SkiaSharp, XmpCore and other implementation dependencies stay behind host services.</Description>
     </PropertyGroup>
     <ItemGroup>
+        <None Update="package-icon.png" Pack="true" PackagePath="/" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
         <PackageReference Include="SkyCD.IO.FileSystem" Version="[1.6.0,2.0.0)" />
         <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="\" />
