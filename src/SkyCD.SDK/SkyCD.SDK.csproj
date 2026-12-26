@@ -4,7 +4,7 @@
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <Version>3.0.0-alpha.122</Version>
+        <Version>3.0.0-alpha.123</Version>
         <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
         <!-- The single, versioned plugin-authoring surface third-party authors reference (#1014). -->
         <IsPackable>true</IsPackable>
@@ -24,6 +24,7 @@
         <PackageReference Include="SkyCD.IO.FileSystem" Version="[1.6.0,2.0.0)" />
         <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="\" />
         <InternalsVisibleTo Include="SkyCD.Presentation" />
+        <InternalsVisibleTo Include="SkyCD.App" />
         <InternalsVisibleTo Include="SkyCD.SDK.Tests" />
     </ItemGroup>
 </Project>
