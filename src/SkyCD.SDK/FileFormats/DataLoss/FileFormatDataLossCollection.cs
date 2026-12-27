@@ -118,6 +118,16 @@ public sealed class FileFormatDataLossCollection
     public IEnumerable<string> GetTranslatedItems(ITranslationService translator)
     {
         ArgumentNullException.ThrowIfNull(translator);
+        return GetTranslatedItems(translator.Get, translator.Format);
+    }
+
+    /// <summary>Gets localized display lines using the caller's translation functions.</summary>
+    /// <param name="get">Looks up the translated reason by key, returning the key when absent.</param>
+    /// <param name="format">Formats a translation key with arguments, returning the key when absent.</param>
+    public IEnumerable<string> GetTranslatedItems(Func<string, string> get, Func<string, object[], string> format)
+    {
+        ArgumentNullException.ThrowIfNull(get);
+        ArgumentNullException.ThrowIfNull(format);
 
         foreach (var (category, count) in categories)
         {
@@ -125,13 +135,13 @@ public sealed class FileFormatDataLossCollection
             {
                 var name = JsonNamingPolicy.SnakeCaseLower.ConvertName(category.ToString());
                 var key = CategoryKeyPrefix + name;
-                var reason = translator.Get(key);
+                var reason = get(key);
                 if (reason == key)
                 {
                     reason = name.Replace('_', ' ');
                 }
 
-                yield return FormatItem(translator, reason, count);
+                yield return FormatItem(format, reason, count);
             }
         }
 
@@ -139,14 +149,14 @@ public sealed class FileFormatDataLossCollection
         {
             if (count > 0)
             {
-                yield return FormatItem(translator, translator.Get(reason), count);
+                yield return FormatItem(format, get(reason), count);
             }
         }
     }
 
-    private static string FormatItem(ITranslationService translator, string reason, long count)
+    private static string FormatItem(Func<string, object[], string> format, string reason, long count)
     {
-        var line = translator.Format(ItemLineKey, reason, count);
+        var line = format(ItemLineKey, [reason, count]);
         return line == ItemLineKey
             ? string.Format(CultureInfo.CurrentCulture, "{0} ({1:N0})", reason, count)
             : line;

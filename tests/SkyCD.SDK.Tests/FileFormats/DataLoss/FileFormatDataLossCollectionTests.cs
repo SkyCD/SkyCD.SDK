@@ -130,8 +130,9 @@ public sealed class FileFormatDataLossCollectionTests
         loss.Add(FileFormatDataLossCategories.EntryNames, 2);
         loss.Add("Names were truncated", 3);
 
-        Assert.Equal(new[] { "entry names (2)", "Names were truncated (3)" },
-            loss.GetTranslatedItems(new CatalogTranslationService()));
+        var expected = new[] { "entry names (2)", "Names were truncated (3)" };
+        Assert.Equal(expected, loss.GetTranslatedItems(new CatalogTranslationService()));
+        Assert.Equal(expected, loss.GetTranslatedItems(key => key, (key, _) => key));
     }
 
     private sealed class LossTranslationService : CatalogTranslationService
