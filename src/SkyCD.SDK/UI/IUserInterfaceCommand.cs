@@ -11,27 +11,15 @@ namespace SkyCD.SDK.UI;
 /// <summary>A command that can be contributed to a menu, a toolbar, or both.</summary>
 public interface IUserInterfaceCommand : IPositionedMenuItem, IToolbarButton
 {
-    /// <summary>Gets the stable command identifier.</summary>
-    new string CommandId { get; }
-
-    /// <summary>Gets the localized description.</summary>
-    new string? Description => null;
-
-    /// <summary>Gets the localized title.</summary>
-    new string Title { get; }
-
     /// <summary>Gets required encoded PNG or monochrome SVG artwork for the toolbar.</summary>
     /// <remarks>Implement <see cref="IMenuItem.Icon"/> to also provide artwork for the menu.</remarks>
     byte[] ToolbarIcon { get; }
 
-    string IMenuItem.CommandId => CommandId;
-    string IToolbarButton.CommandId => CommandId;
-    string? IMenuItem.Description => Description;
-    string? IToolbarButton.Description => Description;
     byte[] IMenuItem.Icon => [];
+    string IToolbarButton.CommandId => ((IMenuItem)this).CommandId;
+    string? IToolbarButton.Description => ((IMenuItem)this).Description;
     byte[] IToolbarButton.Icon => ToolbarIcon;
-    string IMenuItem.Title => Title;
-    string IToolbarButton.Title => Title;
+    string IToolbarButton.Title => ((IMenuItem)this).Title;
 
     /// <summary>Executes this command when no catalog items are selected.</summary>
     new Task ExecuteAsync(ICatalog activeCatalog, CancellationToken cancellationToken = default) =>

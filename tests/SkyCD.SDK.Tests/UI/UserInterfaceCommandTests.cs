@@ -34,12 +34,13 @@ public sealed class UserInterfaceCommandTests
 
     private sealed class TestCommand : IUserInterfaceCommand
     {
-        public string CommandId => "sample";
-        public string Description => "Sample command";
         public int Executions { get; private set; }
         public string Location => "File";
-        public string Title => "Sample";
         public byte[] ToolbarIcon { get; } = [1];
+
+        string IMenuItem.CommandId => "sample";
+        string IMenuItem.Description => "Sample command";
+        string IMenuItem.Title => "Sample";
 
         public Task ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems,
             CancellationToken cancellationToken)
