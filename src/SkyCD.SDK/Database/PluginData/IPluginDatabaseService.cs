@@ -34,11 +34,30 @@ public interface IPluginDatabaseService
 
     /// <summary>Begins a transaction over the owning plugin's persistent tables.</summary>
     /// <remarks>
-    /// Open tables through the returned transaction. Handles obtained directly from this service operate
-    /// outside the transaction.
+    /// Until the transaction commits or rolls back, ordinary commands on tables obtained from this service
+    /// instance participate in the transaction, including commands on previously obtained table handles.
+    /// Reads on this instance see its uncommitted changes. Other service instances cannot see those changes
+    /// until commit. Use one transaction at a time per service instance and issue its commands sequentially.
     /// </remarks>
+    /// <exception cref="InvalidOperationException">This service instance already has an active transaction.</exception>
     /// <exception cref="NotSupportedException">The host does not implement plugin table transactions.</exception>
-    Task<IPluginDataTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
+    Task BeginTransactionAsync(CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This host does not support plugin table transactions.");
+
+    /// <summary>Finishes the active transaction and atomically publishes its changes.</summary>
+    /// <remarks>
+    /// Only a successful commit publishes table change notifications. A failed or canceled commit publishes
+    /// no changes and ends the transaction.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">There is no active transaction on this service instance.</exception>
+    /// <exception cref="NotSupportedException">The host does not implement plugin table transactions.</exception>
+    Task CommitTransactionAsync(CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This host does not support plugin table transactions.");
+
+    /// <summary>Finishes the active transaction and discards its uncommitted changes.</summary>
+    /// <remarks>Calling this method with no active transaction has no effect on a host that supports transactions.</remarks>
+    /// <exception cref="NotSupportedException">The host does not implement plugin table transactions.</exception>
+    Task RollbackTransactionAsync() =>
         throw new NotSupportedException("This host does not support plugin table transactions.");
 
     /// <summary>Creates an operation-scoped typed collection that is deleted when disposed.</summary>

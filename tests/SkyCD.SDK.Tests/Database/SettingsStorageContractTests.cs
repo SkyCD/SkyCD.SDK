@@ -182,6 +182,8 @@ public sealed class SettingsStorageContractTests
         IPluginDatabaseService storage = new InMemorySettingsStorage();
 
         await Assert.ThrowsAsync<NotSupportedException>(async () => await storage.BeginTransactionAsync());
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await storage.CommitTransactionAsync());
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await storage.RollbackTransactionAsync());
 
         var table = storage.GetCollection<NumericRecord, int>("regular");
         table.Add(new NumericRecord { Id = 42, Value = "value" });
