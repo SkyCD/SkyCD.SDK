@@ -21,6 +21,7 @@ public sealed class UserInterfaceCommandTests
         Assert.Equal(menu.Description, toolbar.Description);
         Assert.False(await menu.IsVisibleAsync(null!));
         Assert.False(await toolbar.IsVisibleAsync(null!));
+        Assert.False(menu.ShowIconInMenu);
         Assert.NotEmpty(menu.Icon);
         Assert.Same(menu.Icon, toolbar.Icon);
         Assert.True(await menu.IsEnabledAsync(null!));
@@ -39,6 +40,7 @@ public sealed class UserInterfaceCommandTests
         public string CommandId => "sample";
         public string Description => "Sample command";
         public byte[] Icon { get; } = [1];
+        public bool ShowIconInMenu => false;
         public string Title => "Sample";
 
         public Task ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems,
