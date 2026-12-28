@@ -177,13 +177,18 @@ public sealed class SettingsStorageContractTests
     }
 
     [Fact]
-    public void OlderStorageImplementationsStillSupportRegularTables()
+    public async Task OlderCollectionsKeepSingleRecordWritesWithoutAnAtomicBulkFallback()
     {
         IPluginDatabaseService storage = new InMemorySettingsStorage();
+        var table = storage.GetCollection<NumericRecord, int>("regular");
+        table.Add(new NumericRecord { Id = 42, Value = "value" });
 
-        Assert.Throws<NotSupportedException>(() => storage.GetSnapshotCollection<NumericRecord, int>("snapshot"));
-        storage.GetCollection<NumericRecord, int>("regular").Add(new NumericRecord { Id = 42, Value = "value" });
-        Assert.NotNull(storage.GetCollection<NumericRecord, int>("regular").FindById(42));
+        await Assert.ThrowsAsync<NotSupportedException>(async () =>
+            await table.UpsertRangeAsync([new NumericRecord { Id = 43, Value = "new" }]));
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await table.RemoveRangeAsync([42]));
+
+        Assert.NotNull(table.FindById(42));
+        Assert.Null(table.FindById(43));
     }
 
     private sealed class SettingsCapability(IPluginDatabaseService storage) : IPluginCapability
