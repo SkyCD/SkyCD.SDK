@@ -10,7 +10,7 @@ namespace SkyCD.SDK.Tests.UI;
 public sealed class UserInterfaceCommandTests
 {
     [Fact]
-    public async Task MenuAndToolbarShareCallbacksAndCanUseSeparateArtwork()
+    public async Task MenuAndToolbarShareCallbacksAndShareArtwork()
     {
         IUserInterfaceCommand command = new TestCommand();
         IPositionedMenuItem menu = command;
@@ -19,11 +19,10 @@ public sealed class UserInterfaceCommandTests
         Assert.Equal(menu.CommandId, toolbar.CommandId);
         Assert.Equal(menu.Title, toolbar.Title);
         Assert.Equal(menu.Description, toolbar.Description);
-        Assert.False(await command.IsVisibleAsync(null!));
         Assert.False(await menu.IsVisibleAsync(null!));
         Assert.False(await toolbar.IsVisibleAsync(null!));
-        Assert.Empty(menu.Icon);
-        Assert.Same(command.ToolbarIcon, toolbar.Icon);
+        Assert.NotEmpty(menu.Icon);
+        Assert.Same(menu.Icon, toolbar.Icon);
         Assert.True(await menu.IsEnabledAsync(null!));
         Assert.True(await toolbar.IsEnabledAsync(null!));
 
@@ -36,11 +35,11 @@ public sealed class UserInterfaceCommandTests
     {
         public int Executions { get; private set; }
         public string Location => "File";
-        public byte[] ToolbarIcon { get; } = [1];
 
-        string IMenuItem.CommandId => "sample";
-        string IMenuItem.Description => "Sample command";
-        string IMenuItem.Title => "Sample";
+        public string CommandId => "sample";
+        public string Description => "Sample command";
+        public byte[] Icon { get; } = [1];
+        public string Title => "Sample";
 
         public Task ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems,
             CancellationToken cancellationToken)
@@ -52,7 +51,7 @@ public sealed class UserInterfaceCommandTests
         public Task<bool> IsEnabledAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
             Task.FromResult(selectedCatalogItems.Count == 0);
 
-        Task<bool> IUserInterfaceCommand.IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
+        public Task<bool> IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
             Task.FromResult(false);
     }
 }
