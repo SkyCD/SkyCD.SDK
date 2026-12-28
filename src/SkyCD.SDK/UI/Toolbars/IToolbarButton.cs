@@ -7,6 +7,7 @@ using SkyCD.SDK.Database.Catalog.Items;
 namespace SkyCD.SDK.UI.Toolbars;
 
 /// <summary>Describes a plugin-provided toolbar button, its availability and execution.</summary>
+/// <remarks>A configured button stays visible with its icon when it is disabled.</remarks>
 public interface IToolbarButton
 {
     /// <summary>Gets the stable command identifier used to persist the button's position.</summary>
@@ -15,7 +16,7 @@ public interface IToolbarButton
     /// <summary>Gets the localized button title.</summary>
     string Title { get; }
 
-    /// <summary>Encoded PNG or monochrome SVG artwork, or an empty array when no icon is provided.</summary>
+    /// <summary>Encoded PNG or monochrome SVG artwork. Toolbar contributions must provide a non-empty image.</summary>
     byte[] Icon => [];
 
     /// <summary>Gets an optional localized status-bar description.</summary>
