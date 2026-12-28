@@ -17,9 +17,6 @@ public interface IUserInterfaceCommand : IPositionedMenuItem, IToolbarButton
     /// <summary>Gets the localized description.</summary>
     new string? Description => null;
 
-    /// <summary>Gets the toolbar artwork when accessed as a shared command.</summary>
-    new byte[] Icon => ToolbarIcon;
-
     /// <summary>Gets the localized title.</summary>
     new string Title { get; }
 
@@ -51,6 +48,13 @@ public interface IUserInterfaceCommand : IPositionedMenuItem, IToolbarButton
     new Task<bool> IsEnabledAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
         Task.FromResult(true);
 
+    /// <summary>Checks visibility when no catalog items are selected.</summary>
+    new Task<bool> IsVisibleAsync(ICatalog activeCatalog) => IsVisibleAsync(activeCatalog, []);
+
+    /// <summary>Checks whether the command should be displayed for the current catalog and selection.</summary>
+    new Task<bool> IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
+        ((IMenuItem)this).IsVisibleAsync(activeCatalog, selectedCatalogItems);
+
     Task IMenuItem.ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems,
         CancellationToken cancellationToken) => ExecuteAsync(activeCatalog, selectedCatalogItems, cancellationToken);
 
@@ -61,5 +65,8 @@ public interface IUserInterfaceCommand : IPositionedMenuItem, IToolbarButton
         IsEnabledAsync(activeCatalog, selectedCatalogItems);
 
     Task<bool> IToolbarButton.IsEnabledAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
-        IsEnabledAsync(activeCatalog, selectedCatalogItems);
+        ((IMenuItem)this).IsEnabledAsync(activeCatalog, selectedCatalogItems);
+
+    Task<bool> IToolbarButton.IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
+        ((IMenuItem)this).IsVisibleAsync(activeCatalog, selectedCatalogItems);
 }

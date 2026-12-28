@@ -31,6 +31,13 @@ public interface IToolbarButton
     Task<bool> IsEnabledAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
         Task.FromResult(true);
 
+    /// <summary>Checks visibility when no catalog items are selected.</summary>
+    Task<bool> IsVisibleAsync(ICatalog activeCatalog) => IsVisibleAsync(activeCatalog, []);
+
+    /// <summary>Checks whether the button should be displayed for the current catalog and selection.</summary>
+    Task<bool> IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
+        Task.FromResult(true);
+
     /// <summary>Executes this button when no catalog items are selected.</summary>
     Task ExecuteAsync(ICatalog activeCatalog, CancellationToken cancellationToken = default) =>
         ExecuteAsync(activeCatalog, [], cancellationToken);

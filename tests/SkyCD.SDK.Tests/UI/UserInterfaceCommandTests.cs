@@ -17,6 +17,10 @@ public sealed class UserInterfaceCommandTests
         IToolbarButton toolbar = command;
 
         Assert.Equal(menu.CommandId, toolbar.CommandId);
+        Assert.Equal(menu.Title, toolbar.Title);
+        Assert.Equal(menu.Description, toolbar.Description);
+        Assert.False(await menu.IsVisibleAsync(null!));
+        Assert.False(await toolbar.IsVisibleAsync(null!));
         Assert.Empty(menu.Icon);
         Assert.Same(command.ToolbarIcon, toolbar.Icon);
         Assert.True(await menu.IsEnabledAsync(null!));
@@ -30,6 +34,7 @@ public sealed class UserInterfaceCommandTests
     private sealed class TestCommand : IUserInterfaceCommand
     {
         public string CommandId => "sample";
+        public string Description => "Sample command";
         public int Executions { get; private set; }
         public string Location => "File";
         public string Title => "Sample";
@@ -44,5 +49,8 @@ public sealed class UserInterfaceCommandTests
 
         public Task<bool> IsEnabledAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
             Task.FromResult(selectedCatalogItems.Count == 0);
+
+        Task<bool> IMenuItem.IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
+            Task.FromResult(false);
     }
 }
