@@ -7,6 +7,7 @@ using SkyCD.SDK.Database.Catalog.Items;
 namespace SkyCD.SDK.UI.Toolbars;
 
 /// <summary>Describes a plugin-provided toolbar button, its availability and execution.</summary>
+/// <remarks>A configured button stays visible with its icon when it is disabled.</remarks>
 public interface IToolbarButton
 {
     /// <summary>Gets the stable command identifier used to persist the button's position.</summary>
@@ -29,13 +30,6 @@ public interface IToolbarButton
     /// Implementations must be free of side effects.
     /// </summary>
     Task<bool> IsEnabledAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
-        Task.FromResult(true);
-
-    /// <summary>Checks visibility when no catalog items are selected.</summary>
-    Task<bool> IsVisibleAsync(ICatalog activeCatalog) => IsVisibleAsync(activeCatalog, []);
-
-    /// <summary>Checks whether the button should be displayed for the current catalog and selection.</summary>
-    Task<bool> IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
         Task.FromResult(true);
 
     /// <summary>Executes this button when no catalog items are selected.</summary>

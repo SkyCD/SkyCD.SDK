@@ -12,5 +12,5 @@ namespace SkyCD.SDK.UI;
 public interface IUserInterfaceCommand : IPositionedMenuItem, IToolbarButton
 {
     /// <summary>Gets whether the shared icon should also appear in the menu.</summary>
-    bool ShowIconInMenu => true;
+    bool ShowIconInMenu => false;
 }
