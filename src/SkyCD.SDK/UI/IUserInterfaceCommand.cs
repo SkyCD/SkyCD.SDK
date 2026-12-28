@@ -53,7 +53,7 @@ public interface IUserInterfaceCommand : IPositionedMenuItem, IToolbarButton
 
     /// <summary>Checks whether the command should be displayed for the current catalog and selection.</summary>
     new Task<bool> IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
-        ((IMenuItem)this).IsVisibleAsync(activeCatalog, selectedCatalogItems);
+        Task.FromResult(true);
 
     Task IMenuItem.ExecuteAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems,
         CancellationToken cancellationToken) => ExecuteAsync(activeCatalog, selectedCatalogItems, cancellationToken);
@@ -66,6 +66,9 @@ public interface IUserInterfaceCommand : IPositionedMenuItem, IToolbarButton
 
     Task<bool> IToolbarButton.IsEnabledAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
         ((IMenuItem)this).IsEnabledAsync(activeCatalog, selectedCatalogItems);
+
+    Task<bool> IMenuItem.IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
+        IsVisibleAsync(activeCatalog, selectedCatalogItems);
 
     Task<bool> IToolbarButton.IsVisibleAsync(ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedCatalogItems) =>
         ((IMenuItem)this).IsVisibleAsync(activeCatalog, selectedCatalogItems);
