@@ -15,7 +15,7 @@ public interface IToolbarButton
     /// <summary>Gets the localized button title.</summary>
     string Title { get; }
 
-    /// <summary>Encoded PNG or monochrome SVG artwork, or an empty array when no icon is provided.</summary>
+    /// <summary>Encoded PNG or monochrome SVG artwork. Toolbar contributions must provide a non-empty image.</summary>
     byte[] Icon => [];
 
     /// <summary>Gets an optional localized status-bar description.</summary>
