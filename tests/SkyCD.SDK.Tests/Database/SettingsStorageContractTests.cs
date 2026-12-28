@@ -176,6 +176,16 @@ public sealed class SettingsStorageContractTests
         Assert.Empty(first);
     }
 
+    [Fact]
+    public void OlderStorageImplementationsStillSupportRegularTables()
+    {
+        IPluginDatabaseService storage = new InMemorySettingsStorage();
+
+        Assert.Throws<NotSupportedException>(() => storage.GetSnapshotCollection<NumericRecord, int>("snapshot"));
+        storage.GetCollection<NumericRecord, int>("regular").Add(new NumericRecord { Id = 42, Value = "value" });
+        Assert.NotNull(storage.GetCollection<NumericRecord, int>("regular").FindById(42));
+    }
+
     private sealed class SettingsCapability(IPluginDatabaseService storage) : IPluginCapability
     {
         public IPluginSettingsCollection<PluginSettings, string> Settings { get; } = storage.GetSettingsCollection<PluginSettings, string>();
