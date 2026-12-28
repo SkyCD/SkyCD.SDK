@@ -21,7 +21,7 @@ public sealed class UserInterfaceCommandTests
         Assert.Equal(menu.Description, toolbar.Description);
         Assert.False(await menu.IsVisibleAsync(null!));
         Assert.False(await toolbar.IsVisibleAsync(null!));
-        Assert.False(menu.ShowIconInMenu);
+        Assert.False(command.ShowIconInMenu);
         Assert.NotEmpty(menu.Icon);
         Assert.Same(menu.Icon, toolbar.Icon);
         Assert.True(await menu.IsEnabledAsync(null!));
