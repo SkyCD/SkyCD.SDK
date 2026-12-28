@@ -1,3 +1,6 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 using SkyCD.SDK.Database.Collections;
 
 namespace SkyCD.SDK.Database.PluginData;
@@ -28,6 +31,15 @@ public interface IPluginDatabaseService
     IPluginCollection<TRecord, TId> GetCollection<TRecord, TId>(string name)
         where TRecord : class, IModel<TId>
         where TId : notnull;
+
+    /// <summary>Begins a transaction over the owning plugin's persistent tables.</summary>
+    /// <remarks>
+    /// Open tables through the returned transaction. Handles obtained directly from this service operate
+    /// outside the transaction.
+    /// </remarks>
+    /// <exception cref="NotSupportedException">The host does not implement plugin table transactions.</exception>
+    Task<IPluginDataTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This host does not support plugin table transactions.");
 
     /// <summary>Creates an operation-scoped typed collection that is deleted when disposed.</summary>
     /// <remarks>Each call creates a fresh collection, even when the name is reused.</remarks>

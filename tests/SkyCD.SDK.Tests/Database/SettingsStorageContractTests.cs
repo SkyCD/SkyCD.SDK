@@ -177,18 +177,15 @@ public sealed class SettingsStorageContractTests
     }
 
     [Fact]
-    public async Task OlderCollectionsKeepSingleRecordWritesWithoutAnAtomicBulkFallback()
+    public async Task OlderHostsKeepSingleRecordWritesWhenTransactionsAreUnavailable()
     {
         IPluginDatabaseService storage = new InMemorySettingsStorage();
+
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await storage.BeginTransactionAsync());
+
         var table = storage.GetCollection<NumericRecord, int>("regular");
         table.Add(new NumericRecord { Id = 42, Value = "value" });
-
-        await Assert.ThrowsAsync<NotSupportedException>(async () =>
-            await table.UpsertRangeAsync([new NumericRecord { Id = 43, Value = "new" }]));
-        await Assert.ThrowsAsync<NotSupportedException>(async () => await table.RemoveRangeAsync([42]));
-
         Assert.NotNull(table.FindById(42));
-        Assert.Null(table.FindById(43));
     }
 
     private sealed class SettingsCapability(IPluginDatabaseService storage) : IPluginCapability
