@@ -9,7 +9,7 @@ namespace SkyCD.SDK.Database.PluginData;
 /// <remarks>Supported filters, ordering, paging, scalar projections and aggregate operations run in the store.
 /// Unsupported query expressions throw <see cref="NotSupportedException"/> when executed.
 /// A transaction started through this collection uses the owning plugin database service's scope.</remarks>
-public interface IPluginCollection<TRecord, TId> : IQueryableCollection<TRecord, TId>, ITransactionalDatabase
+public interface IPluginCollection<TRecord, TId> : IQueryableCollection<TRecord, TId>
     where TRecord : class, IModel<TId>
     where TId : notnull
 {

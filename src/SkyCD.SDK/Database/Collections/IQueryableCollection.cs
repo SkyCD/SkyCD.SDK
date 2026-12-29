@@ -10,7 +10,11 @@ namespace SkyCD.SDK.Database.Collections;
 /// <summary>Queryable collection of records addressable by identifier.</summary>
 /// <typeparam name="T">The record type.</typeparam>
 /// <typeparam name="TId">The record identifier type.</typeparam>
-public interface IQueryableCollection<T, TId> : IQueryable<T>, ICollection<T>
+/// <remarks>
+/// A transaction started through this collection uses the owning database's scope. Commands and queries
+/// on other tables in that scope participate when they execute inside the transaction callback.
+/// </remarks>
+public interface IQueryableCollection<T, TId> : IQueryable<T>, ICollection<T>, ITransactionalDatabase
     where T : class, IModel<TId>
     where TId : notnull
 {

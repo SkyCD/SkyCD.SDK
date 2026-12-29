@@ -9,7 +9,7 @@ namespace SkyCD.SDK.Database.PluginData;
 /// A transaction started through this collection uses the owning plugin database service's scope.</remarks>
 /// <typeparam name="TSettings">The plugin-defined settings model.</typeparam>
 /// <typeparam name="TId">The settings model identifier type.</typeparam>
-public interface IPluginSettingsCollection<TSettings, TId> : IQueryableCollection<TSettings, TId>, ITransactionalDatabase
+public interface IPluginSettingsCollection<TSettings, TId> : IQueryableCollection<TSettings, TId>
     where TSettings : class, IModel<TId>, new()
     where TId : notnull
 {

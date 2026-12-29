@@ -81,6 +81,16 @@ public sealed class CatalogCollectionTests
     }
 
     [Fact]
+    public async Task ReadOnlyCatalogListExposesTheQueryableTransactionContract()
+    {
+        ICatalogCollection catalogs = new TestCatalogCollection(new TestCatalog("catalog"));
+
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await catalogs.InTransactionAsync<int>(
+            _ => throw new InvalidOperationException("The callback must not run.")));
+        Assert.Single(catalogs);
+    }
+
+    [Fact]
     public async Task LegacyCatalogsStillExposeTheirItemsWithoutTransactionSupport()
     {
         ICatalog catalog = new TestCatalog("catalog");
