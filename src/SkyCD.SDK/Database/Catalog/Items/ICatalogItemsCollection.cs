@@ -9,6 +9,7 @@ using SkyCD.SDK.Database.Collections;
 namespace SkyCD.SDK.Database.Catalog.Items;
 
 /// <summary>Queryable collection of items belonging to a catalog.</summary>
+/// <remarks>A transaction started through this collection uses the owning catalog's database scope.</remarks>
 public interface ICatalogItemsCollection : IQueryableCollection<CatalogItem, string>
 {
     /// <summary>Gets or replaces the item with the supplied catalog ID.</summary>

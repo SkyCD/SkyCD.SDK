@@ -80,6 +80,26 @@ public sealed class CatalogCollectionTests
         Assert.False(catalog.HasUnsavedChanges);
     }
 
+    [Fact]
+    public async Task ReadOnlyCatalogListExposesTheQueryableTransactionContract()
+    {
+        ICatalogCollection catalogs = new TestCatalogCollection(new TestCatalog("catalog"));
+
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await catalogs.InTransactionAsync<int>(
+            _ => throw new InvalidOperationException("The callback must not run.")));
+        Assert.Single(catalogs);
+    }
+
+    [Fact]
+    public async Task LegacyCatalogsStillExposeTheirItemsWithoutTransactionSupport()
+    {
+        ICatalog catalog = new TestCatalog("catalog");
+
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await catalog.Items.InTransactionAsync<int>(
+            _ => throw new InvalidOperationException("The callback must not run.")));
+        Assert.Empty(catalog.Items);
+    }
+
     private sealed class TestCatalog(string id) : ICatalog, ICatalogItemsCollection
     {
         private IQueryable<CatalogItem> Queryable => Array.Empty<CatalogItem>().AsQueryable();
