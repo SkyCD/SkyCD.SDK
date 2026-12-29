@@ -12,19 +12,6 @@ namespace SkyCD.SDK.Database;
 /// </remarks>
 public interface IDatabaseTransactions
 {
-    /// <summary>Runs a callback and commits its changes when it completes successfully.</summary>
-    /// <inheritdoc cref="InTransactionAsync{TResult}"/>
-    Task InTransactionAsync(Func<CancellationToken, Task> operation, Func<Task>? onRollback = null,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(operation);
-        return InTransactionAsync(async token =>
-        {
-            await operation(token).ConfigureAwait(false);
-            return true;
-        }, onRollback, cancellationToken);
-    }
-
     /// <summary>Runs a callback and returns its result after the transaction commits.</summary>
     /// <typeparam name="TResult">The result produced by the callback.</typeparam>
     /// <param name="operation">The callback to run using the active transaction.</param>
