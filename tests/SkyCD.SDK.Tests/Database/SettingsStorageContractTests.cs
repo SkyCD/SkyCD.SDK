@@ -181,9 +181,10 @@ public sealed class SettingsStorageContractTests
     {
         IPluginDatabaseService storage = new InMemorySettingsStorage();
 
-        await Assert.ThrowsAsync<NotSupportedException>(async () => await storage.BeginTransactionAsync());
-        await Assert.ThrowsAsync<NotSupportedException>(async () => await storage.CommitTransactionAsync());
-        await Assert.ThrowsAsync<NotSupportedException>(async () => await storage.RollbackTransactionAsync());
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await storage.InTransactionAsync(
+            _ => throw new InvalidOperationException("The callback must not run.")));
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await storage.InTransactionAsync<int>(
+            _ => throw new InvalidOperationException("The callback must not run.")));
 
         var table = storage.GetCollection<NumericRecord, int>("regular");
         table.Add(new NumericRecord { Id = 42, Value = "value" });
