@@ -6,13 +6,8 @@ using SkyCD.SDK.Database.Catalog.Items;
 namespace SkyCD.SDK.Database.Catalog;
 
 /// <summary>Provides catalog-level access and authorized mutations for a specific catalog.</summary>
-/// <remarks>
-/// A transaction covers the authorized item and property commands issued through this catalog instance.
-/// Committing updates the catalog's working state. Saving the catalog to its backing file follows the usual
-/// catalog save workflow. Dispose the catalog to release access to its properties and items. Temporary
-/// catalog storage is deleted on disposal.
-/// </remarks>
-public interface ICatalog : ICatalogObject, IDisposable, ITransactionalDatabase
+/// <remarks>Dispose the catalog to release access to its properties and items. Temporary catalog storage is deleted on disposal.</remarks>
+public interface ICatalog : ICatalogObject, IDisposable
 {
     /// <summary>Gets the file name of the catalog file this catalog represents, or null when it has no backing file.</summary>
     /// <remarks>The value is the file name without a directory. New, temporary and independent catalogs return null.</remarks>
