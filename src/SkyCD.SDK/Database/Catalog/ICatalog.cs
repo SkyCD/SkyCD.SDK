@@ -12,7 +12,7 @@ namespace SkyCD.SDK.Database.Catalog;
 /// catalog save workflow. Dispose the catalog to release access to its properties and items. Temporary
 /// catalog storage is deleted on disposal.
 /// </remarks>
-public interface ICatalog : ICatalogObject, IDisposable, IDatabaseTransactions
+public interface ICatalog : ICatalogObject, IDisposable, ITransactionalDatabase
 {
     /// <summary>Gets the file name of the catalog file this catalog represents, or null when it has no backing file.</summary>
     /// <remarks>The value is the file name without a directory. New, temporary and independent catalogs return null.</remarks>

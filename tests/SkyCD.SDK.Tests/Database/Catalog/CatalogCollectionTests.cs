@@ -87,6 +87,8 @@ public sealed class CatalogCollectionTests
 
         await Assert.ThrowsAsync<NotSupportedException>(async () => await catalog.InTransactionAsync<int>(
             _ => throw new InvalidOperationException("The callback must not run.")));
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await catalog.Items.InTransactionAsync<int>(
+            _ => throw new InvalidOperationException("The callback must not run.")));
         Assert.Empty(catalog.Items);
     }
 

@@ -185,6 +185,11 @@ public sealed class SettingsStorageContractTests
             _ => throw new InvalidOperationException("The callback must not run.")));
 
         var table = storage.GetCollection<NumericRecord, int>("regular");
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await table.InTransactionAsync<int>(
+            _ => throw new InvalidOperationException("The callback must not run.")));
+        var settings = storage.GetSettingsCollection<PluginSettings, string>();
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await settings.InTransactionAsync<int>(
+            _ => throw new InvalidOperationException("The callback must not run.")));
         table.Add(new NumericRecord { Id = 42, Value = "value" });
         Assert.NotNull(table.FindById(42));
     }

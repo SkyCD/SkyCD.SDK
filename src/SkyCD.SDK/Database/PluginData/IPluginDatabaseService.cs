@@ -7,9 +7,9 @@ namespace SkyCD.SDK.Database.PluginData;
 /// in a capability constructor to access plugin data independently of the open catalog.
 /// </summary>
 /// <remarks>
-/// Persistent tables obtained through this service instance participate in its active transaction.
+/// Persistent tables and settings obtained through this service instance participate in its active transaction.
 /// </remarks>
-public interface IPluginDatabaseService : IDatabaseTransactions
+public interface IPluginDatabaseService : ITransactionalDatabase
 {
     /// <summary>
     /// Gets the owning plugin's typed settings collection, creating defaults on first read.

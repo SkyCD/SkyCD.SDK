@@ -10,7 +10,7 @@ namespace SkyCD.SDK.Database;
 /// obtained handles. Queries participate when they execute. Reads in the transaction see its uncommitted
 /// changes, and other instances cannot see those changes until commit.
 /// </remarks>
-public interface IDatabaseTransactions
+public interface ITransactionalDatabase
 {
     /// <summary>Runs a callback and returns its result after the transaction commits.</summary>
     /// <typeparam name="TResult">The result produced by the callback.</typeparam>
