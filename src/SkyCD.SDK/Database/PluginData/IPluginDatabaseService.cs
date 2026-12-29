@@ -1,6 +1,3 @@
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 using SkyCD.SDK.Database.Collections;
 
 namespace SkyCD.SDK.Database.PluginData;
@@ -9,7 +6,10 @@ namespace SkyCD.SDK.Database.PluginData;
 /// Application-scoped plugin data collections available only through the owning plugin identity. Accept this interface
 /// in a capability constructor to access plugin data independently of the open catalog.
 /// </summary>
-public interface IPluginDatabaseService
+/// <remarks>
+/// Persistent tables obtained through this service instance participate in its active transaction.
+/// </remarks>
+public interface IPluginDatabaseService : IDatabaseTransactions
 {
     /// <summary>
     /// Gets the owning plugin's typed settings collection, creating defaults on first read.
@@ -31,34 +31,6 @@ public interface IPluginDatabaseService
     IPluginCollection<TRecord, TId> GetCollection<TRecord, TId>(string name)
         where TRecord : class, IModel<TId>
         where TId : notnull;
-
-    /// <summary>Begins a transaction over the owning plugin's persistent tables.</summary>
-    /// <remarks>
-    /// Until the transaction commits or rolls back, ordinary commands on tables obtained from this service
-    /// instance participate in the transaction, including commands on previously obtained table handles.
-    /// Reads on this instance see its uncommitted changes. Other service instances cannot see those changes
-    /// until commit. Use one transaction at a time per service instance and issue its commands sequentially.
-    /// </remarks>
-    /// <exception cref="InvalidOperationException">This service instance already has an active transaction.</exception>
-    /// <exception cref="NotSupportedException">The host does not implement plugin table transactions.</exception>
-    Task BeginTransactionAsync(CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException("This host does not support plugin table transactions.");
-
-    /// <summary>Finishes the active transaction and atomically publishes its changes.</summary>
-    /// <remarks>
-    /// Only a successful commit publishes table change notifications. A failed or canceled commit publishes
-    /// no changes and ends the transaction.
-    /// </remarks>
-    /// <exception cref="InvalidOperationException">There is no active transaction on this service instance.</exception>
-    /// <exception cref="NotSupportedException">The host does not implement plugin table transactions.</exception>
-    Task CommitTransactionAsync(CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException("This host does not support plugin table transactions.");
-
-    /// <summary>Finishes the active transaction and discards its uncommitted changes.</summary>
-    /// <remarks>Calling this method with no active transaction has no effect on a host that supports transactions.</remarks>
-    /// <exception cref="NotSupportedException">The host does not implement plugin table transactions.</exception>
-    Task RollbackTransactionAsync() =>
-        throw new NotSupportedException("This host does not support plugin table transactions.");
 
     /// <summary>Creates an operation-scoped typed collection that is deleted when disposed.</summary>
     /// <remarks>Each call creates a fresh collection, even when the name is reused.</remarks>

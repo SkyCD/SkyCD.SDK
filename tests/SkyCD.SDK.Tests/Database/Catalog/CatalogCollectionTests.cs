@@ -80,6 +80,17 @@ public sealed class CatalogCollectionTests
         Assert.False(catalog.HasUnsavedChanges);
     }
 
+    [Fact]
+    public async Task LegacyCatalogsStillExposeTheirItemsWithoutTransactionSupport()
+    {
+        ICatalog catalog = new TestCatalog("catalog");
+
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await catalog.BeginTransactionAsync());
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await catalog.CommitTransactionAsync());
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await catalog.RollbackTransactionAsync());
+        Assert.Empty(catalog.Items);
+    }
+
     private sealed class TestCatalog(string id) : ICatalog, ICatalogItemsCollection
     {
         private IQueryable<CatalogItem> Queryable => Array.Empty<CatalogItem>().AsQueryable();
